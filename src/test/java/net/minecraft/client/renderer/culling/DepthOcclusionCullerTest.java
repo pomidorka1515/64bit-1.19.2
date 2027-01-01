@@ -10,6 +10,8 @@ import com.mojang.math.Vector3f;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
@@ -451,6 +453,91 @@ class DepthOcclusionCullerTest {
                 int belowVisible = 0;
                 for (float[] s : sections) {
                     if (s[1] <= -34 && culler.isSectionVisible(s[0], s[1], s[2])) ++belowVisible;
+                }
+                assertTrue(belowVisible <= 4, "yaw=" + yaw + " pitch=" + pitch + " belowVisible=" + belowVisible);
+            }
+        }
+    }
+
+    @Test
+    void neighbouringFloorSurfacesAreNotStarvedByFirstSectionDeepFaces() {
+        // Regression (nether roof, looking down): a roof section's mesh holds
+        // hundreds of rectangles for faces below its top surface. Rasterizing
+        // the first section whole burned the entire rectangle budget before
+        // the neighbouring sections covering the rest of the screen were
+        // reached, so a few uncovered texels left ~1000 sections below the
+        // floor visible. The two-phase loop below mirrors LevelRenderer:
+        // near-plane rectangles of every popped candidate first, then the rest.
+        Random random = new Random(42);
+        List<float[]> quads = new ArrayList<>();
+        quads.add(new float[] {1, 16, 0, 0, 16, 16});
+        quads.add(new float[] {1, 15, 0, 0, 16, 16});
+        for (int i = 0; i < 300; ++i) {
+            int u0 = random.nextInt(14), v0 = random.nextInt(14);
+            quads.add(new float[] {random.nextInt(3), 1 + random.nextInt(14), u0, v0,
+                    u0 + 1 + random.nextInt(2), v0 + 1 + random.nextInt(2)});
+        }
+        ByteBuffer buffer = ByteBuffer.allocate(quads.size() * 48).order(ByteOrder.nativeOrder());
+        for (float[] quad : quads) {
+            int axis = (int) quad[0];
+            float[][] corners = {{quad[2], quad[3]}, {quad[4], quad[3]}, {quad[4], quad[5]}, {quad[2], quad[5]}};
+            for (float[] corner : corners) {
+                buffer.putFloat(axis == 0 ? quad[1] : axis == 1 ? corner[1] : corner[0]);
+                buffer.putFloat(axis == 0 ? corner[0] : axis == 1 ? quad[1] : corner[1]);
+                buffer.putFloat(axis == 0 ? corner[1] : axis == 1 ? corner[0] : quad[1]);
+            }
+        }
+        OcclusionMesh roof = OcclusionMesh.build(buffer, quads.size() * 4, 12);
+        assertTrue(roof.rectangles.length > 128, "mesh must exceed one section's share of the rectangle budget");
+        Matrix4f projection = Matrix4f.perspective(70, 1920F / 1080F, 0.05F, 1024);
+        for (float pitch : new float[] {67.6F, 90}) {
+            for (float yaw : new float[] {112.5F, 153.1F}) {
+                Matrix4f view = identity();
+                view.multiply(Vector3f.XP.rotationDegrees(pitch));
+                view.multiply(Vector3f.YP.rotationDegrees(yaw));
+                List<float[]> sections = new ArrayList<>();
+                List<OcclusionMesh> meshes = new ArrayList<>();
+                for (int cx = -8; cx < 8; ++cx) {
+                    for (int cz = -8; cz < 8; ++cz) {
+                        float sx = cx * 16 - 3.88F, sz = cz * 16 - 12.71F;
+                        // Roof section top is 1.62 blocks below the camera.
+                        sections.add(new float[] {sx, -17.62F, sz});
+                        meshes.add(roof);
+                        sections.add(new float[] {sx, -1.62F, sz});
+                        meshes.add(OcclusionMesh.EMPTY);
+                        for (int row = 1; row <= 6; ++row) {
+                            sections.add(new float[] {sx, -17.62F - 16 * row, sz});
+                            meshes.add(OcclusionMesh.EMPTY);
+                        }
+                    }
+                }
+                DepthOcclusionCuller culler = new DepthOcclusionCuller();
+                culler.begin(view, projection, sections.size());
+                float[] origins = culler.sectionOrigins();
+                for (int i = 0; i < sections.size(); ++i) System.arraycopy(sections.get(i), 0, origins, i * 4, 3);
+                culler.sortSections();
+                List<Integer> recorded = new ArrayList<>();
+                int index;
+                while (recorded.size() < 512 && culler.hasRasterizationBudget() && (index = culler.nextSection()) >= 0) {
+                    recorded.add(index);
+                    OcclusionMesh mesh = meshes.get(index);
+                    if (mesh == OcclusionMesh.EMPTY) continue;
+                    int off = index * 4;
+                    if (culler.isSectionVisible(origins[off], origins[off + 1], origins[off + 2]))
+                        culler.rasterize(mesh, origins[off], origins[off + 1], origins[off + 2], 0.0F, DepthOcclusionCuller.NEAR_PLANE_PASS);
+                }
+                for (int candidate : recorded) {
+                    if (!culler.hasRasterizationBudget()) break;
+                    OcclusionMesh mesh = meshes.get(candidate);
+                    if (mesh == OcclusionMesh.EMPTY) continue;
+                    int off = candidate * 4;
+                    if (culler.isSectionVisible(origins[off], origins[off + 1], origins[off + 2]))
+                        culler.rasterize(mesh, origins[off], origins[off + 1], origins[off + 2], DepthOcclusionCuller.NEAR_PLANE_PASS, Float.POSITIVE_INFINITY);
+                }
+                assertTrue(culler.hasDepth());
+                int belowVisible = 0;
+                for (float[] section : sections) {
+                    if (section[1] < -17.62F && culler.isSectionVisible(section[0], section[1], section[2])) ++belowVisible;
                 }
                 assertTrue(belowVisible <= 4, "yaw=" + yaw + " pitch=" + pitch + " belowVisible=" + belowVisible);
             }

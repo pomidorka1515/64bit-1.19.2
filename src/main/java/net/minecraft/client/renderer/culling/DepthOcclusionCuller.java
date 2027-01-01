@@ -18,7 +18,10 @@ public final class DepthOcclusionCuller {
     private static final int TILES_X = WIDTH / TILE_SIZE;
     private static final float BIAS = 0.000002F;
     // Occlusion is optional: exhausted work budgets leave additional geometry visible.
-    private static final int RECTANGLE_BUDGET = 256;
+    // Charged only for front-facing rectangles (see rasterize), processed
+    // nearest-plane first, so 128 buys more useful coverage than the previous
+    // 256 charged in mesh order including back faces.
+    private static final int RECTANGLE_BUDGET = 128;
     private static final int TEXEL_BUDGET = WIDTH * HEIGHT * 8;
     private final float[] depth = new float[WIDTH * HEIGHT];
     private final float[] tileDepth = new float[WIDTH * HEIGHT / (TILE_SIZE * TILE_SIZE)];
@@ -264,23 +267,48 @@ public final class DepthOcclusionCuller {
         this.tileDirty[tile] = false;
     }
 
+    // Front-facing rectangles whose plane passes nearest the camera are
+    // processed first (see rasterize). Back-facing rectangles are discarded
+    // by an O(1) plane test before any projection work, so they are not
+    // charged to the rectangle budget: charging them lets the underside and
+    // far-side faces of the first section (mesh order is west, east, down,
+    // up, ...) exhaust the budget before its camera-facing surface or any
+    // neighbouring section is ever projected.
+    private static final float[] PLANE_PASSES = {4.0F, 12.0F, 32.0F, Float.POSITIVE_INFINITY};
+    /** Plane distance covered by the near pass in LevelRenderer's two-phase rasterization. */
+    public static final float NEAR_PLANE_PASS = 4.0F;
+
     public void rasterize(OcclusionMesh mesh, float x, float y, float z) {
-        for (int rectangle : mesh.rectangles) {
-            if (!this.hasRasterizationBudget()) return;
-            --this.rectanglesRemaining;
-            int face = rectangle >>> 25, axis = face >>> 1;
-            float plane = (rectangle & 31) + (axis == 0 ? x : axis == 1 ? y : z);
-            if ((face & 1) != 0 ? plane >= 0 : plane <= 0) continue;
-            this.polygonRadiusSquared = 0;
-            float u0 = (rectangle >>> 5 & 31) + (axis == 0 ? y : axis == 1 ? z : x);
-            float v0 = (rectangle >>> 10 & 31) + (axis == 0 ? z : axis == 1 ? x : y);
-            float u1 = (rectangle >>> 15 & 31) + (axis == 0 ? y : axis == 1 ? z : x);
-            float v1 = (rectangle >>> 20 & 31) + (axis == 0 ? z : axis == 1 ? x : y);
-            this.project(0, axis, plane, u0, v0);
-            this.project(4, axis, plane, u1, v0);
-            this.project(8, axis, plane, u1, v1);
-            this.project(12, axis, plane, u0, v1);
-            this.rasterizeQuad();
+        this.rasterize(mesh, x, y, z, 0.0F, Float.POSITIVE_INFINITY);
+    }
+
+    /** Rasterize only front-facing rectangles whose plane distance from the camera is in (minPlane, maxPlane]. */
+    public void rasterize(OcclusionMesh mesh, float x, float y, float z, float minPlane, float maxPlane) {
+        int[] rectangles = mesh.rectangles;
+        float bucketMin = 0.0F;
+        for (float bucketMax : PLANE_PASSES) {
+            float lo = Math.max(minPlane, bucketMin), hi = Math.min(maxPlane, bucketMax);
+            bucketMin = bucketMax;
+            if (!(hi > lo)) continue;
+            for (int rectangle : rectangles) {
+                int face = rectangle >>> 25, axis = face >>> 1;
+                float plane = (rectangle & 31) + (axis == 0 ? x : axis == 1 ? y : z);
+                float planeDist = Math.abs(plane);
+                if (planeDist <= lo || planeDist > hi) continue;
+                if ((face & 1) != 0 ? plane >= 0 : plane <= 0) continue;
+                if (!this.hasRasterizationBudget()) return;
+                --this.rectanglesRemaining;
+                this.polygonRadiusSquared = 0;
+                float u0 = (rectangle >>> 5 & 31) + (axis == 0 ? y : axis == 1 ? z : x);
+                float v0 = (rectangle >>> 10 & 31) + (axis == 0 ? z : axis == 1 ? x : y);
+                float u1 = (rectangle >>> 15 & 31) + (axis == 0 ? y : axis == 1 ? z : x);
+                float v1 = (rectangle >>> 20 & 31) + (axis == 0 ? z : axis == 1 ? x : y);
+                this.project(0, axis, plane, u0, v0);
+                this.project(4, axis, plane, u1, v0);
+                this.project(8, axis, plane, u1, v1);
+                this.project(12, axis, plane, u0, v1);
+                this.rasterizeQuad();
+            }
         }
     }
 

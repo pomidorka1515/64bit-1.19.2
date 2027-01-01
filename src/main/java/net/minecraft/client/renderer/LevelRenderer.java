@@ -187,6 +187,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final Matrix4f lastDepthProjection = new Matrix4f();
     private final ChunkRenderDispatcher.RenderChunk[] depthCandidates = new ChunkRenderDispatcher.RenderChunk[512];
     private final OcclusionMesh[] depthMeshes = new OcclusionMesh[512];
+    private final int[] depthCandidateIndices = new int[512];
     private int depthCandidateCount;
     private boolean depthCullingValid;
     @Nullable private Frustum lastDepthFrustum;
@@ -1021,26 +1022,39 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.depthCuller.sortSections();
         // Heapify once, then extract only a small nearby occluder set. Sorting
         // every section costs O(n log n) even when almost nothing can be hidden.
-        // Only candidates that actually rasterize count toward the 64 cap: empty
-        // sections (open sky above a floor) must not crowd out the occluders
-        // behind them. Every popped candidate is still recorded for cache
-        // validation, so pops are capped separately at the tracking-array size.
-        int rasterized = 0;
-        for (int popped = 0; popped < this.depthCandidates.length && rasterized < 64 && this.depthCuller.hasRasterizationBudget(); ++popped) {
+        // Two phases over the same recorded candidates: first only rectangles
+        // whose plane passes near the camera, across every popped candidate,
+        // then the remaining rectangles nearest-first. A single section's
+        // mesh can hold hundreds of rectangles behind its camera-facing
+        // surface; rasterizing it whole would exhaust the rectangle budget
+        // before neighbouring sections (whose near surfaces may be the ones
+        // covering the rest of the screen) are ever reached. Empty sections
+        // must not crowd out occluders either, so pops are capped at the
+        // tracking-array size rather than at the number rasterized.
+        for (int popped = 0; popped < this.depthCandidates.length && this.depthCuller.hasRasterizationBudget(); ++popped) {
             int index = this.depthCuller.nextSection();
             if (index < 0) break;
             LevelRenderer.RenderChunkInfo info = this.renderChunksInFrustum.get(index);
             OcclusionMesh mesh = info.chunk.getOcclusionMesh();
             this.depthCandidates[this.depthCandidateCount] = info.chunk;
-            this.depthMeshes[this.depthCandidateCount++] = mesh;
+            this.depthMeshes[this.depthCandidateCount] = mesh;
+            this.depthCandidateIndices[this.depthCandidateCount++] = index;
             if (mesh == OcclusionMesh.EMPTY) continue;
             int offset = index * 4;
             float x = origins[offset], y = origins[offset + 1], z = origins[offset + 2];
             if (this.depthCuller.isSectionVisible(x, y, z)) {
                 // Dirty meshes may still be drawn while their replacement builds,
                 // but must not hide a newly opened doorway or a broken wall.
-                this.depthCuller.rasterize(mesh, x, y, z);
-                ++rasterized;
+                this.depthCuller.rasterize(mesh, x, y, z, 0.0F, DepthOcclusionCuller.NEAR_PLANE_PASS);
+            }
+        }
+        for (int candidate = 0; candidate < this.depthCandidateCount && this.depthCuller.hasRasterizationBudget(); ++candidate) {
+            OcclusionMesh mesh = this.depthMeshes[candidate];
+            if (mesh == OcclusionMesh.EMPTY) continue;
+            int offset = this.depthCandidateIndices[candidate] * 4;
+            float x = origins[offset], y = origins[offset + 1], z = origins[offset + 2];
+            if (this.depthCuller.isSectionVisible(x, y, z)) {
+                this.depthCuller.rasterize(mesh, x, y, z, DepthOcclusionCuller.NEAR_PLANE_PASS, Float.POSITIVE_INFINITY);
             }
         }
         this.lastDepthFrustum = frustum;

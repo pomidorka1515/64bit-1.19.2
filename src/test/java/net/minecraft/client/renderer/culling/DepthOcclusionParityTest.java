@@ -16,11 +16,14 @@ import org.junit.jupiter.api.Test;
  * Golden digests pinning depth, budget and visibility behavior against drift.
  * Re-baselined when the angle-dependent floor-culling fixes landed (per-texel
  * affine depth, contributing-only occluder radius, recycled boundary records,
- * per-section radial test); update them only for intentional behavior changes
- * covered by the oracle tests in DepthOcclusionCullerTest.
+ * per-section radial test), and again for front-facing-only rectangle
+ * charging with nearest-plane-first processing (a section's camera-facing
+ * surface must not starve behind its own back faces in mesh order); update
+ * them only for intentional behavior changes covered by the oracle tests in
+ * DepthOcclusionCullerTest.
  */
 class DepthOcclusionParityTest {
-    private static final long[] ORIGINAL_RESULTS = {0x91fd1212f9d88a46L, 0x2921fcab43b63866L, 0x03e499879bcdb7f0L, 0x12f101767fa25e3dL};
+    private static final long[] EXPECTED_RESULTS = {0xaa2b5b8385c610afL, 0x3a04139b3b25e86aL, 0xf3f8bf3062878866L, 0x81f0ead622b28285L};
     private static final Field DEPTH = field("depth");
     private static final Field RECTANGLES = field("rectanglesRemaining");
     private static final Field TEXELS = field("texelsRemaining");
@@ -88,7 +91,7 @@ class DepthOcclusionParityTest {
     }
 
     @Test
-    void matchesOriginalDepthAndPerSectionVisibility() throws Exception {
+    void matchesDepthAndPerSectionVisibilityBaseline() throws Exception {
         for (int scene = 0; scene < 4; ++scene) {
             Digest digest = new Digest();
             Random random = new Random(0xc0111de + scene);
@@ -126,22 +129,27 @@ class DepthOcclusionParityTest {
                 }
                 digest.capture(culler);
             }
-            assertEquals(ORIGINAL_RESULTS[scene], digest.value, "depth, budget or section visibility changed in scene " + scene);
+            assertEquals(EXPECTED_RESULTS[scene], digest.value, "depth, budget or section visibility changed in scene " + scene);
         }
     }
 
     @Test
     void exhaustingTexelsMidSpanKeepsOriginalDepthAndVisibility() throws Exception {
-        ByteBuffer vertices = ByteBuffer.allocate(17 * 48).order(ByteOrder.nativeOrder());
-        for (int plane = 0; plane <= 16; ++plane) face(vertices, 2, 1, plane, 0, 0, 16, 16);
-        OcclusionMesh mesh = OcclusionMesh.build(vertices, 17 * 4, 12);
+        // One rectangle per submission, each nearer than the last: nearest-first
+        // processing within a single mesh would let its closest rectangle cover
+        // the screen and skip the rest, so texel exhaustion is reached across
+        // submissions instead. Each nearer wall re-charges its screen texels
+        // until the texel budget runs out mid-span.
+        ByteBuffer vertices = ByteBuffer.allocate(48).order(ByteOrder.nativeOrder());
+        face(vertices, 2, 1, 16, 0, 0, 16, 16);
+        OcclusionMesh mesh = OcclusionMesh.build(vertices, 4, 12);
         Digest digest = new Digest();
         DepthOcclusionCuller culler = new DepthOcclusionCuller();
         for (int frame = 0; frame < 24; ++frame) {
             Matrix4f view = identity();
             view.multiply(Vector3f.ZP.rotationDegrees(frame * 15));
             culler.begin(view, Matrix4f.perspective(70, 1.6F, 0.05F, 1024), 0);
-            culler.rasterize(mesh, -8.125F, -8.25F, -18);
+            for (int i = 0; i < 24; ++i) culler.rasterize(mesh, -8.125F, -8.25F, -42 + i);
             assertTrue(TEXELS.getInt(culler) <= 0, "must exhaust texels rather than rectangles");
             assertTrue(RECTANGLES.getInt(culler) > 0);
             assertFalse(culler.hasRasterizationBudget());
@@ -153,6 +161,6 @@ class DepthOcclusionParityTest {
                 for (int y = -32; y <= 32; y += 16)
                     for (int x = -64; x <= 64; x += 16) digest.add(culler.isSectionVisible(x, y, z) ? 1 : 0);
         }
-        assertEquals(0x006631dcd0b189c8L, digest.value, "mid-span exhaustion must preserve the original frame");
+        assertEquals(0xec6bd5e55618d213L, digest.value, "mid-span exhaustion must preserve the original frame");
     }
 }

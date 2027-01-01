@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.math.Matrix4f;
+import com.mojang.math.Vector3f;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -74,6 +76,7 @@ class DepthCullingReuseTest {
             set(this.renderer, "lastDepthProjection", new Matrix4f());
             set(this.renderer, "depthCandidates", new ChunkRenderDispatcher.RenderChunk[512]);
             set(this.renderer, "depthMeshes", new OcclusionMesh[512]);
+            set(this.renderer, "depthCandidateIndices", new int[512]);
             this.frustum.prepare(8, 8, 18);
             ByteBuffer vertices = ByteBuffer.allocate(48).order(ByteOrder.nativeOrder());
             vertices.putFloat(0).putFloat(0).putFloat(16);
@@ -104,6 +107,14 @@ class DepthCullingReuseTest {
 
         void apply(boolean captured) throws Exception {
             this.apply.invoke(this.renderer, this.frustum, this.view, this.projection, captured);
+        }
+
+        void prepareCamera(float x, float y, float z, float pitch, float yaw) {
+            this.view.setIdentity();
+            this.view.multiply(Vector3f.XP.rotationDegrees(pitch));
+            this.view.multiply(Vector3f.YP.rotationDegrees(yaw));
+            this.frustum.update(this.view, this.projection);
+            this.frustum.prepare(x, y, z);
         }
     }
 
@@ -219,6 +230,56 @@ class DepthCullingReuseTest {
             set(fixture.renderer, "depthCullingValid", false);
             fixture.apply(captured);
             assertEquals(expected, fixture.visible, "section visibility/order changed in frame " + frame);
+        }
+    }
+
+    @Test
+    void productionDepthPassDoesNotLetOneRoofMeshStarveNeighbouringSections() throws Exception {
+        Random random = new Random(42);
+        ByteBuffer vertices = ByteBuffer.allocate(302 * 48).order(ByteOrder.nativeOrder());
+        putQuad(vertices, 1, 16, 0, 0, 16, 16);
+        putQuad(vertices, 1, 15, 0, 0, 16, 16);
+        for (int i = 0; i < 300; ++i) {
+            int u0 = random.nextInt(14), v0 = random.nextInt(14);
+            putQuad(vertices, random.nextInt(3), 1 + random.nextInt(14), u0, v0,
+                    u0 + 1 + random.nextInt(2), v0 + 1 + random.nextInt(2));
+        }
+        OcclusionMesh roof = OcclusionMesh.build(vertices, 302 * 4, 12);
+        assertTrue(((int[]) get(roof, "rectangles")).length > 128);
+
+        Fixture fixture = new Fixture();
+        fixture.prepareCamera(3.88F, 17.62F, 12.71F, 67.6F, 112.5F);
+        List<ChunkRenderDispatcher.RenderChunk> below = new ArrayList<>();
+        for (int x = -128; x < 128; x += 16) {
+            for (int z = -128; z < 128; z += 16) {
+                fixture.section(new BlockPos(x, 0, z), roof);
+                fixture.section(new BlockPos(x, 16, z), OcclusionMesh.EMPTY);
+                for (int row = 1; row <= 6; ++row) {
+                    below.add(fixture.section(new BlockPos(x, -16 * row, z), OcclusionMesh.EMPTY));
+                }
+            }
+        }
+
+        fixture.apply(false);
+        int belowVisible = 0;
+        for (LevelRenderer.RenderChunkInfo info : fixture.visible) {
+            for (ChunkRenderDispatcher.RenderChunk chunk : below) {
+                if (info.chunk == chunk) {
+                    ++belowVisible;
+                    break;
+                }
+            }
+        }
+        assertTrue(belowVisible <= 4, "production two-phase depth pass left " + belowVisible + " sections below a solid roof visible");
+    }
+
+    private static void putQuad(ByteBuffer vertices, int axis, float plane, float u0, float v0, float u1, float v1) {
+        float[][] corners = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
+        for (float[] corner : corners) {
+            float u = corner[0], v = corner[1];
+            vertices.putFloat(axis == 0 ? plane : axis == 1 ? v : u);
+            vertices.putFloat(axis == 0 ? u : axis == 1 ? plane : v);
+            vertices.putFloat(axis == 0 ? v : axis == 1 ? u : plane);
         }
     }
 }

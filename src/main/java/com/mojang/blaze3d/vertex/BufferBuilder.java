@@ -678,7 +678,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             this.drawState = pDrawState;
         }
 
-        int vertexBufferSize() {
+        public int vertexBufferSize() {
             return this.vertexCount * this.format.getVertexSize();
         }
 
@@ -728,11 +728,11 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             return this.drawState;
         }
 
-        VertexFormat format() {
+        public VertexFormat format() {
             return this.format;
         }
 
-        int indexCount() {
+        public int indexCount() {
             return this.indexCount;
         }
 
@@ -740,15 +740,15 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             return this.mode;
         }
 
-        VertexFormat.IndexType indexType() {
+        public VertexFormat.IndexType indexType() {
             return this.indexType;
         }
 
-        boolean indexOnly() {
+        public boolean indexOnly() {
             return this.indexOnly;
         }
 
-        boolean sequentialIndex() {
+        public boolean sequentialIndex() {
             return this.sequentialIndex;
         }
 

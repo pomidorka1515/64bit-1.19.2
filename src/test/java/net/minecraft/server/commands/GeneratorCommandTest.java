@@ -19,7 +19,7 @@ class GeneratorCommandTest {
         assertEquals(Set.of("mode", "precision", "confirm"), names(root));
         assertEquals(Set.of("32bit", "32bit-stable-shifts", "64bit", "64bit-stable-shifts", "64bit-patched", "help"), names(root.getChild("mode")));
         assertEquals(Set.of("precise", "lossy", "help"), names(root.getChild("precision")));
-        assertNull(root.getCommand());
+        assertNotNull(root.getCommand(), "Bare /generator must handle usage and the superflat restriction");
         assertNull(root.getChild("mode").getCommand());
         assertNull(root.getChild("precision").getCommand());
     }

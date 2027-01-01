@@ -16,6 +16,7 @@ import com.mojang.blaze3d.shaders.ProgramManager;
 import com.mojang.blaze3d.shaders.Shader;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 
@@ -23,6 +24,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 
 import net.minecraft.FileUtil;
+import net.minecraft.client.renderer.chunk.ChunkBufferArena;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ChainedJsonException;
@@ -84,6 +86,7 @@ public class ShaderInstance implements Shader, AutoCloseable {
     @Nullable public final Uniform LINE_WIDTH;
     @Nullable public final Uniform GAME_TIME;
     @Nullable public final Uniform CHUNK_OFFSET;
+    public final boolean CHUNK_OFFSET_INSTANCE;
 
     public ShaderInstance(ResourceProvider pResourceProvider, String pName, VertexFormat pVertexFormat) throws IOException {
         this.name = pName;
@@ -167,7 +170,13 @@ public class ShaderInstance implements Shader, AutoCloseable {
                     }
                 }
 
+                if (DefaultVertexFormat.BLOCK.equals(pVertexFormat)) {
+                    Uniform.glBindAttribLocation(this.programId, ChunkBufferArena.OFFSET_ATTRIBUTE, "ChunkOffsetInstance");
+                }
+
                 ProgramManager.linkShader(this);
+                this.CHUNK_OFFSET_INSTANCE = DefaultVertexFormat.BLOCK.equals(pVertexFormat)
+                        && Uniform.glGetAttribLocation(this.programId, "ChunkOffsetInstance") == ChunkBufferArena.OFFSET_ATTRIBUTE;
                 this.updateLocations();
             } catch (Throwable throwable1) {
                 if (reader != null) {

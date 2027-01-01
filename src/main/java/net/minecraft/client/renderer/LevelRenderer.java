@@ -66,6 +66,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.chunk.ChunkBufferArena;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.culling.DepthOcclusionCuller;
@@ -143,6 +144,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import org.lwjgl.opengl.GL;
 import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
@@ -172,12 +174,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     @Nullable private SectorVec3 exactRenderCameraPosition;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
     private final RenderBuffers renderBuffers;
+    @Nullable private ChunkBufferArena chunkBufferArena;
+    private boolean warnedChunkArenaUnavailable;
     @Nullable private ClientLevel level;
     private final BlockingQueue<ChunkRenderDispatcher.RenderChunk> recentlyCompiledChunks = new LinkedBlockingQueue<>();
     private final AtomicReference<LevelRenderer.RenderChunkStorage> renderChunkStorage = new AtomicReference<>();
     private final ObjectArrayList<LevelRenderer.RenderChunkInfo> renderChunksInFrustum = new ObjectArrayList<>(10000);
     private final DepthOcclusionCuller depthCuller = new DepthOcclusionCuller();
     private final ObjectArrayList<LevelRenderer.RenderChunkInfo> visibleRenderChunks = new ObjectArrayList<>(10000);
+    private CameraRelativePosition chunkLayerCamera;
     private final Matrix4f lastDepthView = new Matrix4f();
     private final Matrix4f lastDepthProjection = new Matrix4f();
     private final ChunkRenderDispatcher.RenderChunk[] depthCandidates = new ChunkRenderDispatcher.RenderChunk[64];
@@ -436,6 +441,18 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     public void close() {
+        if (this.viewArea != null) {
+            this.viewArea.releaseAllBuffers();
+            this.viewArea = null;
+        }
+        if (this.chunkRenderDispatcher != null) {
+            this.chunkRenderDispatcher.dispose();
+            this.chunkRenderDispatcher = null;
+        }
+        if (this.chunkBufferArena != null) {
+            this.chunkBufferArena.close();
+            this.chunkBufferArena = null;
+        }
         if (this.entityEffect != null) {
             this.entityEffect.close();
         }
@@ -443,6 +460,40 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         if (this.transparencyChain != null) {
             this.transparencyChain.close();
         }
+    }
+
+    public boolean isChunkArenaEnabled() {
+        RenderSystem.assertOnRenderThread();
+        if (Boolean.getBoolean("minecraft.disableChunkArena") || !GL.getCapabilities().OpenGL43) {
+            if (!this.warnedChunkArenaUnavailable) {
+                LOGGER.warn("\n"
+                        + "************************************************************\n"
+                        + "* CHUNK BUFFER ARENA IS UNAVAILABLE                       *\n"
+                        + "* OpenGL 4.3 is required (or arena explicitly disabled).   *\n"
+                        + "* Using the legacy per-chunk buffer renderer instead.      *\n"
+                        + "* This is expected on macOS and may reduce performance.    *\n"
+                        + "************************************************************");
+                this.warnedChunkArenaUnavailable = true;
+            }
+            return false;
+        }
+        if (this.chunkBufferArena == null) this.chunkBufferArena = new ChunkBufferArena();
+        return true;
+    }
+
+    public ChunkBufferArena.Slice uploadChunkBuffer(BufferBuilder.RenderedBuffer source, ChunkBufferArena.Slice old) {
+        RenderSystem.assertOnRenderThread();
+        try {
+            if (!this.isChunkArenaEnabled()) throw new IllegalStateException("Chunk buffer arena is not supported");
+            return this.chunkBufferArena.upload(source, old);
+        } finally {
+            source.release();
+        }
+    }
+
+    public void releaseChunkBuffer(ChunkBufferArena.Slice slice) {
+        RenderSystem.assertOnRenderThread();
+        if (this.chunkBufferArena != null) this.chunkBufferArena.release(slice);
     }
 
     public void onResourceManagerReload(ResourceManager pResourceManager) {
@@ -673,6 +724,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
 
             this.chunkRenderDispatcher = null;
+            if (this.chunkBufferArena != null) {
+                this.chunkBufferArena.close();
+                this.chunkBufferArena = null;
+            }
             this.globalBlockEntities.clear();
             this.renderChunkStorage.set((LevelRenderer.RenderChunkStorage) null);
             this.renderChunksInFrustum.clear();
@@ -1340,6 +1395,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         profilerfiller.popPush("compilechunks");
         this.compileChunks(pCamera);
         this.applyDepthCulling(frustum, matrix4f, pProjectionMatrix, flag1);
+        this.prepareChunkLayerCommands(pCamera, d0, d1, d2);
         profilerfiller.popPush("terrain");
         this.renderChunkLayer(RenderType.solid(), pPoseStack, d0, d1, d2, pProjectionMatrix);
         this.renderChunkLayer(RenderType.cutoutMipped(), pPoseStack, d0, d1, d2, pProjectionMatrix);
@@ -1664,7 +1720,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     return "render_" + pRenderType;
                 });
         boolean flag = pRenderType != RenderType.translucent();
-        ObjectListIterator<LevelRenderer.RenderChunkInfo> objectlistiterator = this.visibleRenderChunks.listIterator(flag ? 0 : this.visibleRenderChunks.size());
         ShaderInstance shaderinstance = RenderSystem.getShader();
 
         for (int i = 0; i < 12; ++i) {
@@ -1708,39 +1763,44 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             shaderinstance.GAME_TIME.set(RenderSystem.getShaderGameTime());
         }
 
-        Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        SectorVec3 camExact = camera.exactPosition();
-        if (camExact == null) {
-            camExact = SectorVec3.fromApproximate(pCamX, pCamY, pCamZ);
-        }
-        CameraRelativePosition camRel = CameraRelativePosition.of(camExact);
+        CameraRelativePosition camRel = this.chunkLayerCamera;
         RenderSystem.setupShaderLights(shaderinstance);
         shaderinstance.apply();
         Uniform uniform = shaderinstance.CHUNK_OFFSET;
         int renderLayerBit = ChunkRenderDispatcher.CompiledChunk.layerBit(pRenderType);
 
-        while (true) {
-            if (flag) {
-                if (!objectlistiterator.hasNext()) {
+        ChunkBufferArena arena = this.chunkBufferArena;
+        if (arena != null) {
+            if (uniform != null) {
+                uniform.set(Vector3f.ZERO);
+                uniform.upload();
+            }
+            arena.drawLayer(Integer.numberOfTrailingZeros(renderLayerBit), pRenderType.mode().asGLMode, shaderinstance);
+        } else {
+            ObjectListIterator<LevelRenderer.RenderChunkInfo> objectlistiterator = this.visibleRenderChunks.listIterator(flag ? 0 : this.visibleRenderChunks.size());
+            while (true) {
+                if (flag) {
+                    if (!objectlistiterator.hasNext()) {
+                        break;
+                    }
+                } else if (!objectlistiterator.hasPrevious()) {
                     break;
                 }
-            } else if (!objectlistiterator.hasPrevious()) {
-                break;
-            }
 
-            LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo1 = flag ? objectlistiterator.next() : objectlistiterator.previous();
-            ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = levelrenderer$renderchunkinfo1.chunk;
-            ChunkRenderDispatcher.CompiledChunk compiledChunk = chunkrenderdispatcher$renderchunk.getCompiledChunk();
-            if (compiledChunk.hasRenderLayer(renderLayerBit)) {
-                VertexBuffer vertexbuffer = chunkrenderdispatcher$renderchunk.getBuffer(pRenderType);
-                BlockPos blockpos = chunkrenderdispatcher$renderchunk.getOrigin();
-                if (uniform != null) {
-                    uniform.set((float) camRel.relativeX(blockpos.getX()), (float) camRel.relativeY(blockpos.getY()), (float) camRel.relativeZ(blockpos.getZ()));
-                    uniform.upload();
+                LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo1 = flag ? objectlistiterator.next() : objectlistiterator.previous();
+                ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = levelrenderer$renderchunkinfo1.chunk;
+                ChunkRenderDispatcher.CompiledChunk compiledChunk = chunkrenderdispatcher$renderchunk.getCompiledChunk();
+                if (compiledChunk.hasRenderLayer(renderLayerBit)) {
+                    VertexBuffer vertexbuffer = chunkrenderdispatcher$renderchunk.getBuffer(pRenderType);
+                    BlockPos blockpos = chunkrenderdispatcher$renderchunk.getOrigin();
+                    if (uniform != null) {
+                        uniform.set((float) camRel.relativeX(blockpos.getX()), (float) camRel.relativeY(blockpos.getY()), (float) camRel.relativeZ(blockpos.getZ()));
+                        uniform.upload();
+                    }
+
+                    vertexbuffer.bind();
+                    vertexbuffer.draw();
                 }
-
-                vertexbuffer.bind();
-                vertexbuffer.draw();
             }
         }
 
@@ -1752,6 +1812,47 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         VertexBuffer.unbind();
         this.minecraft.getProfiler().pop();
         pRenderType.clearRenderState();
+    }
+
+    private void prepareChunkLayerCommands(Camera camera, double cameraX, double cameraY, double cameraZ) {
+        SectorVec3 exactCamera = camera.exactPosition();
+        this.chunkLayerCamera = this.exactRenderCamera != null
+                ? this.exactRenderCamera
+                : CameraRelativePosition.of(exactCamera != null ? exactCamera : SectorVec3.fromApproximate(cameraX, cameraY, cameraZ));
+
+        ChunkBufferArena arena = this.chunkBufferArena;
+        if (arena == null) return;
+
+        int layerCount = RenderType.chunkBufferLayers().size();
+        int visibleCount = this.visibleRenderChunks.size();
+        for (int layer = 0; layer < layerCount; ++layer) {
+            arena.beginLayerCommands(layer, visibleCount);
+        }
+
+        CameraRelativePosition camRel = this.chunkLayerCamera;
+        for (int index = 0; index < visibleCount; ++index) {
+            LevelRenderer.RenderChunkInfo info = this.visibleRenderChunks.get(index);
+            ChunkRenderDispatcher.RenderChunk chunk = info.chunk;
+            ChunkRenderDispatcher.CompiledChunk compiledChunk = chunk.getCompiledChunk();
+            int renderLayerMask = compiledChunk.getRenderLayerMask();
+            if (renderLayerMask == 0) continue;
+
+            BlockPos origin = chunk.getOrigin();
+            float x = (float) camRel.relativeX(origin.getX());
+            float y = (float) camRel.relativeY(origin.getY());
+            float z = (float) camRel.relativeZ(origin.getZ());
+            for (int layer = 0; layer < layerCount; ++layer) {
+                if ((renderLayerMask & (1 << layer)) == 0) continue;
+                ChunkBufferArena.Slice slice = chunk.getArenaSlice(layer);
+                if (slice != null && slice.indexCount() != 0) {
+                    arena.addLayerCommand(layer, slice, x, y, z, layer == 3);
+                }
+            }
+        }
+
+        for (int layer = 0; layer < layerCount; ++layer) {
+            arena.finishLayerCommands(layer, layer == 3);
+        }
     }
 
     private void renderDebug(Camera pCamera) {

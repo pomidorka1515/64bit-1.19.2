@@ -185,8 +185,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private CameraRelativePosition chunkLayerCamera;
     private final Matrix4f lastDepthView = new Matrix4f();
     private final Matrix4f lastDepthProjection = new Matrix4f();
-    private final ChunkRenderDispatcher.RenderChunk[] depthCandidates = new ChunkRenderDispatcher.RenderChunk[64];
-    private final OcclusionMesh[] depthMeshes = new OcclusionMesh[64];
+    private final ChunkRenderDispatcher.RenderChunk[] depthCandidates = new ChunkRenderDispatcher.RenderChunk[512];
+    private final OcclusionMesh[] depthMeshes = new OcclusionMesh[512];
     private int depthCandidateCount;
     private boolean depthCullingValid;
     @Nullable private Frustum lastDepthFrustum;
@@ -1021,7 +1021,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.depthCuller.sortSections();
         // Heapify once, then extract only a small nearby occluder set. Sorting
         // every section costs O(n log n) even when almost nothing can be hidden.
-        for (int candidate = 0; candidate < 64 && this.depthCuller.hasRasterizationBudget(); ++candidate) {
+        // Only candidates that actually rasterize count toward the 64 cap: empty
+        // sections (open sky above a floor) must not crowd out the occluders
+        // behind them. Every popped candidate is still recorded for cache
+        // validation, so pops are capped separately at the tracking-array size.
+        int rasterized = 0;
+        for (int popped = 0; popped < this.depthCandidates.length && rasterized < 64 && this.depthCuller.hasRasterizationBudget(); ++popped) {
             int index = this.depthCuller.nextSection();
             if (index < 0) break;
             LevelRenderer.RenderChunkInfo info = this.renderChunksInFrustum.get(index);
@@ -1035,6 +1040,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 // Dirty meshes may still be drawn while their replacement builds,
                 // but must not hide a newly opened doorway or a broken wall.
                 this.depthCuller.rasterize(mesh, x, y, z);
+                ++rasterized;
             }
         }
         this.lastDepthFrustum = frustum;

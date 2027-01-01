@@ -47,7 +47,7 @@ class DepthOcclusionCullerTest {
     void exhaustedRasterizationBudgetFailsOpenAndResetsNextFrame() {
         DepthOcclusionCuller culler = culler();
         // Off-screen submissions still consume the rectangle work budget.
-        for (int i = 0; i < 1000; ++i) culler.rasterize(wall(), 10000, -8, -32);
+        for (int i = 0; i < 3000; ++i) culler.rasterize(wall(), 10000, -8, -32);
         assertFalse(culler.hasRasterizationBudget());
         culler.rasterize(wall(), -8, -8, -18);
         assertTrue(culler.isSectionVisible(-8, -8, -64));
@@ -402,6 +402,57 @@ class DepthOcclusionCullerTest {
                         for (int x = -128; x < 128; x += 16)
                             if (frustum.isRenderSectionVisible(new BlockPos(x, y, z)) && culler.isSectionVisible(x, y, z)) ++remaining;
                 assertTrue(remaining <= 30, "yaw=" + yaw + " pitch=" + pitch + " visible=" + remaining);
+            }
+        }
+    }
+
+    @Test
+    void floorOccludesSectionsBelowAtEveryAngle() {
+        // Camera ~1.6 blocks above a complete flat floor (e.g. standing on the
+        // nether roof looking down): every section below the floor must cull,
+        // whatever the yaw/pitch. Regression: seam texels at the meeting point
+        // of the four nearest sections used to disable radial culling entirely
+        // at some angles, leaving ~1000 sections visible.
+        ByteBuffer buffer = ByteBuffer.allocate(48).order(ByteOrder.nativeOrder());
+        buffer.putFloat(0).putFloat(15).putFloat(0);
+        buffer.putFloat(0).putFloat(15).putFloat(16);
+        buffer.putFloat(16).putFloat(15).putFloat(16);
+        buffer.putFloat(16).putFloat(15).putFloat(0);
+        OcclusionMesh floor = OcclusionMesh.build(buffer, 4, 12);
+        assertEquals(1, floor.rectangles.length);
+        Matrix4f projection = Matrix4f.perspective(70, 1920F / 1080F, 0.05F, 1024);
+        for (float pitch : new float[] {80, 85, 87.82F, 89.67F, 92, 95}) {
+            for (float yaw = 0; yaw < 360; yaw += 30) {
+                Matrix4f view = identity();
+                view.multiply(Vector3f.XP.rotationDegrees(pitch));
+                view.multiply(Vector3f.YP.rotationDegrees(yaw));
+                java.util.List<float[]> sections = new java.util.ArrayList<>();
+                for (int x = -128; x < 128; x += 16) {
+                    for (int z = -128; z < 128; z += 16) {
+                        sections.add(new float[] {x, -2, z});
+                        sections.add(new float[] {x, -18, z});
+                        for (int y = -34; y >= -130; y -= 16) sections.add(new float[] {x, y, z});
+                    }
+                }
+                DepthOcclusionCuller culler = new DepthOcclusionCuller();
+                culler.begin(view, projection, sections.size());
+                float[] origins = culler.sectionOrigins();
+                for (int i = 0; i < sections.size(); ++i) System.arraycopy(sections.get(i), 0, origins, i * 4, 3);
+                culler.sortSections();
+                int rasterized = 0, index;
+                for (int popped = 0; popped < 512 && rasterized < 64 && culler.hasRasterizationBudget()
+                        && (index = culler.nextSection()) >= 0; ++popped) {
+                    int off = index * 4;
+                    if (origins[off + 1] == -18 && culler.isSectionVisible(origins[off], origins[off + 1], origins[off + 2])) {
+                        culler.rasterize(floor, origins[off], origins[off + 1], origins[off + 2]);
+                        ++rasterized;
+                    }
+                }
+                int belowVisible = 0;
+                for (float[] s : sections) {
+                    if (s[1] <= -34 && culler.isSectionVisible(s[0], s[1], s[2])) ++belowVisible;
+                }
+                assertTrue(belowVisible <= 4, "yaw=" + yaw + " pitch=" + pitch + " belowVisible=" + belowVisible);
             }
         }
     }

@@ -72,8 +72,8 @@ class DepthCullingReuseTest {
             set(this.renderer, "visibleRenderChunks", this.visible);
             set(this.renderer, "lastDepthView", new Matrix4f());
             set(this.renderer, "lastDepthProjection", new Matrix4f());
-            set(this.renderer, "depthCandidates", new ChunkRenderDispatcher.RenderChunk[64]);
-            set(this.renderer, "depthMeshes", new OcclusionMesh[64]);
+            set(this.renderer, "depthCandidates", new ChunkRenderDispatcher.RenderChunk[512]);
+            set(this.renderer, "depthMeshes", new OcclusionMesh[512]);
             this.frustum.prepare(8, 8, 18);
             ByteBuffer vertices = ByteBuffer.allocate(48).order(ByteOrder.nativeOrder());
             vertices.putFloat(0).putFloat(0).putFloat(16);

@@ -42,6 +42,9 @@ public final class DepthOcclusionCuller {
     private final float[] boundaryFar = new float[BOUNDARY_CAPACITY];
     private final boolean[] boundaryShared = new boolean[BOUNDARY_CAPACITY];
     private int boundarySize;
+    // Nodes freed when their texel is finally covered; long perimeters otherwise
+    // exhaust the fixed capacity with records for texels that no longer need them.
+    private int boundaryFree = -1;
     // Reference immutable boundary records instead of copying their edge data.
     private final int[] unionEdges = new int[8];
     private final int[] unionSizes = new int[4];
@@ -73,12 +76,22 @@ public final class DepthOcclusionCuller {
     private int[] heap = new int[0];
     private int heapSize;
     private float occluderRadiusSquared;
+    // Radius of the polygon currently being projected; merged into
+    // occluderRadiusSquared only if the polygon actually contributes depth.
+    // Counting every submitted polygon lets one distant candidate inflate the
+    // bound until radial culling is useless.
+    private float polygonRadiusSquared;
     private int rectanglesRemaining;
     private int texelsRemaining;
     private boolean hasDepth;
     private int uncoveredTexels;
     private boolean coverageInitialized;
     private float minX, minY, maxX, maxY, minDepth, maxDepth;
+    // Affine NDC depth over the current polygon in texel coordinates:
+    // z(x, y) = depthGradX*x + depthGradY*y + depthConst, exact for planar
+    // geometry under perspective projection. depthPosX/PosY fold in the
+    // texel-corner maximum so a texel stores the bound over its whole area.
+    private float depthGradX, depthGradY, depthConst, depthPosX, depthPosY;
 
     public void begin(Matrix4f view, Matrix4f projection, int sections) {
         this.matrix.load(projection);
@@ -89,6 +102,7 @@ public final class DepthOcclusionCuller {
         // until a polygon actually reaches the rasterizer.
         this.coverageInitialized = false;
         this.boundarySize = 0;
+        this.boundaryFree = -1;
         this.occluderRadiusSquared = 0;
         this.rectanglesRemaining = RECTANGLE_BUDGET;
         this.texelsRemaining = TEXEL_BUDGET;
@@ -143,7 +157,8 @@ public final class DepthOcclusionCuller {
 
     public boolean isSectionVisible(float x, float y, float z) {
         if (!this.hasDepth) return true;
-        if (this.uncoveredTexels == 0 && this.enclosedBeyondOccluders(x, y, z)) return false;
+        boolean beyond = this.beyondOccluders(x, y, z);
+        if (this.uncoveredTexels == 0 && beyond) return false;
         // Expand occludees; contraction is reserved for occluder coverage.
         float pad = 0.001F;
         this.resetBounds();
@@ -161,19 +176,29 @@ public final class DepthOcclusionCuller {
             float screenDepth = depth / w;
             // Each projected corner belongs to the eventual screen rectangle.
             // An open corner texel proves the bounds visible without projecting
-            // the remaining corners or traversing the depth hierarchy.
+            // the remaining corners or traversing the depth hierarchy. Sections
+            // beyond every occluder only take the uncovered-texel exit: their
+            // stored depths saturate near the far plane and would otherwise
+            // veto the radial proof below.
             if (screenX >= -1 && screenX < 1 && screenY >= -1 && screenY < 1) {
                 int pixelX = Math.min(WIDTH - 1, (int) ((screenX + 1) * (WIDTH * 0.5F)));
                 int pixelY = Math.min(HEIGHT - 1, (int) ((screenY + 1) * (HEIGHT * 0.5F)));
-                if (!(this.depth[pixelY * WIDTH + pixelX] < screenDepth - BIAS)) return true;
+                float stored = this.depth[pixelY * WIDTH + pixelX];
+                if (beyond ? stored == Float.POSITIVE_INFINITY : !(stored < screenDepth - BIAS)) return true;
             }
             this.include(screenX, screenY, screenDepth);
         }
-        return !this.covered();
+        // Beyond the occluder sphere, any finite depth in the screen rectangle
+        // is a nearer occluder along that ray, regardless of uncovered texels
+        // elsewhere on screen. One seam hole must not disable all radial culling.
+        return beyond ? !this.covered(Float.POSITIVE_INFINITY) : !this.covered(this.minDepth - BIAS);
     }
 
     private boolean enclosedBeyondOccluders(float x, float y, float z) {
-        if (this.uncoveredTexels != 0) return false;
+        return this.uncoveredTexels == 0 && this.beyondOccluders(x, y, z);
+    }
+
+    private boolean beyondOccluders(float x, float y, float z) {
         float a = nearest(x), b = nearest(y), c = nearest(z);
         // A sphere enclosing every submitted occluder also encloses every
         // ray/depth intersection represented by the screen buffer. This bound
@@ -206,12 +231,11 @@ public final class DepthOcclusionCuller {
         this.minDepth = Math.min(this.minDepth, z); this.maxDepth = Math.max(this.maxDepth, z);
     }
 
-    private boolean covered() {
+    private boolean covered(float near) {
         if (!(this.minX <= this.maxX && this.minY <= this.maxY && Float.isFinite(this.minDepth))) return false;
         int x0 = Math.max(0, (int) Math.floor(this.minX)), x1 = Math.min(WIDTH - 1, (int) Math.floor(this.maxX));
         int y0 = Math.max(0, (int) Math.floor(this.minY)), y1 = Math.min(HEIGHT - 1, (int) Math.floor(this.maxY));
         if (x0 > x1 || y0 > y1) return false;
-        float near = this.minDepth - BIAS;
         // Most visible bounds hit an open texel. Reject these before rebuilding
         // tile maxima or walking the rest of a large screen rectangle.
         if (!(this.depth[y0 * WIDTH + x0] < near && this.depth[y0 * WIDTH + x1] < near
@@ -247,6 +271,7 @@ public final class DepthOcclusionCuller {
             int face = rectangle >>> 25, axis = face >>> 1;
             float plane = (rectangle & 31) + (axis == 0 ? x : axis == 1 ? y : z);
             if ((face & 1) != 0 ? plane >= 0 : plane <= 0) continue;
+            this.polygonRadiusSquared = 0;
             float u0 = (rectangle >>> 5 & 31) + (axis == 0 ? y : axis == 1 ? z : x);
             float v0 = (rectangle >>> 10 & 31) + (axis == 0 ? z : axis == 1 ? x : y);
             float u1 = (rectangle >>> 15 & 31) + (axis == 0 ? y : axis == 1 ? z : x);
@@ -279,7 +304,7 @@ public final class DepthOcclusionCuller {
         this.worldVertices[vertex * 3] = x;
         this.worldVertices[vertex * 3 + 1] = y;
         this.worldVertices[vertex * 3 + 2] = z;
-        this.occluderRadiusSquared = Math.max(this.occluderRadiusSquared, x * x + y * y + z * z);
+        this.polygonRadiusSquared = Math.max(this.polygonRadiusSquared, x * x + y * y + z * z);
         this.idsA[vertex] = vertex;
     }
 
@@ -345,10 +370,11 @@ public final class DepthOcclusionCuller {
             this.screenX[vertex] = (x + 1) * (WIDTH * 0.5F);
             this.screenY[vertex] = (y + 1) * (HEIGHT * 0.5F);
         }
-        if (this.hasDepth && this.covered()) return;
+        if (this.hasDepth && this.covered(this.minDepth - BIAS)) return;
         float area = 0;
         for (int i = 0, j = count - 1; i < count; j = i++) area += this.screenX[j] * this.screenY[i] - this.screenY[j] * this.screenX[i];
         if (!(Math.abs(area) > 0.0001F) || !Float.isFinite(this.maxDepth)) return;
+        this.occluderRadiusSquared = Math.max(this.occluderRadiusSquared, this.polygonRadiusSquared);
         this.initializeCoverage();
         float sign = area > 0 ? 1 : -1;
         for (int i = 0, j = count - 1; i < count; j = i++) {
@@ -368,9 +394,9 @@ public final class DepthOcclusionCuller {
                 this.edgeBase[i] = this.edgeC[i] - Math.min(0, -dy) - Math.min(0, dx);
             }
         }
+        this.fitDepthPlane(input, count);
         int x0 = Math.max(0, (int) Math.floor(this.minX) - 1), x1 = Math.min(WIDTH - 1, (int) Math.floor(this.maxX));
         int y0 = Math.max(0, (int) Math.floor(this.minY) - 1), y1 = Math.min(HEIGHT - 1, (int) Math.floor(this.maxY));
-        float far = this.maxDepth + BIAS;
         for (int y = y0; y <= y1; ++y) {
             int rowEdgeCount = 0;
             for (int edge = 0; edge < count; ++edge) {
@@ -408,33 +434,76 @@ public final class DepthOcclusionCuller {
                     }
                 }
             }
-            if (!this.rasterizeBoundary(y, x0, Math.min(x1, insideLeft - 1), rowEdgeCount, far)) return;
+            if (!this.rasterizeBoundary(y, x0, Math.min(x1, insideLeft - 1), rowEdgeCount)) return;
             if (insideLeft <= insideRight) {
                 int length = insideRight - insideLeft + 1;
                 int available = Math.min(length, this.texelsRemaining);
-                this.rasterizeInterior(y, insideLeft, insideLeft + available - 1, far);
+                this.rasterizeInterior(y, insideLeft, insideLeft + available - 1);
                 this.texelsRemaining -= available;
                 // Charge exactly the same left-to-right texels as the boundary
                 // path. Faster spans must not change which later faces fit.
                 if (available < length) { --this.texelsRemaining; return; }
             }
-            if (!this.rasterizeBoundary(y, Math.max(insideLeft, insideRight + 1), x1, rowEdgeCount, far)) return;
+            if (!this.rasterizeBoundary(y, Math.max(insideLeft, insideRight + 1), x1, rowEdgeCount)) return;
         }
     }
 
+    private void fitDepthPlane(float[] input, int count) {
+        // Fallback: constant polygon-maximum depth for degenerate slivers.
+        this.depthGradX = 0;
+        this.depthGradY = 0;
+        this.depthConst = this.maxDepth;
+        this.depthPosX = 0;
+        this.depthPosY = 0;
+        float bestArea = 0.001F;
+        // Any non-degenerate triple defines the exact plane; stop once one is
+        // well-conditioned relative to the polygon bounds instead of searching
+        // every triple of clipped vertices on every rectangle.
+        float goodArea = 0.25F * (this.maxX - this.minX) * (this.maxY - this.minY);
+        outer:
+        for (int i = 0; i < count; ++i) {
+            for (int j = i + 1; j < count; ++j) {
+                for (int k = j + 1; k < count; ++k) {
+                    float ax = this.screenX[j] - this.screenX[i], ay = this.screenY[j] - this.screenY[i];
+                    float bx = this.screenX[k] - this.screenX[i], by = this.screenY[k] - this.screenY[i];
+                    float denom = ax * by - bx * ay;
+                    if (!(Math.abs(denom) > bestArea)) continue;
+                    bestArea = Math.abs(denom);
+                    float zi = input[i * 4 + 2] / input[i * 4 + 3];
+                    float dzj = input[j * 4 + 2] / input[j * 4 + 3] - zi;
+                    float dzk = input[k * 4 + 2] / input[k * 4 + 3] - zi;
+                    this.depthGradX = (dzj * by - dzk * ay) / denom;
+                    this.depthGradY = (ax * dzk - bx * dzj) / denom;
+                    this.depthConst = zi - this.depthGradX * this.screenX[i] - this.depthGradY * this.screenY[i];
+                    if (bestArea >= goodArea) break outer;
+                }
+            }
+        }
+        this.depthPosX = Math.max(0, this.depthGradX);
+        this.depthPosY = Math.max(0, this.depthGradY);
+    }
+
+    private float texelDepth(int x, int y) {
+        return this.depthGradX * x + this.depthGradY * y + this.depthConst + this.depthPosX + this.depthPosY + BIAS;
+    }
+
     /** Interior runs need neither edge classification nor boundary-union state. */
-    private void rasterizeInterior(int y, int left, int right, float far) {
+    private void rasterizeInterior(int y, int left, int right) {
         int row = y * WIDTH;
+        float z = this.texelDepth(left, y);
         for (int x = left; x <= right;) {
             int end = Math.min(right + 1, (x / TILE_SIZE + 1) * TILE_SIZE);
             int tile = (y / TILE_SIZE) * TILES_X + x / TILE_SIZE;
             int uncovered = 0;
             boolean changed = false;
-            for (int pixel = row + x; pixel < row + end; ++pixel) {
+            for (int pixel = row + x; pixel < row + end; ++pixel, z += this.depthGradX) {
                 float previous = this.depth[pixel];
-                if (far < previous) {
-                    if (previous == Float.POSITIVE_INFINITY) ++uncovered;
-                    this.depth[pixel] = far;
+                if (z < previous) {
+                    if (previous == Float.POSITIVE_INFINITY) {
+                        ++uncovered;
+                        this.releaseBoundary(pixel);
+                    }
+                    this.depth[pixel] = z;
                     changed = true;
                 }
             }
@@ -448,10 +517,11 @@ public final class DepthOcclusionCuller {
         }
     }
 
-    private boolean rasterizeBoundary(int y, int left, int right, int edges, float far) {
+    private boolean rasterizeBoundary(int y, int left, int right, int edges) {
         for (int x = left; x <= right; ++x) {
             if (this.texelsRemaining-- <= 0) return false;
             int pixel = y * WIDTH + x;
+            float far = this.texelDepth(x, y);
             if (this.depth[pixel] <= far) continue;
             int failed = -1, second = -1;
             for (int i = 0; i < edges; ++i) {
@@ -487,6 +557,7 @@ public final class DepthOcclusionCuller {
                     --this.tileUncovered[tile];
                 }
                 this.depth[pixel] = coveredDepth;
+                this.releaseBoundary(pixel);
                 this.hasDepth = true;
                 // A tile with any uncovered texels has an infinite maximum.
                 this.tileDirty[tile] = this.tileUncovered[tile] == 0;
@@ -495,9 +566,31 @@ public final class DepthOcclusionCuller {
         return true;
     }
 
+    private void releaseBoundary(int pixel) {
+        int node = this.boundaryHead[pixel];
+        if (node < 0) return;
+        int next;
+        do {
+            next = this.boundaryNext[node];
+            this.boundaryNext[node] = this.boundaryFree;
+            this.boundaryFree = node;
+            node = next;
+        } while (node >= 0);
+        this.boundaryHead[pixel] = -1;
+        this.boundaryCount[pixel] = 0;
+    }
+
     private float mergeBoundary(int pixel, int x, int first, int second, float far) {
-        if (this.boundaryCount[pixel] == 4 || this.boundarySize == BOUNDARY_CAPACITY) return Float.POSITIVE_INFINITY;
-        int node = this.boundarySize++;
+        if (this.boundaryCount[pixel] == 4) return Float.POSITIVE_INFINITY;
+        final int node;
+        if (this.boundaryFree >= 0) {
+            node = this.boundaryFree;
+            this.boundaryFree = this.boundaryNext[node];
+        } else if (this.boundarySize < BOUNDARY_CAPACITY) {
+            node = this.boundarySize++;
+        } else {
+            return Float.POSITIVE_INFINITY;
+        }
         this.boundaryNext[node] = this.boundaryHead[pixel];
         this.boundaryHead[pixel] = node;
         ++this.boundaryCount[pixel];

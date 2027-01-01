@@ -7,7 +7,6 @@ import com.google.common.primitives.Doubles;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
@@ -779,7 +778,6 @@ public class ChunkRenderDispatcher {
                 VisGraph visgraph = new VisGraph();
                 RenderChunkRegion renderchunkregion = this.region;
                 this.region = null;
-                PoseStack posestack = new PoseStack();
                 if (renderchunkregion != null) {
                     ModelBlockRenderer.enableCaching();
                     int startedLayerMask = 0;
@@ -826,10 +824,7 @@ public class ChunkRenderDispatcher {
                                 RenderChunk.this.beginLayer(bufferbuilder2);
                             }
 
-                            posestack.pushPose();
-                            posestack.translate((double) (blockpos2.xLow() & 15), (double) (blockpos2.getY() & 15), (double) (blockpos2.zLow() & 15));
-                            blockrenderdispatcher.renderBatched(blockstate, blockpos2, renderchunkregion, posestack, bufferbuilder2, true, randomsource);
-                            posestack.popPose();
+                            blockrenderdispatcher.renderBatched(blockstate, blockpos2, renderchunkregion, bufferbuilder2, true, randomsource, (int) (blockpos2.xLow() & 15), blockpos2.getY() & 15, (int) (blockpos2.zLow() & 15));
                         }
                     }
 

@@ -5,13 +5,12 @@ import com.mojang.blaze3d.platform.MemoryTracker;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Matrix3f;
-import com.mojang.math.Vector4f;
 
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.IntComparator;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.core.Vec3i;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -485,7 +484,17 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             return;
         }
 
-        this.putBulkQuad(pPoseEntry, pQuad, 1.0F, 1.0F, 1.0F, 1.0F, pRed, pGreen, pBlue, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedOverlay, false);
+        this.putBulkQuad(pPoseEntry, pQuad, 1.0F, 1.0F, 1.0F, 1.0F, pRed, pGreen, pBlue, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedOverlay, false, 0, 0, 0, 0.0F, 0.0F, 0.0F, true);
+    }
+
+    @Override
+    public void putBulkData(BakedQuad pQuad, int pOffsetX, int pOffsetY, int pOffsetZ, float pModelOffsetX, float pModelOffsetY, float pModelOffsetZ, float[] pColorMuls, float pRed, float pGreen, float pBlue, int[] pCombinedLights, int pCombinedOverlay, boolean pMulColor) {
+        if (!this.canWriteBulkQuad(pQuad)) {
+            super.putBulkData(pQuad, pOffsetX, pOffsetY, pOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, pColorMuls, pRed, pGreen, pBlue, pCombinedLights, pCombinedOverlay, pMulColor);
+            return;
+        }
+
+        this.putBulkQuad(null, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue, pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor, pOffsetX, pOffsetY, pOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, false);
     }
 
     @Override
@@ -497,7 +506,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
         // Snapshot all entries before accessing the pose or emitting any vertices,
         // just as the inherited implementation does with temporary arrays.
-        this.putBulkQuad(pPoseEntry, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue, pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor);
+        this.putBulkQuad(pPoseEntry, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue, pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor, 0, 0, 0, 0.0F, 0.0F, 0.0F, true);
     }
 
     private boolean canWriteBulkQuad(@Nullable BakedQuad pQuad) {
@@ -521,18 +530,27 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             int pLight2,
             int pLight3,
             int pOverlay,
-            boolean pMulColor) {
+            boolean pMulColor,
+            int pOffsetX,
+            int pOffsetY,
+            int pOffsetZ,
+            float pModelOffsetX,
+            float pModelOffsetY,
+            float pModelOffsetZ,
+            boolean pTransformPose) {
         int[] data = pQuad.getVertices();
-        Vec3i face = pQuad.getDirection().getNormal();
-        float nx = (float) face.getX().toDoubleRounded();
-        float ny = (float) face.getY();
-        float nz = (float) face.getZ().toDoubleRounded();
-        Matrix4f matrix = pPoseEntry.pose();
-        Matrix3f normal = pPoseEntry.normal();
-        float normalX = normal.transformX(nx, ny, nz);
-        float normalY = normal.transformY(nx, ny, nz);
-        float normalZ = normal.transformZ(nx, ny, nz);
-        Vector4f position = new Vector4f();
+        Direction face = pQuad.getDirection();
+        float nx = (float) face.getStepX();
+        float ny = (float) face.getStepY();
+        float nz = (float) face.getStepZ();
+        Matrix4f matrix = pTransformPose ? pPoseEntry.pose() : null;
+        Matrix3f normal = pTransformPose ? pPoseEntry.normal() : null;
+        float normalX = pTransformPose ? normal.transformX(nx, ny, nz) : nx;
+        float normalY = pTransformPose ? normal.transformY(nx, ny, nz) : ny;
+        float normalZ = pTransformPose ? normal.transformZ(nx, ny, nz) : nz;
+        float offsetX = pOffsetX + pModelOffsetX;
+        float offsetY = pOffsetY + pModelOffsetY;
+        float offsetZ = pOffsetZ + pModelOffsetZ;
 
         for (int vertex = 0; vertex < 4; ++vertex) {
             int offset = vertex * 8;
@@ -576,9 +594,13 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
                 blue = brightness * pBlue;
             }
 
-            position.set(Float.intBitsToFloat(data[offset]), Float.intBitsToFloat(data[offset + 1]), Float.intBitsToFloat(data[offset + 2]), 1.0F);
-            position.transform(matrix);
-            this.vertex(position.x(), position.y(), position.z(), red, green, blue, 1.0F, Float.intBitsToFloat(data[offset + 4]), Float.intBitsToFloat(data[offset + 5]), pOverlay, light, normalX, normalY, normalZ);
+            float x = Float.intBitsToFloat(data[offset]);
+            float y = Float.intBitsToFloat(data[offset + 1]);
+            float z = Float.intBitsToFloat(data[offset + 2]);
+            float transformedX = pTransformPose ? matrix.transformPositionX(x, y, z) : x + offsetX;
+            float transformedY = pTransformPose ? matrix.transformPositionY(x, y, z) : y + offsetY;
+            float transformedZ = pTransformPose ? matrix.transformPositionZ(x, y, z) : z + offsetZ;
+            this.vertex(transformedX, transformedY, transformedZ, red, green, blue, 1.0F, Float.intBitsToFloat(data[offset + 4]), Float.intBitsToFloat(data[offset + 5]), pOverlay, light, normalX, normalY, normalZ);
         }
     }
 

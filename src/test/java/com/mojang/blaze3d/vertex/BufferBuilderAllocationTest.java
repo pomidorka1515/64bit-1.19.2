@@ -8,6 +8,8 @@ import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assumptions;
 import org.lwjgl.system.MemoryUtil;
@@ -21,6 +23,61 @@ class BufferBuilderAllocationTest {
     private static final Field DRAW_STATE = field(BufferBuilder.RenderedBuffer.class, "drawState");
     private static volatile BufferBuilder.RenderedBuffer escaped;
     private static volatile long checksum;
+
+    @Test
+    void translationOnlyBulkWritesAllocateNothingPerQuad() {
+        Assumptions.assumeTrue(ManagementFactory.getThreadMXBean() instanceof ThreadMXBean);
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        int[] data = new int[32];
+        for (int vertex = 0; vertex < 4; ++vertex) {
+            data[vertex * 8] = Float.floatToRawIntBits(vertex * 0.25F);
+            data[vertex * 8 + 1] = Float.floatToRawIntBits(vertex & 1);
+            data[vertex * 8 + 2] = Float.floatToRawIntBits(vertex >>> 1);
+            data[vertex * 8 + 3] = 0xffabcdef;
+        }
+        BakedQuad quad = new BakedQuad(data, -1, Direction.WEST, null, true);
+        float[] brightness = {1, 0.75F, 0.5F, 0.25F};
+        int[] lights = {0, 0x12345678, -1, 0x80000000};
+        BufferBuilder builder = new BufferBuilder(700000);
+        try {
+            long thread = Thread.currentThread().getId();
+            for (VertexFormat format : new VertexFormat[] {DefaultVertexFormat.BLOCK, DefaultVertexFormat.NEW_ENTITY}) {
+                for (int warmup = 0; warmup < 20; ++warmup) {
+                    emitTranslated(builder, format, quad, brightness, lights, 8192);
+                }
+                for (int count : new int[] {1, 4096, 24576}) {
+                    long minimum = Long.MAX_VALUE;
+                    for (int trial = 0; trial < 5; ++trial) {
+                        builder.begin(VertexFormat.Mode.QUADS, format);
+                        long before = bean.getThreadAllocatedBytes(thread);
+                        writeTranslated(builder, quad, brightness, lights, count);
+                        long allocated = bean.getThreadAllocatedBytes(thread) - before;
+                        minimum = Math.min(minimum, allocated);
+                        // Keep the writes observable, outside the measured interval.
+                        checksum += buffer(builder).getInt((count - 1) * format.getVertexSize() * 4);
+                        builder.end().release();
+                    }
+                    assertEquals(0, minimum, "translation-only bulk allocations: quads=" + count + ", format=" + format);
+                }
+            }
+        } finally {
+            MemoryUtil.memFree(buffer(builder));
+        }
+    }
+
+    private static void emitTranslated(BufferBuilder builder, VertexFormat format, BakedQuad quad, float[] brightness, int[] lights, int count) {
+        builder.begin(VertexFormat.Mode.QUADS, format);
+        writeTranslated(builder, quad, brightness, lights, count);
+        builder.end().release();
+    }
+
+    private static void writeTranslated(BufferBuilder builder, BakedQuad quad, float[] brightness, int[] lights, int count) {
+        for (int i = 0; i < count; ++i) {
+            builder.putBulkData(quad, i & 15, i >>> 4 & 15, i >>> 8 & 15, -0.125F, 0.0F, 0.25F, brightness, 0.3F, 0.7F, 0.9F, lights, -1, (i & 1) == 0);
+        }
+    }
 
     @Test
     void uploadUsesNativeRangesWithoutPublicSnapshotOrViewAllocations() throws Exception {

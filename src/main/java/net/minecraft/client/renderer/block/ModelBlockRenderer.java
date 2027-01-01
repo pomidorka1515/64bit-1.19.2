@@ -76,7 +76,30 @@ public class ModelBlockRenderer {
         }
     }
 
+    /** Chunk-section path: keep block translations out of the pose stack and add them in bulk-quad writes. */
+    public void tesselateBlock(BlockAndTintGetter pLevel, BakedModel pModel, BlockState pState, BlockPos pPos, VertexConsumer pConsumer, boolean pCheckSides, RandomSource pRandom, long pSeed, int pPackedOverlay, int pChunkOffsetX, int pChunkOffsetY, int pChunkOffsetZ) {
+        boolean useAo = Minecraft.useAmbientOcclusion() && pState.getLightEmission() == 0 && pModel.useAmbientOcclusion();
+        Vec3 modelOffset = pState.getOffset(pLevel, pPos);
+        try {
+            if (useAo) {
+                this.tesselateWithAO(pLevel, pModel, pState, pPos, null, pConsumer, pCheckSides, pRandom, pSeed, pPackedOverlay, pChunkOffsetX, pChunkOffsetY, pChunkOffsetZ, (float) modelOffset.x, (float) modelOffset.y, (float) modelOffset.z, true);
+            } else {
+                this.tesselateWithoutAO(pLevel, pModel, pState, pPos, null, pConsumer, pCheckSides, pRandom, pSeed, pPackedOverlay, pChunkOffsetX, pChunkOffsetY, pChunkOffsetZ, (float) modelOffset.x, (float) modelOffset.y, (float) modelOffset.z, true);
+            }
+        } catch (Throwable throwable) {
+            CrashReport report = CrashReport.forThrowable(throwable, "Tesselating block model");
+            CrashReportCategory category = report.addCategory("Block model being tesselated");
+            CrashReportCategory.populateBlockDetails(category, pLevel, pPos, pState);
+            category.setDetail("Using AO", useAo);
+            throw new ReportedException(report);
+        }
+    }
+
     public void tesselateWithAO(BlockAndTintGetter pLevel, BakedModel pModel, BlockState pState, BlockPos pPos, PoseStack pPoseStack, VertexConsumer pConsumer, boolean pCheckSides, RandomSource pRandom, long pSeed, int pPackedOverlay) {
+        this.tesselateWithAO(pLevel, pModel, pState, pPos, pPoseStack, pConsumer, pCheckSides, pRandom, pSeed, pPackedOverlay, 0, 0, 0, 0.0F, 0.0F, 0.0F, false);
+    }
+
+    private void tesselateWithAO(BlockAndTintGetter pLevel, BakedModel pModel, BlockState pState, BlockPos pPos, PoseStack pPoseStack, VertexConsumer pConsumer, boolean pCheckSides, RandomSource pRandom, long pSeed, int pPackedOverlay, int pChunkOffsetX, int pChunkOffsetY, int pChunkOffsetZ, float pModelOffsetX, float pModelOffsetY, float pModelOffsetZ, boolean pDirectTranslation) {
         RenderScratch scratch = SCRATCH.get();
         float[] afloat = scratch.shape;
         BitSet bitset = scratch.shapeFlags;
@@ -91,7 +114,7 @@ public class ModelBlockRenderer {
             if (!list.isEmpty()) {
                 blockpos$mutableblockpos.setWithOffset(pPos, direction);
                 if (!pCheckSides || Block.shouldRenderFace(pState, pLevel, pPos, direction, blockpos$mutableblockpos)) {
-                    this.renderModelFaceAO(pLevel, pState, pPos, pPoseStack, pConsumer, list, afloat, bitset, modelblockrenderer$ambientocclusionface, scratch, pPackedOverlay);
+                    this.renderModelFaceAO(pLevel, pState, pPos, pPoseStack, pConsumer, list, afloat, bitset, modelblockrenderer$ambientocclusionface, scratch, pPackedOverlay, pChunkOffsetX, pChunkOffsetY, pChunkOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, pDirectTranslation);
                 }
             }
         }
@@ -99,11 +122,15 @@ public class ModelBlockRenderer {
         pRandom.setSeed(pSeed);
         List<BakedQuad> list1 = pModel.getQuads(pState, (Direction) null, pRandom);
         if (!list1.isEmpty()) {
-            this.renderModelFaceAO(pLevel, pState, pPos, pPoseStack, pConsumer, list1, afloat, bitset, modelblockrenderer$ambientocclusionface, scratch, pPackedOverlay);
+            this.renderModelFaceAO(pLevel, pState, pPos, pPoseStack, pConsumer, list1, afloat, bitset, modelblockrenderer$ambientocclusionface, scratch, pPackedOverlay, pChunkOffsetX, pChunkOffsetY, pChunkOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, pDirectTranslation);
         }
     }
 
     public void tesselateWithoutAO(BlockAndTintGetter pLevel, BakedModel pModel, BlockState pState, BlockPos pPos, PoseStack pPoseStack, VertexConsumer pConsumer, boolean pCheckSides, RandomSource pRandom, long pSeed, int pPackedOverlay) {
+        this.tesselateWithoutAO(pLevel, pModel, pState, pPos, pPoseStack, pConsumer, pCheckSides, pRandom, pSeed, pPackedOverlay, 0, 0, 0, 0.0F, 0.0F, 0.0F, false);
+    }
+
+    private void tesselateWithoutAO(BlockAndTintGetter pLevel, BakedModel pModel, BlockState pState, BlockPos pPos, PoseStack pPoseStack, VertexConsumer pConsumer, boolean pCheckSides, RandomSource pRandom, long pSeed, int pPackedOverlay, int pChunkOffsetX, int pChunkOffsetY, int pChunkOffsetZ, float pModelOffsetX, float pModelOffsetY, float pModelOffsetZ, boolean pDirectTranslation) {
         RenderScratch scratch = SCRATCH.get();
         BitSet bitset = scratch.shapeFlags;
         bitset.clear();
@@ -117,7 +144,7 @@ public class ModelBlockRenderer {
                 blockpos$mutableblockpos.setWithOffset(pPos, direction);
                 if (!pCheckSides || Block.shouldRenderFace(pState, pLevel, pPos, direction, blockpos$mutableblockpos)) {
                     int i = LevelRenderer.getLightColor(pLevel, pState, blockpos$mutableblockpos);
-                    this.renderModelFaceFlat(pLevel, pState, pPos, i, pPackedOverlay, false, pPoseStack, pConsumer, list, bitset, scratch);
+                    this.renderModelFaceFlat(pLevel, pState, pPos, i, pPackedOverlay, false, pPoseStack, pConsumer, list, bitset, scratch, pChunkOffsetX, pChunkOffsetY, pChunkOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, pDirectTranslation);
                 }
             }
         }
@@ -125,7 +152,7 @@ public class ModelBlockRenderer {
         pRandom.setSeed(pSeed);
         List<BakedQuad> list1 = pModel.getQuads(pState, (Direction) null, pRandom);
         if (!list1.isEmpty()) {
-            this.renderModelFaceFlat(pLevel, pState, pPos, -1, pPackedOverlay, true, pPoseStack, pConsumer, list1, bitset, scratch);
+            this.renderModelFaceFlat(pLevel, pState, pPos, -1, pPackedOverlay, true, pPoseStack, pConsumer, list1, bitset, scratch, pChunkOffsetX, pChunkOffsetY, pChunkOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, pDirectTranslation);
         }
     }
 
@@ -140,7 +167,14 @@ public class ModelBlockRenderer {
             BitSet pShapeFlags,
             ModelBlockRenderer.AmbientOcclusionFace pAoFace,
             RenderScratch pScratch,
-            int pPackedOverlay) {
+            int pPackedOverlay,
+            int pChunkOffsetX,
+            int pChunkOffsetY,
+            int pChunkOffsetZ,
+            float pModelOffsetX,
+            float pModelOffsetY,
+            float pModelOffsetZ,
+            boolean pDirectTranslation) {
         for (BakedQuad bakedquad : pQuads) {
             this.calculateShape(pLevel, pState, pPos, bakedquad.getVertices(), bakedquad.getDirection(), pShape, pShapeFlags);
             pAoFace.calculate(pLevel, pState, pPos, bakedquad.getDirection(), pShape, pShapeFlags, bakedquad.isShade());
@@ -149,7 +183,7 @@ public class ModelBlockRenderer {
                     pState,
                     pPos,
                     pConsumer,
-                    pPoseStack.last(),
+                    pDirectTranslation ? null : pPoseStack.last(),
                     bakedquad,
                     pAoFace.brightness[0],
                     pAoFace.brightness[1],
@@ -160,7 +194,14 @@ public class ModelBlockRenderer {
                     pAoFace.lightmap[2],
                     pAoFace.lightmap[3],
                     pScratch,
-                    pPackedOverlay);
+                    pPackedOverlay,
+                    pChunkOffsetX,
+                    pChunkOffsetY,
+                    pChunkOffsetZ,
+                    pModelOffsetX,
+                    pModelOffsetY,
+                    pModelOffsetZ,
+                    pDirectTranslation);
         }
     }
 
@@ -169,7 +210,7 @@ public class ModelBlockRenderer {
             BlockState pState,
             BlockPos pPos,
             VertexConsumer pConsumer,
-            PoseStack.Pose pPose,
+            @Nullable PoseStack.Pose pPose,
             BakedQuad pQuad,
             float pBrightness0,
             float pBrightness1,
@@ -180,7 +221,14 @@ public class ModelBlockRenderer {
             int pLightmap2,
             int pLightmap3,
             RenderScratch pScratch,
-            int pPackedOverlay) {
+            int pPackedOverlay,
+            int pChunkOffsetX,
+            int pChunkOffsetY,
+            int pChunkOffsetZ,
+            float pModelOffsetX,
+            float pModelOffsetY,
+            float pModelOffsetZ,
+            boolean pDirectTranslation) {
         Direction face = pQuad.getDirection();
         if ((face == Direction.WEST && pPos.getX().equals(Int1088.MIN))
                 || (face == Direction.EAST && pPos.getX().equals(Int1088.MAX))
@@ -214,7 +262,11 @@ public class ModelBlockRenderer {
         pScratch.lightmap[1] = pLightmap1;
         pScratch.lightmap[2] = pLightmap2;
         pScratch.lightmap[3] = pLightmap3;
-        pConsumer.putBulkData(pPose, pQuad, pScratch.brightness, f, f1, f2, pScratch.lightmap, pPackedOverlay, true);
+        if (pDirectTranslation) {
+            pConsumer.putBulkData(pQuad, pChunkOffsetX, pChunkOffsetY, pChunkOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, pScratch.brightness, f, f1, f2, pScratch.lightmap, pPackedOverlay, true);
+        } else {
+            pConsumer.putBulkData(pPose, pQuad, pScratch.brightness, f, f1, f2, pScratch.lightmap, pPackedOverlay, true);
+        }
     }
 
     private void calculateShape(BlockAndTintGetter pLevel, BlockState pState, BlockPos pPos, int[] pVertices, Direction pDirection, @Nullable float[] pShape, BitSet pShapeFlags) {
@@ -293,7 +345,14 @@ public class ModelBlockRenderer {
             VertexConsumer pConsumer,
             List<BakedQuad> pQuads,
             BitSet pShapeFlags,
-            RenderScratch pScratch) {
+            RenderScratch pScratch,
+            int pChunkOffsetX,
+            int pChunkOffsetY,
+            int pChunkOffsetZ,
+            float pModelOffsetX,
+            float pModelOffsetY,
+            float pModelOffsetZ,
+            boolean pDirectTranslation) {
         for (BakedQuad bakedquad : pQuads) {
             if (pRepackLight) {
                 this.calculateShape(pLevel, pState, pPos, bakedquad.getVertices(), bakedquad.getDirection(), (float[]) null, pShapeFlags);
@@ -302,7 +361,7 @@ public class ModelBlockRenderer {
             }
 
             float f = pLevel.getShade(bakedquad.getDirection(), bakedquad.isShade());
-            this.putQuadData(pLevel, pState, pPos, pConsumer, pPoseStack.last(), bakedquad, f, f, f, f, pPackedLight, pPackedLight, pPackedLight, pPackedLight, pScratch, pPackedOverlay);
+            this.putQuadData(pLevel, pState, pPos, pConsumer, pDirectTranslation ? null : pPoseStack.last(), bakedquad, f, f, f, f, pPackedLight, pPackedLight, pPackedLight, pPackedLight, pScratch, pPackedOverlay, pChunkOffsetX, pChunkOffsetY, pChunkOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, pDirectTranslation);
         }
     }
 

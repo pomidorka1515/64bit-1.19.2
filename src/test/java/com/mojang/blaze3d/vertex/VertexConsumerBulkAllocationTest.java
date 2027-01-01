@@ -74,6 +74,29 @@ class VertexConsumerBulkAllocationTest {
     }
 
     @Test
+    void translationOnlyBulkPathNeedsNoPoseAndLooksUpFaceNormal() {
+        BakedQuad quad = quad();
+        int[] data = quad.getVertices();
+        int[] vertices = {0};
+        Sink sink = new Sink() {
+            @Override
+            public void vertex(float x, float y, float z, float r, float g, float b, float a, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+                int offset = vertices[0]++ * 8;
+                assertEquals(Float.intBitsToFloat(data[offset]) + 5.25F, x);
+                assertEquals(Float.intBitsToFloat(data[offset + 1]) + 6.5F, y);
+                assertEquals(Float.intBitsToFloat(data[offset + 2]) + 11.125F, z);
+                assertEquals(0, nx);
+                assertEquals(1, ny);
+                assertEquals(0, nz);
+            }
+        };
+        float[] brightness = {1, 1, 1, 1};
+        int[] lights = {1, 2, 3, 4};
+        sink.putBulkData(quad, 5, 7, 11, 0.25F, -0.5F, 0.125F, brightness, 1, 1, 1, lights, 0, false);
+        assertEquals(4, vertices[0]);
+    }
+
+    @Test
     void bulkAllocation() {
         Sink sink = new Sink();
         PoseStack pose = new PoseStack();

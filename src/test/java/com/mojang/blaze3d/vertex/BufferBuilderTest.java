@@ -58,6 +58,82 @@ class BufferBuilderTest {
     }
 
     @Test
+    void chunkAndModelTranslationsMatchPoseStackReference() {
+        Random random = new Random(0x5eed);
+        PoseStack referencePose = new PoseStack();
+        for (VertexFormat format : new VertexFormat[] {DefaultVertexFormat.BLOCK, DefaultVertexFormat.NEW_ENTITY, DefaultVertexFormat.POSITION_COLOR_NORMAL}) {
+            try (Pair pair = new Pair(131072)) {
+                for (Direction direction : Direction.values()) {
+                    for (boolean mulColor : new boolean[] {false, true}) {
+                        pair.begin(VertexFormat.Mode.QUADS, format);
+                        for (int position = 0; position < 4096; ++position) {
+                            int x = position & 15;
+                            int y = position >>> 4 & 15;
+                            int z = position >>> 8;
+                            float modelX = position % 2 == 0 ? 0 : random.nextFloat() * 0.5F - 0.25F;
+                            float modelY = position % 2 == 0 ? 0 : random.nextFloat() * 0.2F - 0.2F;
+                            float modelZ = position % 2 == 0 ? 0 : random.nextFloat() * 0.5F - 0.25F;
+                            BakedQuad quad = quad(random, 32, direction);
+                            float[] brightness = {random.nextFloat(), random.nextFloat(), random.nextFloat(), random.nextFloat()};
+                            int[] lights = {random.nextInt(), random.nextInt(), random.nextInt(), random.nextInt()};
+                            int overlay = random.nextInt();
+                            // Reproduce the old two translations, including float rounding order.
+                            referencePose.setIdentity();
+                            referencePose.translate(x, y, z);
+                            referencePose.translate(modelX, modelY, modelZ);
+                            pair.actual.putBulkData(quad, x, y, z, modelX, modelY, modelZ, brightness, 0.7F, 0.8F, 0.9F, lights, overlay, mulColor);
+                            pair.reference.putBulkData(referencePose.last(), quad, brightness, 0.7F, 0.8F, 0.9F, lights, overlay, mulColor);
+                        }
+                        pair.actual.setQuadSortOrigin(3, -2, 11);
+                        pair.reference.setQuadSortOrigin(3, -2, 11);
+                        pair.compareAndRelease(false);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void translatedFallbacksRetainMalformedInputAndDefaultColorBehavior() {
+        PoseStack referencePose = new PoseStack();
+        referencePose.translate(15, 3, 7);
+        referencePose.translate(-0.2F, -0.1F, 0.125F);
+        for (VertexFormat format : new VertexFormat[] {DefaultVertexFormat.BLOCK, DefaultVertexFormat.POSITION_COLOR_NORMAL}) {
+            for (int length : new int[] {0, 7, 8, 24, 31, 32, 33, 40}) {
+                for (int arrayLength : new int[] {0, 3, 4}) {
+                    try (Pair pair = new Pair(1024)) {
+                        pair.begin(VertexFormat.Mode.QUADS, format);
+                        BakedQuad quad = quad(new Random(1), length, Direction.WEST);
+                        float[] brightness = new float[arrayLength];
+                        int[] lights = new int[arrayLength];
+                        assertSameOutcome(pair,
+                                () -> pair.actual.putBulkData(quad, 15, 3, 7, -0.2F, -0.1F, 0.125F, brightness, 1, 1, 1, lights, 0, true),
+                                () -> pair.reference.putBulkData(referencePose.last(), quad, brightness, 1, 1, 1, lights, 0, true));
+                        pair.compareAndRelease(false);
+                    }
+                }
+            }
+        }
+        for (boolean defaultColor : new boolean[] {false, true}) {
+            for (BakedQuad quad : new BakedQuad[] {null, new BakedQuad(null, -1, Direction.UP, null, true), quad(new Random(1), 32, Direction.UP), new BakedQuad(new int[32], -1, null, null, true)}) {
+                try (Pair pair = new Pair(1024)) {
+                    pair.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+                    if (defaultColor) {
+                        pair.actual.defaultColor(1, 2, 3, 4);
+                        pair.reference.defaultColor(1, 2, 3, 4);
+                    }
+                    float[] brightness = {1, 0.75F, 0.5F, 0.25F};
+                    int[] lights = {1, 2, 3, 4};
+                    assertSameOutcome(pair,
+                            () -> pair.actual.putBulkData(quad, 15, 3, 7, -0.2F, -0.1F, 0.125F, brightness, 1, 1, 1, lights, 0, true),
+                            () -> pair.reference.putBulkData(referencePose.last(), quad, brightness, 1, 1, 1, lights, 0, true));
+                    pair.compareAndRelease(false);
+                }
+            }
+        }
+    }
+
+    @Test
     void randomizedBulkWritesMatchFrozenReference() {
         Random random = new Random(0x2101088L);
         VertexFormat[] formats = {DefaultVertexFormat.BLOCK, DefaultVertexFormat.NEW_ENTITY, DefaultVertexFormat.POSITION_COLOR, DefaultVertexFormat.POSITION_COLOR_NORMAL, DefaultVertexFormat.POSITION_TEX};
@@ -284,6 +360,15 @@ class BufferBuilderTest {
         try {
             builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
             builder.putBulkData(pose(0).last(), quad(new Random(1), 32, Direction.UP), brightness, 1, 1, 1, lights, 0, false);
+            assertEquals(4, builder.calls);
+            builder.end().release();
+            builder.calls = 0;
+            for (int i = 0; i < 4; ++i) {
+                brightness[i] = 1 - i * 0.25F;
+                lights[i] = i + 1;
+            }
+            builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            builder.putBulkData(quad(new Random(1), 32, Direction.UP), 15, 0, 7, -0.2F, 0, 0.125F, brightness, 1, 1, 1, lights, 0, false);
             assertEquals(4, builder.calls);
             builder.end().release();
         } finally {

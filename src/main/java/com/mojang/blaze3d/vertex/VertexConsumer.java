@@ -4,7 +4,7 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.core.Vec3i;
+import net.minecraft.core.Direction;
 import net.minecraft.util.FastColor;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -58,26 +58,35 @@ public interface VertexConsumer {
     }
 
     default void putBulkData(PoseStack.Pose pPoseEntry, BakedQuad pQuad, float pRed, float pGreen, float pBlue, int pCombinedLight, int pCombinedOverlay) {
-        this.putBulkQuad(pPoseEntry, pQuad, 1.0F, 1.0F, 1.0F, 1.0F, pRed, pGreen, pBlue, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedOverlay, false);
+        this.putBulkQuad(pPoseEntry, pQuad, 1.0F, 1.0F, 1.0F, 1.0F, pRed, pGreen, pBlue, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedLight, pCombinedOverlay, false, 0, 0, 0, 0.0F, 0.0F, 0.0F, true);
+    }
+
+    /** Translation-only chunk path. Model offsets are combined with section coordinates before adding vertices. */
+    default void putBulkData(BakedQuad pQuad, int pOffsetX, int pOffsetY, int pOffsetZ, float pModelOffsetX, float pModelOffsetY, float pModelOffsetZ, float[] pColorMuls, float pRed, float pGreen, float pBlue, int[] pCombinedLights, int pCombinedOverlay, boolean pMulColor) {
+        // Snapshot all four vertices before invoking potentially reentrant consumer callbacks.
+        this.putBulkQuad(null, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue, pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor, pOffsetX, pOffsetY, pOffsetZ, pModelOffsetX, pModelOffsetY, pModelOffsetZ, false);
     }
 
     default void putBulkData(PoseStack.Pose pPoseEntry, BakedQuad pQuad, float[] pColorMuls, float pRed, float pGreen, float pBlue, int[] pCombinedLights, int pCombinedOverlay, boolean pMulColor) {
         // Snapshot before calling user code: consumers may mutate the caller's
         // arrays or recursively emit another quad from a vertex callback.
-        this.putBulkQuad(pPoseEntry, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue, pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor);
+        this.putBulkQuad(pPoseEntry, pQuad, pColorMuls[0], pColorMuls[1], pColorMuls[2], pColorMuls[3], pRed, pGreen, pBlue, pCombinedLights[0], pCombinedLights[1], pCombinedLights[2], pCombinedLights[3], pCombinedOverlay, pMulColor, 0, 0, 0, 0.0F, 0.0F, 0.0F, true);
     }
 
-    private void putBulkQuad(PoseStack.Pose pPoseEntry, BakedQuad pQuad, float brightness0, float brightness1, float brightness2, float brightness3, float pRed, float pGreen, float pBlue, int light0, int light1, int light2, int light3, int pCombinedOverlay, boolean pMulColor) {
+    private void putBulkQuad(PoseStack.Pose pPoseEntry, BakedQuad pQuad, float brightness0, float brightness1, float brightness2, float brightness3, float pRed, float pGreen, float pBlue, int light0, int light1, int light2, int light3, int pCombinedOverlay, boolean pMulColor, int pOffsetX, int pOffsetY, int pOffsetZ, float pModelOffsetX, float pModelOffsetY, float pModelOffsetZ, boolean pTransformPose) {
         int[] aint1 = pQuad.getVertices();
-        Vec3i vec3i = pQuad.getDirection().getNormal();
-        float nx = (float) vec3i.getX().toDoubleRounded();
-        float ny = (float) vec3i.getY();
-        float nz = (float) vec3i.getZ().toDoubleRounded();
-        Matrix4f matrix4f = pPoseEntry.pose();
-        Matrix3f normal = pPoseEntry.normal();
-        float normalX = normal.transformX(nx, ny, nz);
-        float normalY = normal.transformY(nx, ny, nz);
-        float normalZ = normal.transformZ(nx, ny, nz);
+        Direction direction = pQuad.getDirection();
+        float nx = (float) direction.getStepX();
+        float ny = (float) direction.getStepY();
+        float nz = (float) direction.getStepZ();
+        Matrix4f matrix4f = pTransformPose ? pPoseEntry.pose() : null;
+        Matrix3f normal = pTransformPose ? pPoseEntry.normal() : null;
+        float normalX = pTransformPose ? normal.transformX(nx, ny, nz) : nx;
+        float normalY = pTransformPose ? normal.transformY(nx, ny, nz) : ny;
+        float normalZ = pTransformPose ? normal.transformZ(nx, ny, nz) : nz;
+        float offsetX = pOffsetX + pModelOffsetX;
+        float offsetY = pOffsetY + pModelOffsetY;
+        float offsetZ = pOffsetZ + pModelOffsetZ;
         int j = aint1.length / 8;
         for (int k = 0; k < j; ++k) {
             // As before, reject a fifth vertex rather than silently reusing
@@ -118,7 +127,7 @@ public interface VertexConsumer {
 
             float f9 = Float.intBitsToFloat(aint1[offset + 4]);
             float f10 = Float.intBitsToFloat(aint1[offset + 5]);
-            this.vertex(matrix4f.transformPositionX(f, f1, f2), matrix4f.transformPositionY(f, f1, f2), matrix4f.transformPositionZ(f, f1, f2),
+            this.vertex(pTransformPose ? matrix4f.transformPositionX(f, f1, f2) : f + offsetX, pTransformPose ? matrix4f.transformPositionY(f, f1, f2) : f1 + offsetY, pTransformPose ? matrix4f.transformPositionZ(f, f1, f2) : f2 + offsetZ,
                     f3, f4, f5, 1.0F, f9, f10, pCombinedOverlay, light, normalX, normalY, normalZ);
         }
     }

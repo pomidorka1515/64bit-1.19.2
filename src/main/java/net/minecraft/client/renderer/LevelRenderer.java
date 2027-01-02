@@ -131,6 +131,7 @@ import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
@@ -265,6 +266,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final BlockPos.MutableBlockPos weatherSample = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos dirtyTerrainTileLookup = new BlockPos.MutableBlockPos();
     private final Int1088[] weatherColumnsX = new Int1088[RAIN_DIAMETER];
+    private final Int1088[] weatherColumnsZ = new Int1088[RAIN_DIAMETER];
+    private Int1088 weatherBaseX;
+    private Int1088 weatherBaseZ;
 
     public LevelRenderer(Minecraft pMinecraft, EntityRenderDispatcher pEntityRenderDispatcher, BlockEntityRenderDispatcher pBlockEntityRenderDispatcher, RenderBuffers pRenderBuffers) {
         this.minecraft = pMinecraft;
@@ -290,7 +294,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         float f = this.minecraft.level.getRainLevel(pPartialTick);
         if (!(f <= 0.0F)) {
             pLightTexture.turnOnLightLayer();
-            Level level = this.minecraft.level;
+            ClientLevel level = this.minecraft.level;
             SectorVec3 exactCamera = this.minecraft.gameRenderer.getMainCamera().exactPosition();
             CameraRelativePosition weatherCamera = this.exactRenderCamera != null ? this.exactRenderCamera
                     : CameraRelativePosition.of(exactCamera != null ? exactCamera : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ));
@@ -312,12 +316,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             BlockPos.MutableBlockPos blockpos$mutableblockpos = this.weatherSample;
             RandomSource randomsource = this.weatherRandom;
-            for (int xOffset = -l; xOffset <= l; ++xOffset) {
-                this.weatherColumnsX[xOffset + RAIN_RADIUS] = WorldBounds.addBlockOffset(i, xOffset);
-            }
+            this.weatherBaseX = prepareWeatherAxis(i, this.weatherBaseX, this.weatherColumnsX);
+            this.weatherBaseZ = prepareWeatherAxis(k, this.weatherBaseZ, this.weatherColumnsZ);
 
             for (int zOffset = -l; zOffset <= l; ++zOffset) {
-                Int1088 j1 = WorldBounds.addBlockOffset(k, zOffset);
+                Int1088 j1 = this.weatherColumnsZ[zOffset + RAIN_RADIUS];
                 double relativeZ = weatherCamera.relativeZ(j1) + 0.5D;
                 int seedZ = j1.fitsLong() ? (int) j1.lowLimb() : (int) j1.hash();
                 for (int xOffset = -l; xOffset <= l; ++xOffset) {
@@ -330,7 +333,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     blockpos$mutableblockpos.set(k1, j, j1);
                     Biome biome = level.getBiome(blockpos$mutableblockpos).value();
                     if (biome.getPrecipitation() != Biome.Precipitation.NONE) {
-                        int i2 = level.getHeight(Heightmap.Types.MOTION_BLOCKING, k1, j1);
+                        LevelChunk column = level.getChunkSource().getChunkAt(blockpos$mutableblockpos, false);
+                        int i2 = column == null ? level.getMinBuildHeight()
+                                : column.getHeight(Heightmap.Types.MOTION_BLOCKING, SectionPos.sectionRelative(k1), SectionPos.sectionRelative(j1)) + 1;
                         int j2 = j - l;
                         int k2 = j + l;
                         if (j2 < i2) {
@@ -417,6 +422,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.disableBlend();
             pLightTexture.turnOffLightLayer();
         }
+    }
+
+    private static Int1088 prepareWeatherAxis(Int1088 base, @Nullable Int1088 previous, Int1088[] columns) {
+        if (!base.equals(previous)) {
+            for (int offset = -RAIN_RADIUS; offset <= RAIN_RADIUS; ++offset) {
+                columns[offset + RAIN_RADIUS] = WorldBounds.addBlockOffset(base, offset);
+            }
+        }
+        return base;
     }
 
     public void tickRain(Camera pCamera) {
@@ -1220,18 +1234,17 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private void initializeQueueForFullUpdate(SectorVec3 camExact, Vec3 vec3, BlockPos blockpos, Queue<LevelRenderer.RenderChunkInfo> pInfoQueue) {
-        int i = 16;
-        CameraRelativePosition camerarelativeposition = camExact != null ? CameraRelativePosition.of(camExact) : CameraRelativePosition.of(SectorVec3.fromApproximate(vec3.x, vec3.y, vec3.z));
         if (camExact != null && !camExact.isInsideWorld()) {
             // Seed only the exposed boundary columns, then use the normal
             // visibility walk to reject sections behind opaque terrain.
+            Int1088 lastBlock = WorldBounds.chunkToBlock(WorldBounds.MAX_CHUNK);
             for (ChunkRenderDispatcher.RenderChunk chunk : this.viewArea.chunks) {
                 BlockPos origin = chunk.getOrigin();
                 Direction inward = null;
                 if (camExact.subX() < 0.0D && origin.getX().equals(Int1088.MIN)) inward = Direction.EAST;
-                if (camExact.subX() >= 1.0D && origin.getX().equals(WorldBounds.chunkToBlock(WorldBounds.MAX_CHUNK))) inward = Direction.WEST;
+                if (camExact.subX() >= 1.0D && origin.getX().equals(lastBlock)) inward = Direction.WEST;
                 if (camExact.subZ() < 0.0D && origin.getZ().equals(Int1088.MIN)) inward = Direction.SOUTH;
-                if (camExact.subZ() >= 1.0D && origin.getZ().equals(WorldBounds.chunkToBlock(WorldBounds.MAX_CHUNK))) inward = Direction.NORTH;
+                if (camExact.subZ() >= 1.0D && origin.getZ().equals(lastBlock)) inward = Direction.NORTH;
                 if (inward != null) {
                     pInfoQueue.add(new LevelRenderer.RenderChunkInfo(chunk, inward, 0));
                 }
@@ -1240,6 +1253,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
         ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = this.viewArea.getRenderChunkAt(blockpos);
         if (chunkrenderdispatcher$renderchunk == null) {
+            CameraRelativePosition camerarelativeposition = camExact != null ? CameraRelativePosition.of(camExact) : CameraRelativePosition.of(SectorVec3.fromApproximate(vec3.x, vec3.y, vec3.z));
             boolean flag = blockpos.getY() > this.level.getMinBuildHeight();
             int j = flag ? this.level.getMaxBuildHeight() - 8 : this.level.getMinBuildHeight() + 8;
             Int1088 cameraBlockX = camExact != null ? camExact.blockX() : Int1088.fromDoubleFloorSaturated(vec3.x);
@@ -1247,12 +1261,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             Int1088 k = cameraBlockX.shiftRight(4).shiftLeftSaturated(4);
             Int1088 l = cameraBlockZ.shiftRight(4).shiftLeftSaturated(4);
             List<LevelRenderer.RenderChunkInfo> list = Lists.newArrayList();
+            BlockPos lookupBase = new BlockPos(k, j, l);
             BlockPos.MutableBlockPos lookupPos = new BlockPos.MutableBlockPos();
 
             for (long i1 = -this.lastViewDistance; i1 <= this.lastViewDistance; ++i1) {
                 for (long j1 = -this.lastViewDistance; j1 <= this.lastViewDistance; ++j1) {
                     ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk1 =
-                            this.viewArea.getRenderChunkAt(lookupPos.set(WorldBounds.addBlockOffset(k, SectionPos.sectionToBlockCoord(i1, 8)), j, WorldBounds.addBlockOffset(l, SectionPos.sectionToBlockCoord(j1, 8))));
+                            this.viewArea.getRenderChunkAt(lookupPos.setWithOffset(lookupBase, SectionPos.sectionToBlockCoord(i1, 8), 0, SectionPos.sectionToBlockCoord(j1, 8)));
                     if (chunkrenderdispatcher$renderchunk1 != null) {
                         list.add(new LevelRenderer.RenderChunkInfo(chunkrenderdispatcher$renderchunk1, (Direction) null, 0));
                     }
@@ -2767,18 +2782,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private boolean isLightReady(ChunkRenderDispatcher.RenderChunk chunk) {
-        BlockPos origin = chunk.getOrigin();
-        if (origin.xFitsLong() && origin.zFitsLong()) {
-            return this.level.getChunk(origin.xLow() >> 4, origin.zLow() >> 4).isClientLightReady();
-        }
-        ChunkPos column = origin.chunkPosition();
-        return this.level.getChunk(column.x(), column.z()).isClientLightReady();
+        return this.level.getChunkAt(chunk.getOrigin()).isClientLightReady();
     }
 
     private void queueChunkBuild(ChunkRenderDispatcher.RenderChunk chunk, BlockPos cameraPos) {
         PrioritizeChunkUpdates prioritize = this.minecraft.options.prioritizeChunkUpdates().get();
         boolean synchronous = prioritize == PrioritizeChunkUpdates.NEARBY
-                ? chunk.getOrigin().offset(8, 8, 8).distSqr(cameraPos) < 768.0D || chunk.isDirtyFromPlayer()
+                ? chunk.isDirtyFromPlayer() || sectionCenterDistanceSqr(chunk.getOrigin(), cameraPos) < 768.0D
                 : prioritize == PrioritizeChunkUpdates.PLAYER_AFFECTED && chunk.isDirtyFromPlayer();
         if (synchronous) {
             this.minecraft.getProfiler().push("build_near_sync");
@@ -2787,6 +2797,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         } else {
             this.deferredChunkBuilds.add(chunk);
         }
+    }
+
+    static double sectionCenterDistanceSqr(BlockPos origin, BlockPos camera) {
+        double x = relativeSectionCorner(origin.getX(), camera.getX(), 8);
+        double y = (double) WorldBounds.addSaturated(origin.getY(), 8) - camera.getY();
+        double z = relativeSectionCorner(origin.getZ(), camera.getZ(), 8);
+        return x * x + y * y + z * z;
     }
 
     private void renderWorldBorder(Camera pCamera) {

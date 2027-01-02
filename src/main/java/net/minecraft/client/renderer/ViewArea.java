@@ -78,12 +78,24 @@ public class ViewArea {
         private final int firstSlot;
 
         AxisIndex(Int1088 first, int size) {
+            this(first, size, null);
+        }
+
+        AxisIndex(Int1088 first, int size, @Nullable AxisIndex previous) {
             this.sections = new Int1088[size];
             this.blocks = new Int1088[size];
             this.firstSlot = floorMod(first, size);
+            long shift = previous == null || previous.sections.length != size ? size : WorldBounds.signedDifferenceAsLong(first, previous.sections[0]);
+            int overlap = shift > -size && shift < size ? (int) shift : size;
             for (int i = 0; i < size; ++i) {
-                this.sections[i] = WorldBounds.addChunkOffset(first, i);
-                this.blocks[i] = WorldBounds.chunkToBlock(this.sections[i]);
+                int oldIndex = overlap + i;
+                if (oldIndex >= 0 && oldIndex < size) {
+                    this.sections[i] = previous.sections[oldIndex];
+                    this.blocks[i] = previous.blocks[oldIndex];
+                } else {
+                    this.sections[i] = WorldBounds.addChunkOffset(first, i);
+                    this.blocks[i] = WorldBounds.chunkToBlock(this.sections[i]);
+                }
             }
         }
 
@@ -129,8 +141,8 @@ public class ViewArea {
         Int1088 firstChunkZ = firstChunkInView(exactCamera.blockZ().shiftRight(4), this.chunkGridSizeZ);
         GridIndex previous = this.gridIndex;
         if (previous != null && previous.x.sections[0].equals(firstChunkX) && previous.z.sections[0].equals(firstChunkZ)) return;
-        AxisIndex xAxis = previous != null && previous.x.sections[0].equals(firstChunkX) ? previous.x : new AxisIndex(firstChunkX, this.chunkGridSizeX);
-        AxisIndex zAxis = previous != null && previous.z.sections[0].equals(firstChunkZ) ? previous.z : new AxisIndex(firstChunkZ, this.chunkGridSizeZ);
+        AxisIndex xAxis = previous == null || !previous.x.sections[0].equals(firstChunkX) ? new AxisIndex(firstChunkX, this.chunkGridSizeX, previous == null ? null : previous.x) : previous.x;
+        AxisIndex zAxis = previous == null || !previous.z.sections[0].equals(firstChunkZ) ? new AxisIndex(firstChunkZ, this.chunkGridSizeZ, previous == null ? null : previous.z) : previous.z;
         int minBuildHeight = this.level.getMinBuildHeight();
 
         for (int xIndex = 0; xIndex < this.chunkGridSizeX; ++xIndex) {
@@ -184,9 +196,14 @@ public class ViewArea {
 
         ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = this.chunks[this.getChunkIndex(pSectionX, j, pSectionZ)];
         BlockPos origin = chunkrenderdispatcher$renderchunk.getOrigin();
-        if (origin.getX().equals(WorldBounds.chunkToBlock(pSectionX)) && origin.getY() == this.level.getMinBuildHeight() + j * 16 && origin.getZ().equals(WorldBounds.chunkToBlock(pSectionZ))) {
+        if (matchesSectionOrigin(origin, pSectionX, this.level.getMinBuildHeight() + j * 16, pSectionZ)) {
             chunkrenderdispatcher$renderchunk.setDirty(pReRenderOnMainThread);
         }
+    }
+
+    private static boolean matchesSectionOrigin(BlockPos origin, Int1088 x, int y, Int1088 z) {
+        return origin.getY() == y && ((origin.xLow() | origin.zLow()) & SectionPos.SECTION_MASK) == 0L
+                && SectionPos.matchesBlockCoordinate(x, origin, true) && SectionPos.matchesBlockCoordinate(z, origin, false);
     }
 
     /** Uses exact grid lookups only when they cost no more than scanning the view. */
@@ -244,6 +261,6 @@ public class ViewArea {
 
         ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = this.chunks[this.getChunkIndex(i, j, k)];
         BlockPos origin = chunkrenderdispatcher$renderchunk.getOrigin();
-        return origin.getX().equals(WorldBounds.chunkToBlock(i)) && origin.getY() == this.level.getMinBuildHeight() + j * 16 && origin.getZ().equals(WorldBounds.chunkToBlock(k)) ? chunkrenderdispatcher$renderchunk : null;
+        return matchesSectionOrigin(origin, i, this.level.getMinBuildHeight() + j * 16, k) ? chunkrenderdispatcher$renderchunk : null;
     }
 }

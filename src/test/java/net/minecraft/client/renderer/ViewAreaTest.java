@@ -2,6 +2,7 @@ package net.minecraft.client.renderer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
@@ -18,8 +19,20 @@ class ViewAreaTest {
     void localSectionCornersMatchSaturatingWorldCoordinates() {
         for (Int1088 block : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-1, -7), Int1088.MIN, Int1088.MAX.addSaturated(-15L)}) {
             for (Int1088 camera : new Int1088[] {block, block.addSaturated(-17L), block.addSaturated(17L), Int1088.MIN, Int1088.MAX}) {
-                for (int offset : new int[] {0, 16}) {
+                for (int offset : new int[] {0, 8, 16}) {
                     assertEquals(WorldBounds.signedDifference(block.addSaturated(offset), camera), LevelRenderer.relativeSectionCorner(block, camera, offset));
+                }
+            }
+        }
+    }
+
+    @Test
+    void buildPriorityDistanceMatchesOffsetAtWorldLimits() {
+        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.MIN, Int1088.MAX.addSaturated(-3)}) {
+            for (Int1088 z : new Int1088[] {Int1088.ONE, Int1088.of(-1, -7), Int1088.MIN, Int1088.MAX}) {
+                BlockPos origin = new BlockPos(x, Integer.MAX_VALUE - 2, z);
+                for (BlockPos camera : new BlockPos[] {origin.offset(11, 12, -12), new BlockPos(Int1088.MAX, 0, Int1088.MIN)}) {
+                    assertEquals(origin.offset(8, 8, 8).distSqr(camera), LevelRenderer.sectionCenterDistanceSqr(origin, camera));
                 }
             }
         }
@@ -80,6 +93,29 @@ class ViewAreaTest {
                 if (!first.equals(WorldBounds.MIN_CHUNK)) {
                     Int1088 before = WorldBounds.chunkToBlock(first.subtract(Int1088.ONE));
                     assertEquals(-1, axis.blockOffset(new BlockPos(before, 0, before), true));
+                }
+            }
+        }
+    }
+
+    @Test
+    void shiftedViewWindowReusesTheOverlappingExactAxes() {
+        int size = 33;
+        for (Int1088 first : new Int1088[] {Int1088.fromLong(-1), Int1088.of(-1, 7), WorldBounds.MIN_CHUNK.addSaturated(2), WorldBounds.MAX_CHUNK.addSaturated(-34)}) {
+            ViewArea.AxisIndex old = new ViewArea.AxisIndex(first, size);
+            for (int shift : new int[] {-2, -1, 1, 2}) {
+                Int1088 newFirst = first.addSaturated(shift);
+                ViewArea.AxisIndex moved = new ViewArea.AxisIndex(newFirst, size, old);
+                for (int i = 0; i < size; ++i) {
+                    Int1088 section = newFirst.addSaturated(i);
+                    assertEquals(section, moved.sections[i]);
+                    assertEquals(WorldBounds.chunkToBlock(section), moved.blocks[i]);
+                    assertEquals(ViewArea.floorMod(section, size), moved.slot(i));
+                    int previous = i + shift;
+                    if (previous >= 0 && previous < size) {
+                        assertSame(old.sections[previous], moved.sections[i]);
+                        assertSame(old.blocks[previous], moved.blocks[i]);
+                    }
                 }
             }
         }

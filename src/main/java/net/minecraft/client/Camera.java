@@ -2,10 +2,10 @@ package net.minecraft.client;
 
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import java.util.Arrays;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.culling.RenderOrigin;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -30,6 +30,9 @@ public class Camera {
     private BlockGetter level;
     private Entity entity;
     @Nullable private SectorVec3 exactPosition;
+    @Nullable private Vec3 localPosition;
+    private SectorVec3 lastEyeBase;
+    private SectorVec3 lastEyePosition;
     private RenderOrigin frustumOrigin;
 
     /** Keep the section coordinate frame stable across frustum updates and snapshots. */
@@ -41,6 +44,7 @@ public class Camera {
     }
 
     private final BlockPos.MutableBlockPos blockPosition = new BlockPos.MutableBlockPos();
+    private final SectorVec3.Offset fogSample = new SectorVec3.Offset();
     private final Vector3f forwards = new Vector3f(0.0F, 0.0F, 1.0F);
     private final Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
     private final Vector3f left = new Vector3f(1.0F, 0.0F, 0.0F);
@@ -62,7 +66,12 @@ public class Camera {
         this.setRotation(pEntity.getViewYRot(pPartialTick), pEntity.getViewXRot(pPartialTick));
         SectorVec3 interpolated = pEntity.interpolatedExactPosition(pPartialTick);
         // Preserve the tick-smoothed pose transition without projecting exact X/Z to doubles.
-        this.setPosition(interpolated.withY(interpolated.y() + (double) Mth.lerp(pPartialTick, this.eyeHeightOld, this.eyeHeight)));
+        double eyeY = interpolated.y() + (double) Mth.lerp(pPartialTick, this.eyeHeightOld, this.eyeHeight);
+        if (interpolated != this.lastEyeBase || Double.doubleToLongBits(eyeY) != Double.doubleToLongBits(this.lastEyePosition.y())) {
+            this.lastEyePosition = interpolated.withY(eyeY);
+            this.lastEyeBase = interpolated;
+        }
+        this.setPosition(this.lastEyePosition);
         if (pDetached) {
             if (pThirdPersonReverse) {
                 this.setRotation(this.yRot + 180.0F, -this.xRot);
@@ -140,15 +149,17 @@ public class Camera {
     }
 
     protected void setPosition(SectorVec3 pPos) {
+        int blockY = pPos.blockY();
+        if (this.exactPosition != pPos) this.localPosition = null;
         this.exactPosition = pPos;
-        double blockY = Math.floor(pPos.y());
-        if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE) throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + pPos.y());
-        this.blockPosition.set(pPos.blockX(), (int) blockY, pPos.blockZ());
+        this.blockPosition.set(pPos.blockX(), blockY, pPos.blockZ());
     }
 
     /** Local X/Z offsets from the exact horizontal block base; Y remains vertical world height. */
     public Vec3 getPosition() {
-        return this.exactPosition == null ? Vec3.ZERO : new Vec3(this.exactPosition.subX(), this.exactPosition.y(), this.exactPosition.subZ());
+        if (this.exactPosition == null) return Vec3.ZERO;
+        if (this.localPosition == null) this.localPosition = new Vec3(this.exactPosition.subX(), this.exactPosition.y(), this.exactPosition.subZ());
+        return this.localPosition;
     }
 
     public BlockPos getBlockPosition() {
@@ -213,28 +224,36 @@ public class Camera {
             } else {
                 Camera.NearPlane camera$nearplane = this.getNearPlane();
 
-                for (Vec3 vec3 : Arrays.asList(camera$nearplane.forward, camera$nearplane.getTopLeft(), camera$nearplane.getTopRight(), camera$nearplane.getBottomLeft(), camera$nearplane.getBottomRight())) {
-                    SectorVec3 exactSample = this.exactPosition.offsetCamera(vec3.x, vec3.y, vec3.z);
-                    if (!exactSample.isInsideWorld()) {
-                        continue;
-                    }
-                    BlockPos blockpos = exactSample.blockPosition();
-                    FluidState fluidstate1 = this.level.getFluidState(blockpos);
-                    if (fluidstate1.is(FluidTags.LAVA)) {
-                        if (exactSample.y() <= (double) blockpos.getY() + fluidstate1.getHeight(this.level, blockpos)) {
-                            return FogType.LAVA;
-                        }
-                    } else {
-                        BlockState blockstate = this.level.getBlockState(blockpos);
-                        if (blockstate.is(Blocks.POWDER_SNOW)) {
-                            return FogType.POWDER_SNOW;
-                        }
+                try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                    BlockPos.MutableBlockPos samplePos = scratch.pos();
+                    for (int i = 0; i < 5; ++i) {
+                        Vec3 sample = switch (i) {
+                            case 0 -> camera$nearplane.forward;
+                            case 1 -> camera$nearplane.getTopLeft();
+                            case 2 -> camera$nearplane.getTopRight();
+                            case 3 -> camera$nearplane.getBottomLeft();
+                            default -> camera$nearplane.getBottomRight();
+                        };
+                        FogType fog = this.sampleFog(sample, samplePos);
+                        if (fog != FogType.NONE) return fog;
                     }
                 }
 
                 return FogType.NONE;
             }
         }
+    }
+
+    private FogType sampleFog(Vec3 sample, BlockPos.MutableBlockPos samplePos) {
+        this.fogSample.setCamera(this.exactPosition, sample.x, sample.y, sample.z);
+        if (!this.fogSample.isInsideWorld()) return FogType.NONE;
+        double sampleY = this.fogSample.y();
+        BlockPos pos = this.fogSample.writeBlockPosition(samplePos);
+        FluidState fluid = this.level.getFluidState(pos);
+        if (fluid.is(FluidTags.LAVA)) {
+            return sampleY <= (double) pos.getY() + fluid.getHeight(this.level, pos) ? FogType.LAVA : FogType.NONE;
+        }
+        return this.level.getBlockState(pos).is(Blocks.POWDER_SNOW) ? FogType.POWDER_SNOW : FogType.NONE;
     }
 
     public final Vector3f getLookVector() {
@@ -253,6 +272,9 @@ public class Camera {
         this.level = null;
         this.entity = null;
         this.exactPosition = null;
+        this.localPosition = null;
+        this.lastEyeBase = null;
+        this.lastEyePosition = null;
         this.initialized = false;
     }
 

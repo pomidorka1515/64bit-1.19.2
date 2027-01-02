@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.CameraRelativePosition;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -60,5 +61,27 @@ class CameraOffsetTest {
     void ordinaryCameraMotionRemainsNormalized() {
         SectorVec3 eye = SectorVec3.fromBlockAndFraction(10L, 0.25D, 80.0D, -10L, 0.75D);
         assertEquals(eye.add(-4.0D, 2.0D, 4.0D), eye.offsetCamera(-4.0D, 2.0D, 4.0D));
+    }
+
+    @Test
+    void fogScratchMatchesImmutableCameraSamplesAcrossSeamsAndWorldEdges() {
+        SectorVec3.Offset scratch = new SectorVec3.Offset();
+        BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos();
+        for (Int1088 x : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-1, 7), Int1088.MIN, Int1088.MAX}) {
+            SectorVec3 inside = SectorVec3.fromBlockAndFraction(x, 0.95D, -0.05D, x, 0.05D);
+            for (SectorVec3 camera : new SectorVec3[] {inside, inside.offsetCamera(0.1D, 0, -0.1D)}) {
+                for (double dx : new double[] {-1.1D, -0.125D, 0, 0.125D, 1.1D}) {
+                    SectorVec3 expected = camera.offsetCamera(dx, dx, -dx);
+                    scratch.setCamera(camera, dx, dx, -dx);
+                    assertEquals(expected.blockX(), scratch.blockX());
+                    assertEquals(expected.blockZ(), scratch.blockZ());
+                    assertEquals(expected.subX(), scratch.subX());
+                    assertEquals(expected.subZ(), scratch.subZ());
+                    assertEquals(expected.y(), scratch.y());
+                    assertEquals(expected.isInsideWorld(), scratch.isInsideWorld());
+                    if (expected.isInsideWorld()) assertEquals(expected.blockPosition(), scratch.writeBlockPosition(block));
+                }
+            }
+        }
     }
 }

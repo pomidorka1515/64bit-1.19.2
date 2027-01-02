@@ -3,7 +3,6 @@ package net.minecraft.world.level;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Int1088;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -20,6 +19,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * WorldBounds#MAX_SAFE_LOCAL_SPAN} are rejected before traversal.
  */
 public final class SectorClipper {
+    private static final ThreadLocal<ClipScratch> SCRATCH = ThreadLocal.withInitial(ClipScratch::new);
+
     private SectorClipper() {}
 
     /** Player-camera ray in an unclamped local frame; space beyond world bounds is air. */
@@ -29,28 +30,16 @@ public final class SectorClipper {
         Vec3 from = eye.add(fromOffset);
         Vec3 to = eye.add(toOffset);
         requireSafeRay(from, to);
-        ClipContext context = new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity);
         if (from.equals(to))
             return Double.POSITIVE_INFINITY;
-        ClipScratch scratch = new ClipScratch(context);
-        BlockHitResult hit =
-                BlockGetter.traverseBlocks(
-                        from,
-                        safeDdaEnd(from, to),
-                        context,
-                        (ignored, pos) -> {
-                            if (additionOverflows(origin.originBlockX(), pos.getX()) || additionOverflows(origin.originBlockZ(), pos.getZ())) {
-                                return null;
-                            }
-                            return clipBlock(level, context, origin, pos, scratch);
-                        },
-                        ignored -> null);
-        if (hit == null)
-            return Double.POSITIVE_INFINITY;
-        double x = fromOffset.x + scratch.hitX - from.x;
-        double y = fromOffset.y + scratch.hitY - from.y;
-        double z = fromOffset.z + scratch.hitZ - from.z;
-        return Math.sqrt(x * x + y * y + z * z);
+        ClipContext context = new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity);
+        try (ClipScratch scratch = acquire(level, context, origin, true)) {
+            if (!scratch.trace(from, safeDdaEnd(from, to))) return Double.POSITIVE_INFINITY;
+            double x = fromOffset.x + scratch.hitX - from.x;
+            double y = fromOffset.y + scratch.hitY - from.y;
+            double z = fromOffset.z + scratch.hitZ - from.z;
+            return Math.sqrt(x * x + y * y + z * z);
+        }
     }
 
     public static BlockHitResult clip(BlockGetter level, SectorVec3 from, SectorVec3 to, Entity entity, ClipContext.Block blockMode, ClipContext.Fluid fluidMode) {
@@ -70,21 +59,17 @@ public final class SectorClipper {
         // ClipContext still contains the unmodified ray, so hit locations remain
         // on the real ray and do not acquire a visible wobble.
         Vec3 ddaTo = safeDdaEnd(localFrom, localTo);
-        ClipScratch scratch = new ClipScratch(context);
-        return BlockGetter.traverseBlocks(
-                localFrom,
-                ddaTo,
-                context,
-                (ignored, localPos) -> clipBlock(level, context, origin, localPos, scratch), ignored -> BlockHitResult.missExact(to, Direction.getNearest(localFrom.x - localTo.x, localFrom.y - localTo.y, localFrom.z - localTo.z), to.blockPosition()));
+        try (ClipScratch scratch = acquire(level, context, origin, false)) {
+            if (scratch.trace(localFrom, ddaTo)) {
+                SectorVec3 location = SectorVec3.fromBlockAndFraction(origin.originBlockX(), scratch.hitX, (double) origin.originBlockY() + scratch.hitY, origin.originBlockZ(), scratch.hitZ);
+                return new BlockHitResult(location, scratch.direction, scratch.worldPos, scratch.inside);
+            }
+        }
+        return BlockHitResult.missExact(to, Direction.getNearest(localFrom.x - localTo.x, localFrom.y - localTo.y, localFrom.z - localTo.z), to.blockPosition());
     }
 
     private static Vec3 safeDdaEnd(Vec3 from, Vec3 to) {
         return new Vec3(from.x + safeDirection(to.x - from.x), from.y + safeDirection(to.y - from.y), from.z + safeDirection(to.z - from.z));
-    }
-
-    private static boolean additionOverflows(Int1088 base, Int1088 offset) {
-        // Compare domain headroom without constructing a wrapping coordinate.
-        return offset.signum() > 0 ? base.compareTo(Int1088.MAX.subtractSaturated(offset)) > 0 : offset.signum() < 0 && base.compareTo(Int1088.MIN.subtractSaturated(offset)) < 0;
     }
 
     private static void requireSafeRay(Vec3 from, Vec3 to) {
@@ -103,63 +88,93 @@ public final class SectorClipper {
         return direction < 0.0D ? -1.0E-9D : 1.0E-9D;
     }
 
-    @Nullable
-    private static BlockHitResult clipBlock(BlockGetter level, ClipContext context, SectorPhysicsOrigin origin, BlockPos localPos, ClipScratch scratch) {
-        // The DDA can step just beyond the last representable block when a ray
-        // points out of the world at a coordinate edge. Saturate the
-        // horizontal address instead of allowing arithmetic overflow to crash
-        // the render thread.
-        Int1088 blockX = WorldBounds.addBlockOffset(origin.originBlockX(), localPos.getX());
-        Int1088 blockZ = WorldBounds.addBlockOffset(origin.originBlockZ(), localPos.getZ());
-        int blockY = origin.originBlockY() + localPos.getY();
-        BlockPos.MutableBlockPos worldPos = scratch.worldPos.set(blockX, blockY, blockZ);
-        BlockState state = level.getBlockState(worldPos);
-        FluidState fluid = level.getFluidState(worldPos);
-        double localX = WorldBounds.signedDifference(blockX, origin.originBlockX());
-        double localY = (double) localPos.getY();
-        double localZ = WorldBounds.signedDifference(blockZ, origin.originBlockZ());
-
-        scratch.clip(context.getBlockShape(state, level, worldPos), localX, localY, localZ, scratch.block);
-        Direction direction = scratch.block.direction;
-        if (direction != null) {
-            scratch.clip(state.getInteractionShape(level, worldPos), localX, localY, localZ, scratch.other);
-            if (scratch.other.direction != null && scratch.other.fraction < scratch.block.fraction) {
-                direction = scratch.other.direction;
-            }
-        }
-
-        scratch.clip(context.getFluidShape(fluid, level, worldPos), localX, localY, localZ, scratch.other);
-        VoxelShape.RayClip result = scratch.block;
-        if (direction == null || (scratch.other.direction != null && scratch.other.fraction < result.fraction)) {
-            result = scratch.other;
-            direction = result.direction;
-        }
-        if (direction == null)
-            return null;
-        scratch.hitX = scratch.from.x + result.fraction * scratch.dx;
-        scratch.hitY = scratch.from.y + result.fraction * scratch.dy;
-        scratch.hitZ = scratch.from.z + result.fraction * scratch.dz;
-        SectorVec3 location = SectorVec3.fromBlockAndFraction(origin.originBlockX(), scratch.hitX, (double) origin.originBlockY() + scratch.hitY, origin.originBlockZ(), scratch.hitZ);
-        return new BlockHitResult(location, direction, worldPos.immutable(), result.inside);
+    private static ClipScratch acquire(BlockGetter level, ClipContext context, SectorPhysicsOrigin origin, boolean camera) {
+        ClipScratch scratch = SCRATCH.get();
+        // Shape/block callbacks may raycast again on this thread.
+        if (scratch.level != null) scratch = new ClipScratch();
+        scratch.level = level;
+        scratch.context = context;
+        scratch.camera = camera;
+        scratch.base.set(origin.originBlockX(), origin.originBlockY(), origin.originBlockZ());
+        // The DDA biases endpoints slightly; leave an extra block beyond the safe span.
+        long limit = WorldBounds.MAX_SAFE_LOCAL_SPAN + 1L;
+        scratch.minX = WorldBounds.clampMinBlockOffset(origin.originBlockX(), -limit);
+        scratch.maxX = WorldBounds.clampMaxBlockOffset(origin.originBlockX(), limit);
+        scratch.minZ = WorldBounds.clampMinBlockOffset(origin.originBlockZ(), -limit);
+        scratch.maxZ = WorldBounds.clampMaxBlockOffset(origin.originBlockZ(), limit);
+        scratch.from = context.getFrom();
+        scratch.dx = context.getTo().x - scratch.from.x;
+        scratch.dy = context.getTo().y - scratch.from.y;
+        scratch.dz = context.getTo().z - scratch.from.z;
+        return scratch;
     }
 
-    private static final class ClipScratch {
+    private static final class ClipScratch implements AutoCloseable {
+        final BlockPos.MutableBlockPos base = new BlockPos.MutableBlockPos();
+        final BlockPos.MutableBlockPos localPos = new BlockPos.MutableBlockPos();
         final BlockPos.MutableBlockPos worldPos = new BlockPos.MutableBlockPos();
         final VoxelShape.RayClip block = new VoxelShape.RayClip();
         final VoxelShape.RayClip other = new VoxelShape.RayClip();
-        final Vec3 from;
-        final double dx, dy, dz;
+        BlockGetter level;
+        ClipContext context;
+        boolean camera;
+        long minX, maxX, minZ, maxZ;
+        Vec3 from;
+        double dx, dy, dz;
         double hitX, hitY, hitZ;
+        Direction direction;
+        boolean inside;
 
-        ClipScratch(ClipContext context) {
-            this.from = context.getFrom();
-            this.dx = context.getTo().x - this.from.x;
-            this.dy = context.getTo().y - this.from.y;
-            this.dz = context.getTo().z - this.from.z;
+        boolean trace(Vec3 from, Vec3 ddaTo) {
+            return BlockGetter.traverseBlocks(from, ddaTo, this, ClipScratch::test, ignored -> null, this.localPos) != null;
+        }
+
+        @Nullable
+        private ClipScratch test(BlockPos pos) {
+            long x = pos.xLow(), z = pos.zLow();
+            int y = pos.getY();
+            // Camera rays see air beyond the world; ordinary exact rays retain
+            // their historical saturated block address and shape position.
+            if (this.camera && (x < this.minX || x > this.maxX || z < this.minZ || z > this.maxZ)) return null;
+            x = Math.max(this.minX, Math.min(this.maxX, x));
+            z = Math.max(this.minZ, Math.min(this.maxZ, z));
+            BlockPos world = this.worldPos.setWithOffset(this.base, x, 0, z).setY(this.base.getY() + y);
+            BlockState state = this.level.getBlockState(world);
+            FluidState fluid = this.level.getFluidState(world);
+
+            this.clip(this.context.getBlockShape(state, this.level, world), x, y, z, this.block);
+            Direction face = this.block.direction;
+            if (face != null) {
+                this.clip(state.getInteractionShape(this.level, world), x, y, z, this.other);
+                if (this.other.direction != null && this.other.fraction < this.block.fraction) face = this.other.direction;
+            }
+
+            this.clip(this.context.getFluidShape(fluid, this.level, world), x, y, z, this.other);
+            VoxelShape.RayClip result = this.block;
+            if (face == null || (this.other.direction != null && this.other.fraction < result.fraction)) {
+                result = this.other;
+                face = result.direction;
+            }
+            if (face == null) return null;
+            this.hitX = this.from.x + result.fraction * this.dx;
+            this.hitY = this.from.y + result.fraction * this.dy;
+            this.hitZ = this.from.z + result.fraction * this.dz;
+            this.direction = face;
+            this.inside = result.inside;
+            return this;
         }
 
         void clip(VoxelShape shape, double x, double y, double z, VoxelShape.RayClip result) {
             shape.clipLocal(this.from.x, this.from.y, this.from.z, this.dx, this.dy, this.dz, x, y, z, result);
+        }
+
+        @Override
+        public void close() {
+            this.level = null;
+            this.context = null;
+            this.from = null;
+            this.base.set(0L, 0, 0L);
+            this.worldPos.set(0L, 0, 0L);
         }
     }
 }

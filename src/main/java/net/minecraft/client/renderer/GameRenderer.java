@@ -759,7 +759,6 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 double d0 = (double) this.minecraft.gameMode.getPickRange();
                 this.minecraft.hitResult = entity.pick(d0, pPartialTicks, false);
                 SectorVec3 exactEye = entity.interpolatedExactPosition(pPartialTicks).add(0.0D, entity.getEyeHeight(), 0.0D);
-                Vec3 vec3 = exactEye.toExactVec3();
                 boolean flag = false;
                 int i = 3;
                 double d1 = d0;
@@ -777,11 +776,10 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 d1 *= d1;
                 if (this.minecraft.hitResult != null) {
                     SectorVec3 exactHit = this.minecraft.hitResult.getExactLocation();
-                    d1 = exactHit == null ? this.minecraft.hitResult.getLocation().distanceToSqr(vec3) : exactHit.relativeTo(exactEye).lengthSqr();
+                    d1 = exactHit == null ? this.minecraft.hitResult.getLocation().distanceToSqr(exactEye.toExactVec3()) : exactHit.distanceToSqr(exactEye);
                 }
 
                 Vec3 vec31 = entity.getViewVector(1.0F);
-                Vec3 vec32 = vec3.add(vec31.x * d0, vec31.y * d0, vec31.z * d0);
                 float f = 1.0F;
                 EntityHitResult entityhitresult =
                         ProjectileUtil.getSectorEntityHitResult(
@@ -797,7 +795,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                     Entity entity1 = entityhitresult.getEntity();
                     Vec3 vec33 = entityhitresult.getLocation();
                     SectorVec3 exactEntityHit = entityhitresult.getExactLocation();
-                    double d2 = exactEntityHit == null ? vec3.distanceToSqr(vec33) : exactEntityHit.relativeTo(exactEye).lengthSqr();
+                    double d2 = exactEntityHit == null ? exactEye.toExactVec3().distanceToSqr(vec33) : exactEntityHit.distanceToSqr(exactEye);
                     if (flag && d2 > 9.0D) {
                         this.minecraft.hitResult =
                                 exactEntityHit == null

@@ -124,6 +124,29 @@ class SectorClipperTest {
     }
 
     @Test
+    void cameraDistanceAndPickingSurviveNestedRaycastsFromBlockLookups() {
+        Int1088 x = Int1088.ONE.shiftLeftSaturated(1024).addSaturated(-1L);
+        SectorVec3 eye = SectorVec3.fromBlockAndFraction(x, 0.5D, 64.5D, x, 0.5D);
+        BlockPos solid = eye.add(2.0D, 0, 0).blockPosition();
+        TestLevel inner = new TestLevel(BlockPos.ZERO, Blocks.STONE.defaultBlockState());
+        TestLevel outer = new TestLevel(solid, Blocks.STONE.defaultBlockState()) {
+            @Override
+            public BlockState getBlockState(BlockPos pos) {
+                BlockPos snapshot = pos.immutable();
+                SectorVec3 center = SectorVec3.fromBlockAndFraction(0, 0.5D, 0.5D, 0, 0.5D);
+                assertEquals(BlockPos.ZERO, SectorClipperTest.clip(inner, center.add(-2, 0, 0), center, ClipContext.Fluid.NONE).getBlockPos());
+                assertEquals(snapshot, pos);
+                return super.getBlockState(pos);
+            }
+        };
+        assertEquals(1.5D, SectorClipper.clipCameraDistance(outer, eye, Vec3.ZERO, new Vec3(4.0D, 0, 0), new TestEntity()));
+        BlockHitResult hit = clip(outer, eye, eye.add(4, 0, 0), ClipContext.Fluid.NONE);
+        assertEquals(solid, hit.getBlockPos());
+        assertEquals(eye.add(1.5D, 0, 0), hit.getExactLocation());
+        assertEquals(Direction.WEST, hit.getDirection());
+    }
+
+    @Test
     void hitResultsSnapshotMutableBlockAddressesAndRetainExactCarriers() {
         Int1088 x = Int1088.ONE.shiftLeftSaturated(1024);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, 64, x.negate());
@@ -163,7 +186,7 @@ class SectorClipperTest {
         }
     }
 
-    private static final class TestLevel implements BlockGetter {
+    private static class TestLevel implements BlockGetter {
         private final BlockPos solid;
         private final BlockState state;
         private final List<BlockPos> visited = new ArrayList<>();

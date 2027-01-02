@@ -148,6 +148,11 @@ public interface BlockGetter extends LevelHeightAccessor {
     }
 
     static <T, C> T traverseBlocks(Vec3 pFrom, Vec3 pTo, C pContext, BiFunction<C, BlockPos, T> pTester, Function<C, T> pOnFail) {
+        return traverseBlocks(pFrom, pTo, pContext, pTester, pOnFail, null);
+    }
+
+    /** The caller may supply a private cursor for synchronous testers that never retain it. */
+    static <T, C> T traverseBlocks(Vec3 pFrom, Vec3 pTo, C pContext, BiFunction<C, BlockPos, T> pTester, Function<C, T> pOnFail, @Nullable BlockPos.MutableBlockPos cursor) {
         if (pFrom.equals(pTo)) {
             return pOnFail.apply(pContext);
         } else {
@@ -160,7 +165,7 @@ public interface BlockGetter extends LevelHeightAccessor {
             long i = Mth.lfloor(d3);
             int j = Mth.floor(d4);
             long k = Mth.lfloor(d5);
-            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos(i, j, k);
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = cursor == null ? new BlockPos.MutableBlockPos(i, j, k) : cursor.set(i, j, k);
             T t = pTester.apply(pContext, blockpos$mutableblockpos);
             if (t != null) {
                 return t;

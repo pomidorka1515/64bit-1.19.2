@@ -120,6 +120,21 @@ public final class SectorVec3 {
             this.setMoved(origin.blockX, origin.subX, origin.y, origin.blockZ, origin.subZ, dx, dy, dz);
         }
 
+        /** Scratch equivalent of offsetCamera, including displacement outside the world. */
+        public void setCamera(SectorVec3 origin, double dx, double dy, double dz) {
+            this.set(origin, dx, dy, dz);
+            this.subX += dx - this.relativeX(origin);
+            this.subZ += dz - this.relativeZ(origin);
+        }
+
+        public boolean isInsideWorld() {
+            return this.subX >= 0.0D && this.subX < 1.0D && this.subZ >= 0.0D && this.subZ < 1.0D;
+        }
+
+        public BlockPos.MutableBlockPos writeBlockPosition(BlockPos.MutableBlockPos target) {
+            return target.set(this.blockX, checkedBlockY(this.y), this.blockZ);
+        }
+
         public void move(double dx, double dy, double dz) {
             this.setMoved(this.blockX, this.subX, this.y, this.blockZ, this.subZ, dx, dy, dz);
         }
@@ -425,22 +440,26 @@ public final class SectorVec3 {
         BlockPos cached = this.cachedBlockPosition;
         if (cached != null)
             return cached;
-        double blockY = Math.floor(this.y);
+        return this.cachedBlockPosition = new BlockPos(this.blockX, this.blockY(), this.blockZ);
+    }
+
+    public int blockY() {
+        return checkedBlockY(this.y);
+    }
+
+    private static int checkedBlockY(double y) {
+        double blockY = Math.floor(y);
         if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE) {
-            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + this.y);
+            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + y);
         }
-        return this.cachedBlockPosition = new BlockPos(this.blockX, (int) blockY, this.blockZ);
+        return (int) blockY;
     }
 
     /** Immutable local frame shared by repeated operations on this position. */
     public SectorPhysicsOrigin physicsOrigin() {
         SectorPhysicsOrigin origin = this.cachedPhysicsOrigin;
         if (origin == null) {
-            // Preserve the same checked Y conversion as blockPosition().
-            double blockY = Math.floor(this.y);
-            if (blockY < Integer.MIN_VALUE || blockY > (double) Integer.MAX_VALUE)
-                throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + this.y);
-            this.cachedPhysicsOrigin = origin = new SectorPhysicsOrigin(this.blockX, (int) blockY, this.blockZ);
+            this.cachedPhysicsOrigin = origin = new SectorPhysicsOrigin(this.blockX, this.blockY(), this.blockZ);
         }
         return origin;
     }

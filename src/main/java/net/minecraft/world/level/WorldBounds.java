@@ -56,6 +56,16 @@ public final class WorldBounds {
         return Math.abs(signedDifference(first, second));
     }
 
+    /** Raises a lower offset bound if it would extend below the world. */
+    public static long clampMinBlockOffset(Int1088 block, long offset) {
+        return block.limbCount() == Int1088.LIMBS ? Math.max(offset, signedDifferenceAsLong(MIN_BLOCK, block)) : offset;
+    }
+
+    /** Lowers an upper offset bound if it would extend above the world. */
+    public static long clampMaxBlockOffset(Int1088 block, long offset) {
+        return block.limbCount() == Int1088.LIMBS ? Math.min(offset, signedDifferenceAsLong(MAX_BLOCK, block)) : offset;
+    }
+
     public static boolean isAscendingBlockRange(Int1088 first, Int1088 last) {
         return first.compareTo(last) <= 0;
     }

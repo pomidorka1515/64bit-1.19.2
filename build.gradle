@@ -127,6 +127,10 @@ tasks.register('runclient', JavaExec) {
     if (System.getProperty("os.name").toLowerCase().contains("mac")) {
         jvmArgs '-XstartOnFirstThread'
     }
+    def extraJvmArgs = providers.gradleProperty('clientJvmArgs').getOrElse('').trim()
+    if (extraJvmArgs) {
+        jvmArgs extraJvmArgs.split(/\s+/).toList()
+    }
     args '--gameDir', '.'
     args '--version', minecraft_version
     args '--assetsDir', file('run/assets').absolutePath

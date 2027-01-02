@@ -138,6 +138,10 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
     private int effectIndex = EFFECT_NONE;
     private boolean effectActive;
     private final Camera mainCamera = new Camera();
+    private final PoseStack levelPose = new PoseStack();
+    private final PoseStack projectionPose = new PoseStack();
+    private final Matrix4f auxiliaryProjection = new Matrix4f();
+    private final Matrix3f inverseViewRotation = new Matrix3f();
     public ShaderInstance blitShader;
     private final Map<String, ShaderInstance> shaders = Maps.newHashMap();
     @Nullable private static ShaderInstance positionShader;
@@ -900,7 +904,8 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
 
     private void renderItemInHand(PoseStack pMatrixStack, Camera pActiveRenderInfo, float pPartialTicks) {
         if (!this.panoramicMode) {
-            this.resetProjectionMatrix(this.getProjectionMatrix(this.getFov(pActiveRenderInfo, pPartialTicks, false)));
+            this.writeProjectionMatrix(this.getFov(pActiveRenderInfo, pPartialTicks, false), this.auxiliaryProjection);
+            this.resetProjectionMatrix(this.auxiliaryProjection);
             PoseStack.Pose posestack$pose = pMatrixStack.last();
             posestack$pose.pose().setIdentity();
             posestack$pose.normal().setIdentity();
@@ -936,6 +941,11 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
 
     public Matrix4f getProjectionMatrix(double pFov) {
         Matrix4f matrix = new Matrix4f();
+        this.writeProjectionMatrix(pFov, matrix);
+        return matrix;
+    }
+
+    private void writeProjectionMatrix(double pFov, Matrix4f matrix) {
         matrix.setIdentity();
         if (this.zoom != 1.0F) {
             matrix.multiplyWithTranslation(this.zoomX, -this.zoomY, 0.0F);
@@ -943,7 +953,6 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         }
 
         matrix.multiplyWithPerspective(pFov, (float) this.minecraft.getWindow().getWidth() / (float) this.minecraft.getWindow().getHeight(), 0.05F, this.getDepthFar());
-        return matrix;
     }
 
     public float getDepthFar() {
@@ -970,7 +979,8 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
             if (pRenderLevel && this.minecraft.level != null) {
                 this.minecraft.getProfiler().push("level");
-                this.renderLevel(pPartialTicks, pNanoTime, new PoseStack());
+                this.levelPose.setIdentity();
+                this.renderLevel(pPartialTicks, pNanoTime, this.levelPose);
                 this.tryTakeScreenshotIfNeeded();
                 this.minecraft.levelRenderer.doEntityOutline();
                 if (this.postEffect != null && this.effectActive) {
@@ -1177,9 +1187,12 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         this.minecraft.getProfiler().popPush("camera");
         Camera camera = this.mainCamera;
         this.renderDistance = (float) (this.minecraft.options.getEffectiveRenderDistance() * 16);
-        PoseStack posestack = new PoseStack();
+        PoseStack posestack = this.projectionPose;
+        posestack.setIdentity();
         double d0 = this.getFov(camera, pPartialTicks, true);
-        posestack.last().pose().multiply(this.getProjectionMatrix(d0));
+        // Preserve the original identity-product semantics (including non-finite entries).
+        this.writeProjectionMatrix(d0, this.auxiliaryProjection);
+        posestack.last().pose().multiply(this.auxiliaryProjection);
         this.bobHurt(posestack, pPartialTicks);
         if (this.minecraft.options.bobView().get()) {
             this.bobView(posestack, pPartialTicks);
@@ -1191,11 +1204,11 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             int i = this.minecraft.player.hasEffect(MobEffects.CONFUSION) ? 7 : 20;
             float f2 = 5.0F / (f1 * f1 + 5.0F) - f1 * 0.04F;
             f2 *= f2;
-            Vector3f vector3f = new Vector3f(0.0F, Mth.SQRT_OF_TWO / 2.0F, Mth.SQRT_OF_TWO / 2.0F);
-            posestack.mulPoseDegrees(vector3f, ((float) this.tick + pPartialTicks) * (float) i);
+            float axis = Mth.SQRT_OF_TWO / 2.0F;
+            posestack.mulPose(0.0F, axis, axis, ((float) this.tick + pPartialTicks) * (float) i, true);
             posestack.scale(1.0F / f2, 1.0F, 1.0F);
             float f3 = -((float) this.tick + pPartialTicks) * (float) i;
-            posestack.mulPoseDegrees(vector3f, f3);
+            posestack.mulPose(0.0F, axis, axis, f3, true);
         }
 
         Matrix4f matrix4f = posestack.last().pose();
@@ -1208,12 +1221,14 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 pPartialTicks);
         pMatrixStack.mulPoseDegrees(Vector3f.XP, camera.getXRot());
         pMatrixStack.mulPoseDegrees(Vector3f.YP, camera.getYRot() + 180.0F);
-        Matrix3f matrix3f = pMatrixStack.last().normal().copy();
+        Matrix3f matrix3f = this.inverseViewRotation;
+        matrix3f.load(pMatrixStack.last().normal());
         if (matrix3f.invert()) {
             RenderSystem.setInverseViewRotationMatrix(matrix3f);
         }
 
-        this.minecraft.levelRenderer.prepareCullFrustum(pMatrixStack, camera.getPosition(), this.getProjectionMatrix(Math.max(d0, (double) this.minecraft.options.fov().get().intValue())));
+        this.writeProjectionMatrix(Math.max(d0, (double) this.minecraft.options.fov().get().intValue()), this.auxiliaryProjection);
+        this.minecraft.levelRenderer.prepareCullFrustum(pMatrixStack, camera.getPosition(), this.auxiliaryProjection);
         this.minecraft.levelRenderer.renderLevel(pMatrixStack, pPartialTicks, pFinishTimeNano, flag, camera, this, this.lightTexture, matrix4f);
         this.minecraft.getProfiler().popPush("hand");
         if (this.renderHand) {

@@ -222,15 +222,12 @@ public class FogRenderer {
     @Nullable
     private static FogRenderer.MobEffectFogFunction getPriorityFogFunction(Entity p_234166_, float p_234167_) {
         if (p_234166_ instanceof LivingEntity livingentity) {
-            return MOB_EFFECT_FOG.stream()
-                    .filter(p_234171_ -> {
-                        return p_234171_.isEnabled(livingentity, p_234167_);
-                    })
-                    .findFirst()
-                    .orElse((FogRenderer.MobEffectFogFunction) null);
-        } else {
-            return null;
+            for (int i = 0; i < MOB_EFFECT_FOG.size(); ++i) {
+                MobEffectFogFunction fog = MOB_EFFECT_FOG.get(i);
+                if (fog.isEnabled(livingentity, p_234167_)) return fog;
+            }
         }
+        return null;
     }
 
     /** Disables shader fog for all world rendering, including fog normally imposed by fluids, weather, biomes, and status effects. This leaves the loaded-chunk edge visible rather than blending it into the fog colour. */

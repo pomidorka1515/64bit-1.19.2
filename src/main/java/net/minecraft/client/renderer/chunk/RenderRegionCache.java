@@ -15,6 +15,11 @@ import javax.annotation.Nullable;
 public class RenderRegionCache {
     private final Int1088Map<Int1088Map<ChunkInfo>> chunkInfoCache = new Int1088Map<>();
 
+    /** Discard the synchronous scheduling pass's snapshots before the next pass. */
+    public void clear() {
+        this.chunkInfoCache.clear();
+    }
+
     private ChunkInfo getChunkInfo(Level level, Int1088 chunkX, Int1088 chunkZ) {
         Int1088Map<ChunkInfo> column = this.chunkInfoCache.get(chunkX);
         if (column == null) {

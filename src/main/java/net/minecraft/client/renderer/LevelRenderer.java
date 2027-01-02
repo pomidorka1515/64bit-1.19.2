@@ -30,9 +30,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
@@ -189,6 +187,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final Map<BlockPos, DirtyTerrainTile> dirtyTerrainTiles = Maps.newLinkedHashMap();
     private final Set<ChunkRenderDispatcher.RenderChunk> blockEntitySections = new LinkedHashSet<>();
     private final Set<ChunkRenderDispatcher.RenderChunk> translucentSections = new LinkedHashSet<>();
+    private final ChunkRenderDispatcher.RenderChunk[] translucentSortCandidates = new ChunkRenderDispatcher.RenderChunk[TRANSPARENT_SORT_COUNT];
+    private final double[] translucentSortDistances = new double[TRANSPARENT_SORT_COUNT];
     @Nullable private RenderChunkStorage terrainWalkStorage;
     private int terrainWalkSize;
     private boolean warnedChunkArenaUnavailable;
@@ -244,6 +244,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private Vec3 prevCloudColor = Vec3.ZERO;
     @Nullable private CloudStatus prevCloudsType;
     @Nullable private ChunkRenderDispatcher chunkRenderDispatcher;
+    private final RenderRegionCache renderRegionCache = new RenderRegionCache();
+    private final ObjectArrayList<ChunkRenderDispatcher.RenderChunk> deferredChunkBuilds = new ObjectArrayList<>();
     private int lastViewDistance = -1;
     private int renderedEntities;
     private int culledEntities;
@@ -1655,35 +1657,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         multibuffersource$buffersource.endBatch(RenderType.entitySmoothCutout(TextureAtlas.LOCATION_BLOCKS));
         profilerfiller.popPush("blockentities");
 
-        Iterable<ChunkRenderDispatcher.RenderChunk> sectionsWithBlockEntities = this.gpuTerrainFrame ? this.blockEntitySections
-                : () -> this.renderChunksInFrustum.stream().map(info -> info.chunk).iterator();
-        for (ChunkRenderDispatcher.RenderChunk chunk : sectionsWithBlockEntities) {
-            if (this.gpuTerrainFrame && (!this.isInTerrainWalk(chunk) || !chunk.isVisible(frustum))) continue;
-            ChunkRenderDispatcher.CompiledChunk compiledChunk = chunk.getCompiledChunk();
-            List<BlockEntity> list = compiledChunk.getRenderableBlockEntities();
-            if (!list.isEmpty()) {
-                for (BlockEntity blockentity1 : list) {
-                    BlockPos blockpos4 = blockentity1.getBlockPos();
-                    MultiBufferSource multibuffersource1 = multibuffersource$buffersource;
-                    pPoseStack.pushPose();
-                    this.translateBlockEntityToCamera(pPoseStack, blockpos4, d0, d1, d2);
-                    SortedSet<BlockDestructionProgress> sortedset = this.destructionProgress.get(blockpos4);
-                    if (sortedset != null && !sortedset.isEmpty()) {
-                        int j1 = sortedset.last().getProgress();
-                        if (j1 >= 0) {
-                            PoseStack.Pose posestack$pose1 = pPoseStack.last();
-                            VertexConsumer vertexconsumer = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(j1)), posestack$pose1.pose(), posestack$pose1.normal());
-                            multibuffersource1 =
-                                    p_234298_ -> {
-                                        VertexConsumer vertexconsumer3 = multibuffersource$buffersource.getBuffer(p_234298_);
-                                        return p_234298_.affectsCrumbling() ? VertexMultiConsumer.create(vertexconsumer, vertexconsumer3) : vertexconsumer3;
-                                    };
-                        }
-                    }
-
-                    this.blockEntityRenderDispatcher.render(blockentity1, pPartialTick, pPoseStack, multibuffersource1);
-                    pPoseStack.popPose();
+        if (this.gpuTerrainFrame) {
+            for (ChunkRenderDispatcher.RenderChunk chunk : this.blockEntitySections) {
+                if (this.isInTerrainWalk(chunk) && chunk.isVisible(frustum)) {
+                    this.renderSectionBlockEntities(chunk, pPoseStack, multibuffersource$buffersource, pPartialTick, d0, d1, d2);
                 }
+            }
+        } else {
+            for (int i = 0, count = this.renderChunksInFrustum.size(); i < count; ++i) {
+                this.renderSectionBlockEntities(this.renderChunksInFrustum.get(i).chunk, pPoseStack, multibuffersource$buffersource, pPartialTick, d0, d1, d2);
             }
         }
 
@@ -1851,6 +1833,32 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
+    private void renderSectionBlockEntities(ChunkRenderDispatcher.RenderChunk chunk, PoseStack poseStack, MultiBufferSource bufferSource,
+            float partialTick, double camX, double camY, double camZ) {
+        List<BlockEntity> blockEntities = chunk.getCompiledChunk().getRenderableBlockEntities();
+        for (int i = 0, count = blockEntities.size(); i < count; ++i) {
+            BlockEntity blockEntity = blockEntities.get(i);
+            BlockPos pos = blockEntity.getBlockPos();
+            MultiBufferSource buffers = bufferSource;
+            poseStack.pushPose();
+            this.translateBlockEntityToCamera(poseStack, pos, camX, camY, camZ);
+            SortedSet<BlockDestructionProgress> progress = this.destructionProgress.get(pos);
+            if (progress != null && !progress.isEmpty()) {
+                int stage = progress.last().getProgress();
+                if (stage >= 0) {
+                    PoseStack.Pose pose = poseStack.last();
+                    VertexConsumer decal = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(stage)), pose.pose(), pose.normal());
+                    buffers = type -> {
+                        VertexConsumer consumer = bufferSource.getBuffer(type);
+                        return type.affectsCrumbling() ? VertexMultiConsumer.create(decal, consumer) : consumer;
+                    };
+                }
+            }
+            this.blockEntityRenderDispatcher.render(blockEntity, partialTick, poseStack, buffers);
+            poseStack.popPose();
+        }
+    }
+
     /**
      * Rebases a block entity's integral world position before it reaches the float-backed pose stack. Unlike ordinary entities, block entities have an exact {@link BlockPos}; retaining those Int1088 X/Z components until this subtraction
      * keeps models aligned with their intact hitboxes.
@@ -1890,8 +1898,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         if (pRenderType == RenderType.translucent()) {
             this.minecraft.getProfiler().push("translucent_sort");
             SectorVec3 camera = this.exactRenderCameraPosition != null ? this.exactRenderCameraPosition : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ);
-            Vec3 movement = this.transparentCameraOld == null ? Vec3.ZERO : camera.relativeTo(this.transparentCameraOld);
-            if (this.transparentCameraOld == null || movement.lengthSqr() > 1.0D) {
+            if (this.transparentCameraOld == null || camera.distanceToSqr(this.transparentCameraOld) > 1.0D) {
                 this.transparentCameraOld = camera;
                 int j = 0;
 
@@ -1971,18 +1978,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             if (this.gpuTerrainFrame) this.gpuTerrain.drawLayer(layer, pRenderType.mode().asGLMode);
             else arena.drawLayer(layer, pRenderType.mode().asGLMode, shaderinstance);
         } else {
-            ObjectListIterator<LevelRenderer.RenderChunkInfo> objectlistiterator = this.visibleRenderChunks.listIterator(flag ? 0 : this.visibleRenderChunks.size());
-            while (true) {
-                if (flag) {
-                    if (!objectlistiterator.hasNext()) {
-                        break;
-                    }
-                } else if (!objectlistiterator.hasPrevious()) {
-                    break;
-                }
-
-                LevelRenderer.RenderChunkInfo levelrenderer$renderchunkinfo1 = flag ? objectlistiterator.next() : objectlistiterator.previous();
-                ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = levelrenderer$renderchunkinfo1.chunk;
+            for (int i = 0, count = this.visibleRenderChunks.size(); i < count; ++i) {
+                ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = this.visibleRenderChunks.get(flag ? i : count - 1 - i).chunk;
                 ChunkRenderDispatcher.CompiledChunk compiledChunk = chunkrenderdispatcher$renderchunk.getCompiledChunk();
                 if (compiledChunk.hasRenderLayer(renderLayerBit)) {
                     VertexBuffer vertexbuffer = chunkrenderdispatcher$renderchunk.getBuffer(pRenderType);
@@ -2009,29 +2006,34 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private void resortGpuTerrainTransparency(RenderType type, SectorVec3 camera) {
-        CameraRelativePosition relative = CameraRelativePosition.of(camera);
+        CameraRelativePosition relative = this.exactRenderCamera != null ? this.exactRenderCamera : CameraRelativePosition.of(camera);
         // Match the existing budget and prefer nearby sections over upload order.
-        List<ChunkRenderDispatcher.RenderChunk> candidates = new ArrayList<>(TRANSPARENT_SORT_COUNT);
-        double[] distances = new double[TRANSPARENT_SORT_COUNT];
+        ChunkRenderDispatcher.RenderChunk[] candidates = this.translucentSortCandidates;
+        double[] distances = this.translucentSortDistances;
+        int count = 0;
         Frustum frustum = this.capturedFrustum != null ? this.capturedFrustum : this.cullingFrustum;
         for (ChunkRenderDispatcher.RenderChunk chunk : this.translucentSections) {
             if (!this.isInTerrainWalk(chunk)) continue;
             BlockPos origin = chunk.getOrigin();
             double x = relative.relativeX(origin.getX()) + 8, y = relative.relativeY(origin.getY()) + 8, z = relative.relativeZ(origin.getZ()) + 8;
             double distance = x * x + y * y + z * z;
-            int i = candidates.size();
+            int i = count;
             if ((i == TRANSPARENT_SORT_COUNT && distance >= distances[i - 1]) || !chunk.isVisible(frustum)) continue;
             if (i == TRANSPARENT_SORT_COUNT) --i;
-            else candidates.add(chunk);
+            else ++count;
             while (i > 0 && distance < distances[i - 1]) {
                 distances[i] = distances[i - 1];
-                candidates.set(i, candidates.get(i - 1));
+                candidates[i] = candidates[i - 1];
                 --i;
             }
             distances[i] = distance;
-            candidates.set(i, chunk);
+            candidates[i] = chunk;
         }
-        for (ChunkRenderDispatcher.RenderChunk chunk : candidates) chunk.resortTransparency(type, this.chunkRenderDispatcher);
+        try {
+            for (int i = 0; i < count; ++i) candidates[i].resortTransparency(type, this.chunkRenderDispatcher);
+        } finally {
+            Arrays.fill(candidates, 0, count, null);
+        }
     }
 
     private void prepareChunkLayerCommands(Camera camera, double cameraX, double cameraY, double cameraZ) {
@@ -2770,73 +2772,71 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     private void compileChunks(Camera p_194371_, Frustum frustum) {
         this.minecraft.getProfiler().push("populate_chunks_to_compile");
-        RenderRegionCache renderregioncache = new RenderRegionCache();
-        BlockPos blockpos = p_194371_.getBlockPosition();
-        List<ChunkRenderDispatcher.RenderChunk> list = Lists.newArrayList();
-
-        if (this.gpuTerrainFrame) {
-            for (ChunkRenderDispatcher.RenderChunk chunk : this.dirtyTerrainUpdates) {
-                this.dirtyTerrainUpdates.remove(chunk);
-                if (this.isCurrentTerrainSection(chunk) && this.isInTerrainWalk(chunk)) this.trackDirtyTerrainSection(chunk);
-            }
-            Iterator<DirtyTerrainTile> tiles = this.dirtyTerrainTiles.values().iterator();
-            while (tiles.hasNext()) {
-                DirtyTerrainTile tile = tiles.next();
-                if (frustum.isVisible(tile.bounds)) {
-                    this.collectChunkBuilds(tile.sections.iterator(), tile, frustum, blockpos, renderregioncache, list);
+        BlockPos cameraPos = p_194371_.getBlockPosition();
+        try {
+            if (this.gpuTerrainFrame) {
+                for (ChunkRenderDispatcher.RenderChunk chunk : this.dirtyTerrainUpdates) {
+                    this.dirtyTerrainUpdates.remove(chunk);
+                    if (this.isCurrentTerrainSection(chunk) && this.isInTerrainWalk(chunk)) this.trackDirtyTerrainSection(chunk);
+                }
+                Iterator<DirtyTerrainTile> tiles = this.dirtyTerrainTiles.values().iterator();
+                while (tiles.hasNext()) {
+                    DirtyTerrainTile tile = tiles.next();
+                    if (!frustum.isVisible(tile.bounds)) continue;
+                    Iterator<ChunkRenderDispatcher.RenderChunk> sections = tile.sections.iterator();
+                    while (sections.hasNext()) {
+                        ChunkRenderDispatcher.RenderChunk chunk = sections.next();
+                        if (!this.isInTerrainWalk(chunk) || !chunk.isDirty() || !tile.contains(chunk.getOrigin())) {
+                            sections.remove();
+                        } else if (chunk.isVisible(frustum) && this.isLightReady(chunk)) {
+                            sections.remove();
+                            this.queueChunkBuild(chunk, cameraPos);
+                        }
+                    }
                     if (tile.sections.isEmpty()) tiles.remove();
                 }
+            } else {
+                for (int i = 0, count = this.renderChunksInFrustum.size(); i < count; ++i) {
+                    ChunkRenderDispatcher.RenderChunk chunk = this.renderChunksInFrustum.get(i).chunk;
+                    if (chunk.isDirty() && this.isLightReady(chunk)) this.queueChunkBuild(chunk, cameraPos);
+                }
             }
-        } else {
-            this.collectChunkBuilds(this.renderChunksInFrustum.stream().map(info -> info.chunk).iterator(), null, frustum, blockpos, renderregioncache, list);
-        }
 
-        this.minecraft.getProfiler().popPush("upload");
-        this.chunkRenderDispatcher.uploadAllPendingUploads();
-        this.minecraft.getProfiler().popPush("schedule_async_compile");
-
-        for (ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk1 : list) {
-            chunkrenderdispatcher$renderchunk1.rebuildChunkAsync(this.chunkRenderDispatcher, renderregioncache);
+            this.minecraft.getProfiler().popPush("upload");
+            this.chunkRenderDispatcher.uploadAllPendingUploads();
+            this.minecraft.getProfiler().popPush("schedule_async_compile");
+            for (int i = 0, count = this.deferredChunkBuilds.size(); i < count; ++i) {
+                this.deferredChunkBuilds.get(i).rebuildChunkAsync(this.chunkRenderDispatcher, this.renderRegionCache);
+            }
+        } finally {
+            // Workers receive RenderChunkRegion snapshots, not the scheduling cache.
+            this.deferredChunkBuilds.clear();
+            this.renderRegionCache.clear();
         }
 
         this.minecraft.getProfiler().pop();
     }
 
-    private void collectChunkBuilds(Iterator<ChunkRenderDispatcher.RenderChunk> candidates, @Nullable DirtyTerrainTile tile, Frustum frustum, BlockPos blockpos,
-            RenderRegionCache renderregioncache, List<ChunkRenderDispatcher.RenderChunk> list) {
-        while (candidates.hasNext()) {
-            ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = candidates.next();
-            if (tile != null) {
-                if (!this.isInTerrainWalk(chunkrenderdispatcher$renderchunk) || !chunkrenderdispatcher$renderchunk.isDirty()
-                        || !tile.contains(chunkrenderdispatcher$renderchunk.getOrigin())) {
-                    candidates.remove();
-                    continue;
-                }
-                if (!chunkrenderdispatcher$renderchunk.isVisible(frustum)) continue;
-            }
-            // Most visible sections are clean; avoid materializing wide chunk coordinates for them.
-            if (chunkrenderdispatcher$renderchunk.isDirty()) {
-                ChunkPos chunkpos = new ChunkPos(chunkrenderdispatcher$renderchunk.getOrigin());
-                if (!this.level.getChunk(chunkpos.x(), chunkpos.z()).isClientLightReady()) continue;
-                if (tile != null) candidates.remove();
-                boolean flag = false;
-                if (this.minecraft.options.prioritizeChunkUpdates().get() != PrioritizeChunkUpdates.NEARBY) {
-                    if (this.minecraft.options.prioritizeChunkUpdates().get() == PrioritizeChunkUpdates.PLAYER_AFFECTED) {
-                        flag = chunkrenderdispatcher$renderchunk.isDirtyFromPlayer();
-                    }
-                } else {
-                    BlockPos blockpos1 = chunkrenderdispatcher$renderchunk.getOrigin().offset(8, 8, 8);
-                    flag = blockpos1.distSqr(blockpos) < 768.0D || chunkrenderdispatcher$renderchunk.isDirtyFromPlayer();
-                }
+    private boolean isLightReady(ChunkRenderDispatcher.RenderChunk chunk) {
+        BlockPos origin = chunk.getOrigin();
+        if (origin.xFitsLong() && origin.zFitsLong()) {
+            return this.level.getChunk(origin.xLow() >> 4, origin.zLow() >> 4).isClientLightReady();
+        }
+        ChunkPos column = origin.chunkPosition();
+        return this.level.getChunk(column.x(), column.z()).isClientLightReady();
+    }
 
-                if (flag) {
-                    this.minecraft.getProfiler().push("build_near_sync");
-                    this.chunkRenderDispatcher.rebuildChunkSync(chunkrenderdispatcher$renderchunk, renderregioncache);
-                    this.minecraft.getProfiler().pop();
-                } else {
-                    list.add(chunkrenderdispatcher$renderchunk);
-                }
-            }
+    private void queueChunkBuild(ChunkRenderDispatcher.RenderChunk chunk, BlockPos cameraPos) {
+        PrioritizeChunkUpdates prioritize = this.minecraft.options.prioritizeChunkUpdates().get();
+        boolean synchronous = prioritize == PrioritizeChunkUpdates.NEARBY
+                ? chunk.getOrigin().offset(8, 8, 8).distSqr(cameraPos) < 768.0D || chunk.isDirtyFromPlayer()
+                : prioritize == PrioritizeChunkUpdates.PLAYER_AFFECTED && chunk.isDirtyFromPlayer();
+        if (synchronous) {
+            this.minecraft.getProfiler().push("build_near_sync");
+            this.chunkRenderDispatcher.rebuildChunkSync(chunk, this.renderRegionCache);
+            this.minecraft.getProfiler().pop();
+        } else {
+            this.deferredChunkBuilds.add(chunk);
         }
     }
 

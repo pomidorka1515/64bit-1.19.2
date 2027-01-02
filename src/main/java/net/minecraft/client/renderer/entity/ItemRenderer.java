@@ -66,6 +66,11 @@ import javax.annotation.Nullable;
 @OnlyIn(Dist.CLIENT)
 public class ItemRenderer implements ResourceManagerReloadListener {
     public static final ResourceLocation ENCHANT_GLINT_LOCATION = new ResourceLocation("textures/misc/enchanted_item_glint.png");
+    private static final ModelResourceLocation TRIDENT_INVENTORY = new ModelResourceLocation("minecraft:trident#inventory");
+    private static final ModelResourceLocation SPYGLASS_INVENTORY = new ModelResourceLocation("minecraft:spyglass#inventory");
+    private static final ModelResourceLocation TRIDENT_IN_HAND = new ModelResourceLocation("minecraft:trident_in_hand#inventory");
+    private static final ModelResourceLocation SPYGLASS_IN_HAND = new ModelResourceLocation("minecraft:spyglass_in_hand#inventory");
+    private static final Direction[] DIRECTIONS = Direction.values();
     private static final Set<Item> IGNORED = Sets.newHashSet(Items.AIR);
     private static final int GUI_SLOT_CENTER_X = 8;
     private static final int GUI_SLOT_CENTER_Y = 8;
@@ -79,6 +84,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     private final BlockEntityWithoutLevelRenderer blockEntityRenderer;
     private final PoseStack guiPoseStack = new PoseStack();
     private final PoseStack decorationPoseStack = new PoseStack();
+    private final RandomSource modelRandom = RandomSource.create(42L);
 
     public ItemRenderer(TextureManager pTextureManager, ModelManager pModelManager, ItemColors pItemColors, BlockEntityWithoutLevelRenderer pBlockEntityRenderer) {
         this.textureManager = pTextureManager;
@@ -99,10 +105,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     }
 
     private void renderModelLists(BakedModel pModel, ItemStack pStack, int pCombinedLight, int pCombinedOverlay, PoseStack pMatrixStack, VertexConsumer pBuffer) {
-        RandomSource randomsource = RandomSource.create();
-        long i = 42L;
+        RandomSource randomsource = this.modelRandom;
 
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : DIRECTIONS) {
             randomsource.setSeed(42L);
             this.renderQuadList(pMatrixStack, pBuffer, pModel.getQuads((BlockState) null, direction, randomsource), pStack, pCombinedLight, pCombinedOverlay);
         }
@@ -117,9 +122,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             boolean flag = pTransformType == ItemTransforms.TransformType.GUI || pTransformType == ItemTransforms.TransformType.GROUND || pTransformType == ItemTransforms.TransformType.FIXED;
             if (flag) {
                 if (pItemStack.is(Items.TRIDENT)) {
-                    pModel = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:trident#inventory"));
+                    pModel = this.itemModelShaper.getModelManager().getModel(TRIDENT_INVENTORY);
                 } else if (pItemStack.is(Items.SPYGLASS)) {
-                    pModel = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:spyglass#inventory"));
+                    pModel = this.itemModelShaper.getModelManager().getModel(SPYGLASS_INVENTORY);
                 }
             }
 
@@ -213,9 +218,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     public BakedModel getModel(ItemStack p_174265_, @Nullable Level p_174266_, @Nullable LivingEntity p_174267_, int p_174268_) {
         BakedModel bakedmodel;
         if (p_174265_.is(Items.TRIDENT)) {
-            bakedmodel = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:trident_in_hand#inventory"));
+            bakedmodel = this.itemModelShaper.getModelManager().getModel(TRIDENT_IN_HAND);
         } else if (p_174265_.is(Items.SPYGLASS)) {
-            bakedmodel = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:spyglass_in_hand#inventory"));
+            bakedmodel = this.itemModelShaper.getModelManager().getModel(SPYGLASS_IN_HAND);
         } else {
             bakedmodel = this.itemModelShaper.getItemModel(p_174265_);
         }

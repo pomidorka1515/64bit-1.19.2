@@ -259,6 +259,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private int rainSoundTime;
     private final float[] rainSizeX = new float[1024];
     private final float[] rainSizeZ = new float[1024];
+    private final RandomSource weatherRandom = RandomSource.create(0L);
+    private final BlockPos.MutableBlockPos weatherSample = new BlockPos.MutableBlockPos();
+    private final Int1088[] weatherColumnsX = new Int1088[RAIN_DIAMETER];
 
     public LevelRenderer(Minecraft pMinecraft, EntityRenderDispatcher pEntityRenderDispatcher, BlockEntityRenderDispatcher pBlockEntityRenderDispatcher, RenderBuffers pRenderBuffers) {
         this.minecraft = pMinecraft;
@@ -286,7 +289,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             pLightTexture.turnOnLightLayer();
             Level level = this.minecraft.level;
             SectorVec3 exactCamera = this.minecraft.gameRenderer.getMainCamera().exactPosition();
-            CameraRelativePosition weatherCamera = CameraRelativePosition.of(exactCamera != null ? exactCamera : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ));
+            CameraRelativePosition weatherCamera = this.exactRenderCamera != null ? this.exactRenderCamera
+                    : CameraRelativePosition.of(exactCamera != null ? exactCamera : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ));
             Int1088 i = weatherCamera.baseX();
             int j = weatherCamera.baseY();
             Int1088 k = weatherCamera.baseZ();
@@ -296,25 +300,27 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.enableDepthTest();
-            int l = 5;
-            if (Minecraft.useFancyGraphics()) {
-                l = 10;
-            }
+            int l = Minecraft.useFancyGraphics() ? RAIN_RADIUS : 5;
 
             RenderSystem.depthMask(Minecraft.useShaderTransparency());
             int i1 = -1;
             float f1 = (float) this.ticks + pPartialTick;
             RenderSystem.setShader(GameRenderer::getParticleShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos blockpos$mutableblockpos = this.weatherSample;
+            RandomSource randomsource = this.weatherRandom;
+            for (int xOffset = -l; xOffset <= l; ++xOffset) {
+                this.weatherColumnsX[xOffset + RAIN_RADIUS] = WorldBounds.addBlockOffset(i, xOffset);
+            }
 
             for (int zOffset = -l; zOffset <= l; ++zOffset) {
                 Int1088 j1 = WorldBounds.addBlockOffset(k, zOffset);
+                double relativeZ = weatherCamera.relativeZ(j1) + 0.5D;
+                int seedZ = j1.fitsLong() ? (int) j1.lowLimb() : (int) j1.hash();
                 for (int xOffset = -l; xOffset <= l; ++xOffset) {
-                    Int1088 k1 = WorldBounds.addBlockOffset(i, xOffset);
+                    Int1088 k1 = this.weatherColumnsX[xOffset + RAIN_RADIUS];
                     // Subtract integral coordinates before converting to floating point.
                     double relativeX = weatherCamera.relativeX(k1) + 0.5D;
-                    double relativeZ = weatherCamera.relativeZ(j1) + 0.5D;
                     int l1 = (zOffset + 16) * 32 + xOffset + 16;
                     double d0 = (double) this.rainSizeX[l1] * 0.5D;
                     double d1 = (double) this.rainSizeZ[l1] * 0.5D;
@@ -340,9 +346,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         if (j2 != k2) {
                             // Preserve the historical narrow weather pattern while mixing every wide limb.
                             int seedX = k1.fitsLong() ? (int) k1.lowLimb() : (int) k1.hash();
-                            int seedZ = j1.fitsLong() ? (int) j1.lowLimb() : (int) j1.hash();
-                            RandomSource randomsource = RandomSource.create((long) (seedX * seedX * 3121 + seedX * 45238971 ^ seedZ * seedZ * 418711 + seedZ * 13761));
-                            blockpos$mutableblockpos.set(k1, j2, j1);
+                            // setSeed also clears the cached Gaussian from the previous column.
+                            randomsource.setSeed((long) (seedX * seedX * 3121 + seedX * 45238971 ^ seedZ * seedZ * 418711 + seedZ * 13761));
+                            blockpos$mutableblockpos.setY(j2);
                             if (biome.warmEnoughToRain(blockpos$mutableblockpos)) {
                                 if (i1 != 0) {
                                     if (i1 >= 0) {
@@ -360,7 +366,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                 double d4 = relativeZ;
                                 float f3 = (float) Math.sqrt(d2 * d2 + d4 * d4) / (float) l;
                                 float f4 = ((1.0F - f3 * f3) * 0.5F + 0.5F) * f;
-                                blockpos$mutableblockpos.set(k1, l2, j1);
+                                blockpos$mutableblockpos.setY(l2);
                                 int j3 = getLightColor(level, blockpos$mutableblockpos);
                                 bufferbuilder.vertex(relativeX - d0, weatherCamera.relativeY(k2), relativeZ - d1).uv(0.0F, (float) j2 * 0.25F + f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
                                 bufferbuilder.vertex(relativeX + d0, weatherCamera.relativeY(k2), relativeZ + d1).uv(1.0F, (float) j2 * 0.25F + f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
@@ -384,7 +390,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                 double d5 = relativeZ;
                                 float f8 = (float) Math.sqrt(d3 * d3 + d5 * d5) / (float) l;
                                 float f9 = ((1.0F - f8 * f8) * 0.3F + 0.5F) * f;
-                                blockpos$mutableblockpos.set(k1, l2, j1);
+                                blockpos$mutableblockpos.setY(l2);
                                 int k3 = getLightColor(level, blockpos$mutableblockpos);
                                 int l3 = k3 >> 16 & '\uffff';
                                 int i4 = k3 & '\uffff';

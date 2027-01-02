@@ -26,11 +26,28 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
     }
 
     protected int getLightValue(BlockPos blockPos) {
-        return this.getLightValue(blockPos, false);
+        SkyDataLayerStorageMap data = this.visibleSectionData;
+        int xHash = LightStorageMap.sectionAxisHash(blockPos, true);
+        int zHash = LightStorageMap.sectionAxisHash(blockPos, false);
+        int sectionY = blockPos.getY() >> SectionPos.SECTION_BITS;
+        DataLayer layer = data.map.getSection(blockPos, sectionY, xHash, zHash, null);
+        int x = SectionPos.sectionRelative(blockPos.xLow()), z = SectionPos.sectionRelative(blockPos.zLow());
+        if (layer != null) return layer.get(x, SectionPos.sectionRelative(blockPos.getY()), z);
+
+        Integer top = data.topSections.getSection(blockPos, 0, xHash, zHash, null);
+        int topSection = top == null ? data.currentLowestY : top;
+        if (topSection != data.currentLowestY) {
+            while (++sectionY < topSection) {
+                layer = data.map.getSection(blockPos, sectionY, xHash, zHash, null);
+                if (layer != null) return layer.get(x, SectionPos.sectionRelative(blockPos.getY()), z);
+            }
+        }
+        return 15;
     }
 
     protected int getLightValue(BlockPos blockPos, boolean updating) {
-        SkyDataLayerStorageMap data = updating ? this.updatingSectionData : this.visibleSectionData;
+        if (!updating) return this.getLightValue(blockPos);
+        SkyDataLayerStorageMap data = this.updatingSectionData;
         SectionPos sectionPos = data.sectionForBlock(blockPos);
         DataLayer localLayer = this.getDataLayer(data, sectionPos);
         if (localLayer != null) {
@@ -50,7 +67,7 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
             }
             return layer.get(SectionPos.sectionRelative(blockPos.xLimb(0)), SectionPos.sectionRelative(blockPos.getY()), SectionPos.sectionRelative(blockPos.zLimb(0)));
         }
-        return updating && !this.lightOnInSection(sectionPos) ? 0 : 15;
+        return !this.lightOnInSection(sectionPos) ? 0 : 15;
     }
 
     protected void onNodeAdded(SectionPos sectionPos) {

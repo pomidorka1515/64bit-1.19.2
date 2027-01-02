@@ -15,7 +15,8 @@ public class BlockLightSectionStorage extends LayerLightSectionStorage<BlockLigh
     }
 
     protected int getLightValue(BlockPos pLevelPos) {
-        DataLayer datalayer = this.getDataLayer(SectionPos.of(pLevelPos), false);
+        DataLayer datalayer = this.visibleSectionData.map.getSection(pLevelPos, pLevelPos.getY() >> SectionPos.SECTION_BITS,
+                LightStorageMap.sectionAxisHash(pLevelPos, true), LightStorageMap.sectionAxisHash(pLevelPos, false), null);
         return datalayer == null ? 0 : datalayer.get(SectionPos.sectionRelative(pLevelPos.xLimb(0)), SectionPos.sectionRelative(pLevelPos.getY()), SectionPos.sectionRelative(pLevelPos.zLimb(0)));
     }
 

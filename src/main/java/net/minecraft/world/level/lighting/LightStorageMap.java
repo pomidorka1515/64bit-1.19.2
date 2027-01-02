@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088Math;
+import net.minecraft.core.Int1088Scratch;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
 
@@ -74,6 +77,27 @@ final class LightStorageMap<K, V> extends AbstractMap<K, V> {
         if (bucket == null)
             return defaultValue;
         int slot = bucket.find(key, hash);
+        return slot < 0 ? defaultValue : bucket.value(slot);
+    }
+
+    static int sectionAxisHash(BlockPos block, boolean x) {
+        int length = x ? block.xLimbCount() : block.zLimbCount();
+        if (length == 1) return Int1088Math.hashXZ((x ? block.xLow() : block.zLow()) >> SectionPos.SECTION_BITS);
+        try (Int1088Scratch scratch = Int1088Scratch.acquire()) {
+            long[] words = scratch.limbs();
+            if (x) block.copyX(words);
+            else block.copyZ(words);
+            int sectionLength = Int1088Math.shiftRight(words, 0, length, SectionPos.SECTION_BITS, words, 0);
+            return Int1088Math.hashXZ(words, 0, sectionLength);
+        }
+    }
+
+    /** Probe a section-keyed map without materializing a SectionPos, including on misses. */
+    V getSection(BlockPos block, int y, int xHash, int zHash, V defaultValue) {
+        int hash = SectionPos.spatialHash(xHash, y, zHash);
+        Bucket<K, V> bucket = this.buckets[hash & (BUCKET_COUNT - 1)];
+        if (bucket == null) return defaultValue;
+        int slot = bucket.findSection(block, y, hash);
         return slot < 0 ? defaultValue : bucket.value(slot);
     }
 
@@ -199,6 +223,19 @@ final class LightStorageMap<K, V> extends AbstractMap<K, V> {
             while ((stored = this.keys[slot]) != null) {
                 if (stored == masked || (stored != DELETED && this.hashes[slot] == hash && masked.equals(stored)))
                     return slot;
+                slot = (slot + 1) & mask;
+            }
+            return -1;
+        }
+
+        int findSection(BlockPos block, int y, int hash) {
+            int mask = this.keys.length - 1;
+            int slot = (hash >>> 8) & mask;
+            Object stored;
+            while ((stored = this.keys[slot]) != null) {
+                if (this.hashes[slot] == hash && stored instanceof SectionPos section && section.y() == y
+                        && SectionPos.matchesBlockCoordinate(section.x(), block, true)
+                        && SectionPos.matchesBlockCoordinate(section.z(), block, false)) return slot;
                 slot = (slot + 1) & mask;
             }
             return -1;

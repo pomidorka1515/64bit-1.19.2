@@ -1,7 +1,10 @@
 package net.minecraft.world.level.lighting;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.SharedConstants;
@@ -21,6 +24,8 @@ import net.minecraft.world.level.material.Fluids;
 import org.junit.jupiter.api.Test;
 
 class SkylightHotPathTest {
+    private static volatile long sampledLight;
+
     @Test
     void flatBucketsHandleCollisionsNullsDeletionAndSnapshotBranches() {
         LightStorageMap<Object, Integer> map = new LightStorageMap<>(Map.of());
@@ -80,6 +85,62 @@ class SkylightHotPathTest {
         SectionPos other = SectionPos.of(section.x().addSaturated(Int1088.fromLong(16)), section.y(), section.z());
         assertNull(map.getLayer(other));
         assertSame(first, map.getLayer(section));
+    }
+
+    @Test
+    void publishedLightReadsHandleExactHitsSparseColumnsAndMissesWithoutTemporaryKeys() {
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        BlockLightSectionStorage block = new BlockLightSectionStorage(null);
+        SkyLightSectionStorage sky = new SkyLightSectionStorage(null);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos() {
+            @Override
+            public Int1088 getX() {
+                throw new AssertionError("boxed X");
+            }
+
+            @Override
+            public Int1088 getZ() {
+                throw new AssertionError("boxed Z");
+            }
+        };
+        for (Int1088 x : new Int1088[] {Int1088.fromLong(-87_000), Int1088.of(-1, 0), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+            Int1088 z = x.not();
+            SectionPos key = SectionPos.of(new BlockPos(x, 32, z));
+            DataLayer blockLayer = new DataLayer(), skyLayer = new DataLayer();
+            blockLayer.set(SectionPos.sectionRelative(x), 4, SectionPos.sectionRelative(z), 7);
+            skyLayer.set(SectionPos.sectionRelative(x), 4, SectionPos.sectionRelative(z), 9);
+            block.visibleSectionData = new BlockLightSectionStorage.BlockDataLayerStorageMap(Map.of(key, blockLayer));
+            sky.visibleSectionData = new SkyLightSectionStorage.SkyDataLayerStorageMap(Map.of(key, skyLayer), Map.of(SectionPos.getZeroNode(key), 3), -4);
+            block.visibleSectionData.disableCache();
+            sky.visibleSectionData.disableCache();
+            assertEquals(7, block.getLightValue(cursor.set(x, 36, z)));
+            assertEquals(9, sky.getLightValue(cursor));
+            assertEquals(0, block.getLightValue(cursor.setY(4)));
+            assertEquals(9, sky.getLightValue(cursor)); // Gap below the stored section.
+            assertEquals(15, sky.getLightValue(cursor.setY(52)));
+            Int1088 alias = x.addSaturated(x.signum() < 0 ? Int1088.ONE.shiftLeftSaturated(64) : Int1088.ONE.shiftLeftSaturated(64).negate());
+            assertEquals(0, block.getLightValue(cursor.set(alias, 36, z)));
+            assertEquals(15, sky.getLightValue(cursor));
+
+            for (int i = 0; i < 4; ++i) samplePublishedLight(block, sky, cursor, x, z);
+            long thread = Thread.currentThread().getId();
+            long before = bean.getThreadAllocatedBytes(thread);
+            samplePublishedLight(block, sky, cursor, x, z);
+            long bytes = bean.getThreadAllocatedBytes(thread) - before;
+            assertTrue(bytes <= 1024, "bytes per 100000 light reads: " + bytes);
+            assertEquals(49L * 12500, sampledLight);
+        }
+    }
+
+    private static void samplePublishedLight(BlockLightSectionStorage block, SkyLightSectionStorage sky, BlockPos.MutableBlockPos cursor, Int1088 x, Int1088 z) {
+        long sum = 0;
+        for (int i = 0; i < 50000; ++i) {
+            cursor.set(x, (i & 3) * 16 + 4, z);
+            sum += block.getLightValue(cursor) + sky.getLightValue(cursor);
+        }
+        sampledLight = sum;
     }
 
     @Test

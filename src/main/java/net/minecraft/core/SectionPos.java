@@ -122,15 +122,19 @@ public class SectionPos extends Vec3i {
     /** Strong full-width grid hash, distinct from Vec3i's additive hash contract. */
     public int spatialHash() {
         if (!this.hasSpatialHash) {
-            int hash = this.getX().hashCode() * 0x9e3779b9;
-            hash = Integer.rotateLeft(hash, 13) ^ this.getZ().hashCode() * 0x85ebca6b;
-            hash = Integer.rotateLeft(hash, 11) ^ this.getY() * 0xc2b2ae35;
-            hash ^= hash >>> 16;
-            hash *= 0x7feb352d;
-            this.cachedSpatialHash = hash ^ (hash >>> 15);
+            this.cachedSpatialHash = spatialHash(this.xHash(), this.getY(), this.zHash());
             this.hasSpatialHash = true;
         }
         return this.cachedSpatialHash;
+    }
+
+    public static int spatialHash(int xHash, int y, int zHash) {
+        int hash = xHash * 0x9e3779b9;
+        hash = Integer.rotateLeft(hash, 13) ^ zHash * 0x85ebca6b;
+        hash = Integer.rotateLeft(hash, 11) ^ y * 0xc2b2ae35;
+        hash ^= hash >>> 16;
+        hash *= 0x7feb352d;
+        return hash ^ (hash >>> 15);
     }
 
     /** Full-width comparison without allocating either section or coordinate objects. */

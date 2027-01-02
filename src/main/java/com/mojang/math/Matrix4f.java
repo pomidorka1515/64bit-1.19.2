@@ -39,6 +39,14 @@ public final class Matrix4f {
         return this.m30 * x + this.m31 * y + this.m32 * z + this.m33;
     }
 
+    /** Writes all four transformed components, identical arithmetic to the component getters. */
+    public void transformPosition(float x, float y, float z, float[] out, int offset) {
+        out[offset] = this.m00 * x + this.m01 * y + this.m02 * z + this.m03;
+        out[offset + 1] = this.m10 * x + this.m11 * y + this.m12 * z + this.m13;
+        out[offset + 2] = this.m20 * x + this.m21 * y + this.m22 * z + this.m23;
+        out[offset + 3] = this.m30 * x + this.m31 * y + this.m32 * z + this.m33;
+    }
+
     public Matrix4f(Matrix4f pOther) {
         this.m00 = pOther.m00;
         this.m01 = pOther.m01;

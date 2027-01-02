@@ -18,17 +18,20 @@ import org.junit.jupiter.api.Test;
  * affine depth, contributing-only occluder radius, recycled boundary records,
  * per-section radial test), and again for front-facing-only rectangle
  * charging with nearest-plane-first processing (a section's camera-facing
- * surface must not starve behind its own back faces in mesh order); update
- * them only for intentional behavior changes covered by the oracle tests in
- * DepthOcclusionCullerTest.
+ * surface must not starve behind its own back faces in mesh order), and
+ * again for the exact-coverage rewrite (per-texel uncovered-region subtraction
+ * for seams and exact silhouette-polygon section queries replacing the
+ * bounding-box test and corner early-exit, which leaked sections at angled
+ * views); update them only for intentional behavior changes covered by the
+ * oracle tests in DepthOcclusionCullerTest.
  */
 class DepthOcclusionParityTest {
-    private static final long[] EXPECTED_RESULTS = {0xaa2b5b8385c610afL, 0x3a04139b3b25e86aL, 0xf3f8bf3062878866L, 0x81f0ead622b28285L};
+    private static final long[] EXPECTED_RESULTS = {0xed97c3e472a56629L, 0x55d1b9e5c7c890bfL, 0xbc9ff1d3e8db8008L, 0x48dbc7d281137e92L};
     private static final Field DEPTH = field("depth");
     private static final Field RECTANGLES = field("rectanglesRemaining");
     private static final Field TEXELS = field("texelsRemaining");
     private static final Field UNCOVERED = field("uncoveredTexels");
-    private static final Field BOUNDARIES = field("boundarySize");
+    private static final Field BOUNDARIES = field("seamUsed");
 
     private static Field field(String name) {
         try {
@@ -161,6 +164,6 @@ class DepthOcclusionParityTest {
                 for (int y = -32; y <= 32; y += 16)
                     for (int x = -64; x <= 64; x += 16) digest.add(culler.isSectionVisible(x, y, z) ? 1 : 0);
         }
-        assertEquals(0xec6bd5e55618d213L, digest.value, "mid-span exhaustion must preserve the original frame");
+        assertEquals(0xb981c1dce22fa62dL, digest.value, "mid-span exhaustion must preserve the original frame");
     }
 }

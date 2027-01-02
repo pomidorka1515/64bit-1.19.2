@@ -409,10 +409,12 @@ public class ChunkRenderDispatcher {
         private final ChunkBufferArena.Slice[] arenaSlices = new ChunkBufferArena.Slice[RenderType.chunkBufferLayers().size()];
         private boolean buffersReleased;
         private AABB bb;
-        private boolean dirty = true;
+        private volatile boolean dirty = true;
         // Origins change only when the view ring is repositioned. Keep a stable
         // snapshot, rather than copying 1088-bit mutable axes on every read.
-        private BlockPos origin = new BlockPos(-1, -1, -1);
+        private volatile BlockPos origin = new BlockPos(-1, -1, -1);
+        private volatile int terrainSlotRevision;
+        private TerrainMeshBounds terrainBounds = TerrainMeshBounds.SECTION;
         private Frustum.SectionBounds frustumBounds;
         private final BlockPos.MutableBlockPos[] relativeOrigins =
                 Util.make(
@@ -496,6 +498,7 @@ public class ChunkRenderDispatcher {
             ChunkBufferArena.Slice old = this.arenaSlices[layer];
             ChunkBufferArena.Slice next = ChunkRenderDispatcher.this.renderer.uploadChunkBuffer(renderedBuffer, old);
             this.arenaSlices[layer] = next;
+            ChunkRenderDispatcher.this.renderer.queueTerrainSectionUpdate(this);
             return next;
         }
 
@@ -516,12 +519,15 @@ public class ChunkRenderDispatcher {
         public void setOrigin(Int1088 pX, int pY, Int1088 pZ) {
             this.reset();
             this.origin = new BlockPos(pX, pY, pZ);
+            ++this.terrainSlotRevision;
             this.frustumBounds = null;
             this.bb = AABB.fromSectorBounds(SectorAABB.of(pX, 0.0D, pY, pZ, 0.0D, pX, 16.0D, (double) pY + 16.0D, pZ, 16.0D));
 
             for (Direction direction : Direction.values()) {
                 this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);
             }
+            ChunkRenderDispatcher.this.renderer.queueTerrainSectionUpdate(this);
+            ChunkRenderDispatcher.this.renderer.queueDirtyTerrainSection(this);
         }
 
         protected double getDistToPlayerSqr() {
@@ -541,7 +547,19 @@ public class ChunkRenderDispatcher {
         }
 
         public OcclusionMesh getOcclusionMesh() {
-            return this.occlusionRevision == this.geometryRevision.get() ? this.compiled.occlusionMesh : OcclusionMesh.EMPTY;
+            return this.hasCurrentTerrainGeometry() ? this.compiled.occlusionMesh : OcclusionMesh.EMPTY;
+        }
+
+        public boolean hasCurrentTerrainGeometry() {
+            return this.occlusionRevision == this.geometryRevision.get();
+        }
+
+        public int terrainSlotRevision() {
+            return this.terrainSlotRevision;
+        }
+
+        TerrainMeshBounds terrainBounds() {
+            return this.terrainBounds;
         }
 
         private void reset() {
@@ -549,6 +567,7 @@ public class ChunkRenderDispatcher {
             this.geometryRevision.incrementAndGet();
             this.cancelTasks();
             this.compiled = ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
+            this.terrainBounds = TerrainMeshBounds.SECTION;
             this.clearArenaLayers(0);
             this.dirty = true;
         }
@@ -570,6 +589,8 @@ public class ChunkRenderDispatcher {
             boolean flag = this.dirty;
             this.dirty = true;
             this.playerChanged = pReRenderOnMainThread | (flag && this.playerChanged);
+            ChunkRenderDispatcher.this.renderer.queueDirtyTerrainSection(this);
+            ChunkRenderDispatcher.this.renderer.queueTerrainSectionUpdate(this);
         }
 
         public void setNotDirty() {
@@ -637,6 +658,7 @@ public class ChunkRenderDispatcher {
 
         public void rebuildChunkAsync(ChunkRenderDispatcher p_200435_, RenderRegionCache p_200436_) {
             ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkrenderdispatcher$renderchunk$chunkcompiletask = this.createCompileTask(p_200436_);
+            this.setNotDirty();
             p_200435_.schedule(chunkrenderdispatcher$renderchunk$chunkcompiletask);
         }
 
@@ -656,6 +678,7 @@ public class ChunkRenderDispatcher {
 
         public void compileSync(RenderRegionCache p_200440_) {
             ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkrenderdispatcher$renderchunk$chunkcompiletask = this.createCompileTask(p_200440_);
+            this.setNotDirty();
             chunkrenderdispatcher$renderchunk$chunkcompiletask.doTask(ChunkRenderDispatcher.this.fixedBuffers);
         }
 
@@ -743,16 +766,19 @@ public class ChunkRenderDispatcher {
                                             ChunkRenderDispatcher.this.uploadChunkLayer(buffer, RenderChunk.this, type);
                                         }
                                         RenderChunk.this.clearArenaLayers(completedRenderLayerMask);
+                                        RenderChunk.this.terrainBounds = chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.bounds;
                                         RenderChunk.this.compiled = chunkrenderdispatcher$compiledchunk;
                                         RenderChunk.this.occlusionRevision = this.geometryRevision;
                                         RenderChunk.this.initialCompilationCancelCount.set(0);
                                         RenderChunk.this.updateGlobalBlockEntities(chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.globalBlockEntities);
                                         ChunkRenderDispatcher.this.renderer.addRecentlyCompiledChunk(RenderChunk.this);
+                                        ChunkRenderDispatcher.this.renderer.queueTerrainSectionUpdate(RenderChunk.this);
                                         return ChunkRenderDispatcher.ChunkTaskResult.SUCCESSFUL;
                                     } catch (RuntimeException | Error failure) {
                                         // A partial multi-layer update cannot be drawn with the old mask.
                                         RenderChunk.this.compiled = ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
                                         RenderChunk.this.clearArenaLayers(0);
+                                        ChunkRenderDispatcher.this.renderer.queueTerrainSectionUpdate(RenderChunk.this);
                                         throw failure;
                                     } finally {
                                         layers.values().forEach(BufferBuilder.RenderedBuffer::release);
@@ -838,12 +864,16 @@ public class ChunkRenderDispatcher {
                     }
 
                     List<RenderType> chunkBufferLayers = RenderType.chunkBufferLayers();
+                    boolean gpuTerrain = ChunkRenderDispatcher.this.renderer.hasGpuTerrain();
                     for (int layerIndex = 0; layerIndex < chunkBufferLayers.size(); ++layerIndex) {
                         RenderType rendertype1 = chunkBufferLayers.get(layerIndex);
                         if ((startedLayerMask & ChunkRenderDispatcher.CompiledChunk.layerBit(rendertype1)) == 0) continue;
                         BufferBuilder.RenderedBuffer bufferbuilder$renderedbuffer = p_234471_.builder(rendertype1).endOrDiscardIfEmpty();
                         if (bufferbuilder$renderedbuffer != null) {
-                            if (rendertype1 == RenderType.solid()) {
+                            if (gpuTerrain) {
+                                chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.bounds =
+                                        chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.bounds.include(bufferbuilder$renderedbuffer);
+                            } else if (rendertype1 == RenderType.solid()) {
                                 BufferBuilder.DrawState state = bufferbuilder$renderedbuffer.drawState();
                                 chunkrenderdispatcher$renderchunk$rebuildtask$compileresults.occlusionMesh = OcclusionMesh.build(
                                         bufferbuilder$renderedbuffer.vertexBuffer(), state.vertexCount(), state.format().getVertexSize());
@@ -883,6 +913,7 @@ public class ChunkRenderDispatcher {
                 public final Map<RenderType, BufferBuilder.RenderedBuffer> renderedLayers = new Reference2ObjectArrayMap<>();
                 public VisibilitySet visibilitySet;
                 public OcclusionMesh occlusionMesh = OcclusionMesh.EMPTY;
+                public TerrainMeshBounds bounds = TerrainMeshBounds.SECTION;
                 @Nullable public BufferBuilder.SortState transparencyState;
             }
         }

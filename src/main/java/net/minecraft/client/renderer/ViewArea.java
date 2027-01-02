@@ -159,6 +159,25 @@ public class ViewArea {
         this.repositionCamera(SectorVec3.fromApproximate(x, 0.0D, z));
     }
 
+    /** Proves that shader-side subtraction of the low 32 bits cannot alias a distant view. */
+    boolean containsTerrainCamera(SectorVec3 camera) {
+        GridIndex grid = this.gridIndex;
+        if (grid == null || camera == null) return false;
+        return containsTerrainCamera(camera, grid.x.blocks[0], this.level.getMinBuildHeight(), grid.z.blocks[0]);
+    }
+
+    static boolean containsTerrainCamera(SectorVec3 camera, Int1088 firstX, int minY, Int1088 firstZ) {
+        long x = WorldBounds.signedDifferenceAsLong(camera.blockX(), firstX);
+        long z = WorldBounds.signedDifferenceAsLong(camera.blockZ(), firstZ);
+        double y = camera.y() - minY;
+        long span = WorldBounds.MAX_SAFE_LOCAL_SPAN;
+        return x >= -span && x <= span && z >= -span && z <= span && y >= -span && y <= span;
+    }
+
+    Object terrainWindow() {
+        return this.gridIndex;
+    }
+
     public void setDirty(Int1088 pSectionX, int pSectionY, Int1088 pSectionZ, boolean pReRenderOnMainThread) {
         int j = pSectionY - this.level.getMinSection();
         if (j < 0 || j >= this.chunkGridSizeY || !WorldBounds.isValidChunk(pSectionX, pSectionZ)) return;

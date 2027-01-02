@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.culling;
 
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector4f;
+import java.nio.FloatBuffer;
 import java.util.IdentityHashMap;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
@@ -74,6 +75,7 @@ public class Frustum {
         this.fractionY = pOther.fractionY;
         this.fractionZ = pOther.fractionZ;
         this.camY = pOther.camY;
+        this.preparedPosition = pOther.preparedPosition;
         this.renderOrigin = pOther.renderOrigin;
     }
 
@@ -139,6 +141,14 @@ public class Frustum {
     /** Changes only when the camera position or view/projection matrices change. */
     public long version() {
         return this.classificationVersion;
+    }
+
+    public SectorVec3 terrainCamera() {
+        return this.preparedPosition;
+    }
+
+    public void putTerrainPlanes(FloatBuffer buffer) {
+        buffer.put(this.sectionPlanes);
     }
 
     /** Immutable primitive bounds. Rebuild only when a view-ring slot changes origin. */

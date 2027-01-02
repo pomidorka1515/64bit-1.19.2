@@ -1,0 +1,27 @@
+#version 430 core
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(binding = 0) uniform sampler2D Source;
+layout(r32f, binding = 0) writeonly uniform image2D Destination;
+uniform int SourceMip; // -1 for the framebuffer depth, otherwise a pyramid level
+uniform ivec2 ScreenSize;
+
+void main() {
+    ivec2 outPixel = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(outPixel, imageSize(Destination)))) return;
+    int scale = SourceMip < 0 ? 4 : 2;
+    ivec2 size = SourceMip < 0 ? ScreenSize : textureSize(Source, SourceMip);
+    ivec2 start = outPixel * scale;
+    if (any(greaterThanEqual(start, size))) {
+        imageStore(Destination, outPixel, vec4(1.0));
+        return;
+    }
+    float farthest = 0.0;
+    for (int y = 0; y < scale; ++y) {
+        for (int x = 0; x < scale; ++x) {
+            ivec2 pixel = min(start + ivec2(x, y), size - 1);
+            farthest = max(farthest, texelFetch(Source, pixel, max(SourceMip, 0)).r);
+        }
+    }
+    imageStore(Destination, outPixel, vec4(farthest));
+}

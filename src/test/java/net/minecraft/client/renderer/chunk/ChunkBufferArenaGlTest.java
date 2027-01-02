@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Matrix4f;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
@@ -16,9 +18,15 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Optional;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Int1088;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.world.phys.SectorVec3;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11C;
@@ -32,6 +40,19 @@ import org.lwjgl.system.MemoryUtil;
 class ChunkBufferArenaGlTest {
     @Test
     void multiDrawSurvivesGrowthResortingReuseAndShaderFallback() throws Exception {
+        inLlvmPipe(this::exerciseArena);
+    }
+
+    @Test
+    void computeTerrainPreservesDrawOrderAndCullsConservatively() throws Exception {
+        inLlvmPipe(() -> {
+            this.exerciseGpuTerrain(GpuTerrainPipeline.DrawCount.FIXED);
+            if (GL.getCapabilities().GL_ARB_indirect_parameters) this.exerciseGpuTerrain(GpuTerrainPipeline.DrawCount.ARB);
+            if (GL.getCapabilities().OpenGL46) this.exerciseGpuTerrain(GpuTerrainPipeline.DrawCount.CORE);
+        });
+    }
+
+    private static void inLlvmPipe(GlTest test) throws Exception {
         assumeTrue("1".equals(System.getenv("LIBGL_ALWAYS_SOFTWARE"))
                 && "llvmpipe".equals(System.getenv("GALLIUM_DRIVER")));
         Egl egl = Native.load("EGL", Egl.class);
@@ -47,11 +68,31 @@ class ChunkBufferArenaGlTest {
         assertNotNull(context);
         assertTrue(egl.eglMakeCurrent(display, surface, surface, context) != 0);
         GL.createCapabilities();
-        assertTrue(GL11C.glGetString(GL11C.GL_RENDERER).toLowerCase(Locale.ROOT).contains("llvmpipe"));
         var renderThread = RenderSystem.class.getDeclaredField("renderThread");
         renderThread.setAccessible(true);
         Object previousRenderThread = renderThread.get(null);
         renderThread.set(null, Thread.currentThread());
+        try {
+            assumeTrue(GL11C.glGetString(GL11C.GL_RENDERER).toLowerCase(Locale.ROOT).contains("llvmpipe"));
+            SharedConstants.tryDetectVersion();
+            Bootstrap.bootStrap();
+            test.run();
+        } finally {
+            renderThread.set(null, previousRenderThread);
+            GL.setCapabilities(null);
+            egl.eglMakeCurrent(display, Pointer.NULL, Pointer.NULL, Pointer.NULL);
+            egl.eglDestroyContext(display, context);
+            egl.eglDestroySurface(display, surface);
+            egl.eglTerminate(display);
+        }
+    }
+
+    @FunctionalInterface
+    private interface GlTest {
+        void run() throws Exception;
+    }
+
+    private void exerciseArena() throws Exception {
         BufferBuilder builder = new BufferBuilder(256);
         try (ChunkBufferArena arena = new ChunkBufferArena(128, 24);
                 ShaderInstance shader = shader(true);
@@ -125,13 +166,150 @@ class ChunkBufferArenaGlTest {
             assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
         } finally {
             ChunkBufferArenaTest.freeBuilder(builder);
-            renderThread.set(null, previousRenderThread);
-            GL.setCapabilities(null);
-            egl.eglMakeCurrent(display, Pointer.NULL, Pointer.NULL, Pointer.NULL);
-            egl.eglDestroyContext(display, context);
-            egl.eglDestroySurface(display, surface);
-            egl.eglTerminate(display);
         }
+    }
+
+    private void exerciseGpuTerrain(GpuTerrainPipeline.DrawCount drawCount) throws Exception {
+        BufferBuilder builder = new BufferBuilder(256);
+        TextureTarget depth = new TextureTarget(67, 65, true, false);
+        try (ChunkBufferArena arena = new ChunkBufferArena(128, 24);
+                GpuTerrainPipeline gpu = new GpuTerrainPipeline(arena, 256, drawCount);
+                ShaderInstance shader = shader(true)) {
+            beginQuad(builder, 1, 0, 0);
+            builder.setQuadSortOrigin(0, 0, 1);
+            ChunkBufferArena.Slice sortedRed = upload(arena, builder.end(), null);
+            beginQuad(builder, 0, 1, 0);
+            builder.setQuadSortOrigin(0, 0, 1);
+            ChunkBufferArena.Slice sortedGreen = upload(arena, builder.end(), null);
+            ChunkBufferArena.Slice red = upload(arena, quad(builder, 1, 0, 0), null);
+            ChunkBufferArena.Slice green = upload(arena, quad(builder, 0, 1, 0), null);
+            BlockPos local = new BlockPos(0, 0, 0);
+            TerrainMeshBounds bounds = new TerrainMeshBounds(-0.2F, -0.2F, 0, 16, 16, 16);
+            gpu.updateSection(0, local, 1, false, bounds, layer -> layer == 3 ? sortedRed : null);
+            gpu.appendWalk(0, 1);
+            for (int i = 1; i < 128; ++i) gpu.appendWalk(i, 1);
+            gpu.updateSection(128, local, 1, false, bounds, layer -> layer == 3 ? sortedGreen : null);
+            gpu.appendWalk(128, 1);
+            gpu.updateSection(127, local, 2, false, bounds, layer -> layer == 3 ? sortedGreen : null);
+            Matrix4f identity = new Matrix4f();
+            identity.setIdentity();
+            Frustum frustum = new Frustum(identity, identity);
+            frustum.prepare(0, 0, 0);
+            SectorVec3 camera = SectorVec3.fromApproximate(0, 0, 0);
+            assertTrue(gpu.beginFrame());
+            gpu.cull(camera, frustum, identity, identity, null, false);
+            depth.unbindWrite();
+            clearFrame();
+            gpuDraw(gpu, shader, 3);
+            assertColor(32, 32, 255, 0, 0); // Green is emitted first, then red.
+            assertBindingsReset();
+            GL11C.glFinish();
+            assertTrue(gpu.beginFrame());
+            assertEquals(2, gpu.visibleSections()); // Recycled slot 127 is excluded.
+
+            gpu.resetWalk();
+            gpu.updateSection(0, local, 2, true, bounds, layer -> layer == 0 ? red : null);
+            gpu.appendWalk(0, 2);
+            assertTrue(gpu.beginFrame());
+            depth.bindWrite(true);
+            RenderSystem.enableDepthTest();
+            GL11C.glClearDepth(1);
+            GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT | GL11C.GL_DEPTH_BUFFER_BIT);
+            gpu.cull(camera, frustum, identity, identity, null, true);
+            gpuDraw(gpu, shader, 0);
+            assertColor(32, 32, 255, 0, 0);
+            gpu.cull(camera, frustum, identity, identity, depth, false);
+            GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT);
+            gpuDraw(gpu, shader, 0);
+            assertColor(32, 32, 0, 0, 0); // No second draw for the already-seeded section.
+            depth.unbindWrite();
+            RenderSystem.disableDepthTest();
+            // A dirty solid remains drawable, but must not contribute seed depth.
+            gpu.updateSection(0, local, 2, false, bounds, layer -> layer == 0 ? red : null);
+            assertTrue(gpu.beginFrame());
+            gpu.cull(camera, frustum, identity, identity, null, true);
+            clearFrame();
+            gpuDraw(gpu, shader, 0);
+            assertColor(32, 32, 0, 0, 0);
+            gpu.cull(camera, frustum, identity, identity, null, false);
+            gpuDraw(gpu, shader, 0);
+            assertColor(32, 32, 255, 0, 0);
+
+            Matrix4f ortho = Matrix4f.createScaleMatrix(1.0F / 32, 1.0F / 32, 1.0F / 32);
+            frustum = new Frustum(identity, ortho);
+            frustum.prepare(0, 0, 0);
+            gpu.resetWalk();
+            gpu.updateSection(0, local, 2, false, bounds, layer -> layer == 1 ? red : null);
+            gpu.appendWalk(0, 2);
+            gpu.updateSection(128, new BlockPos(256, 0, 0), 2, false, bounds, layer -> layer == 1 ? green : null);
+            gpu.appendWalk(128, 2);
+            // An odd-sized framebuffer exercises partial 4x4 cells at the edges.
+            setDepth(depth, false);
+            assertTrue(gpu.beginFrame());
+            gpu.cull(camera, frustum, identity, ortho, depth, false);
+            GL11C.glFinish();
+            assertTrue(gpu.beginFrame());
+            assertEquals(0, gpu.visibleSections());
+            clearFrame();
+            gpuDraw(gpu, shader, 1);
+            assertColor(32, 32, 0, 0, 0);
+
+            setDepth(depth, true);
+            gpu.cull(camera, frustum, identity, ortho, depth, false);
+            GL11C.glFinish();
+            assertTrue(gpu.beginFrame());
+            assertEquals(1, gpu.visibleSections());
+            clearFrame();
+            gpuDraw(gpu, shader, 1);
+            assertColor(32, 32, 255, 0, 0);
+
+            // Exercise low-word wrap and fractional camera subtraction at 2^230.
+            Int1088 wide = Int1088.fromLong(1).shiftLeftSaturated(230);
+            SectorVec3 wideCamera = SectorVec3.fromBlockAndFraction(wide.subtract(Int1088.fromLong(1)), 0.5, 0, Int1088.ZERO, 0);
+            gpu.resetWalk();
+            gpu.updateSection(0, new BlockPos(wide, 0, Int1088.ZERO), 3, false, bounds, layer -> layer == 4 ? green : null);
+            gpu.appendWalk(0, 3);
+            assertTrue(gpu.beginFrame());
+            frustum.prepare(-0.5, 0, 0); // Equivalent low word, using the same local frustum.
+            gpu.cull(wideCamera, frustum, identity, ortho, null, false);
+            clearFrame();
+            gpuDraw(gpu, shader, 4);
+            assertColor(48, 32, 0, 255, 0);
+            assertBindingsReset();
+            assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
+        } finally {
+            depth.destroyBuffers();
+            ChunkBufferArenaTest.freeBuilder(builder);
+        }
+    }
+
+    private static void setDepth(TextureTarget target, boolean hole) {
+        target.bindWrite(true);
+        GL11C.glDepthMask(true);
+        GL11C.glClearDepth(0.2);
+        GL11C.glClear(GL11C.GL_DEPTH_BUFFER_BIT);
+        if (hole) {
+            GL11C.glEnable(GL11C.GL_SCISSOR_TEST);
+            GL11C.glScissor(38, 36, 1, 1);
+            GL11C.glClearDepth(1);
+            GL11C.glClear(GL11C.GL_DEPTH_BUFFER_BIT);
+            GL11C.glDisable(GL11C.GL_SCISSOR_TEST);
+        }
+        GL11C.glClearDepth(1);
+        target.unbindWrite();
+    }
+
+    private static void clearFrame() {
+        GL11C.glViewport(0, 0, 64, 64);
+        GL11C.glClearColor(0, 0, 0, 1);
+        GL11C.glClear(GL11C.GL_COLOR_BUFFER_BIT);
+    }
+
+    private static void gpuDraw(GpuTerrainPipeline gpu, ShaderInstance shader, int layer) {
+        shader.CHUNK_OFFSET.set(0.0F, 0.0F, 0.0F);
+        shader.apply();
+        gpu.drawLayer(layer, GL11C.GL_TRIANGLES);
+        shader.clear();
     }
 
     private static BufferBuilder.RenderedBuffer quad(BufferBuilder builder, float red, float green, float blue) {

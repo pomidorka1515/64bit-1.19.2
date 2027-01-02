@@ -14,6 +14,7 @@ import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -51,6 +52,7 @@ class DepthCullingReuseTest {
         final Unsafe unsafe;
         final Minecraft minecraft;
         final LevelRenderer renderer;
+        final ChunkRenderDispatcher dispatcher;
         final DepthOcclusionCuller culler = new DepthOcclusionCuller();
         final ObjectArrayList<LevelRenderer.RenderChunkInfo> sections = new ObjectArrayList<>();
         final ObjectArrayList<LevelRenderer.RenderChunkInfo> visible = new ObjectArrayList<>();
@@ -68,6 +70,10 @@ class DepthCullingReuseTest {
             this.minecraft.smartCull = true;
             set(this.minecraft, "profiler", InactiveProfiler.INSTANCE);
             this.renderer = (LevelRenderer) this.unsafe.allocateInstance(LevelRenderer.class);
+            this.dispatcher = (ChunkRenderDispatcher) this.unsafe.allocateInstance(ChunkRenderDispatcher.class);
+            set(this.dispatcher, "renderer", this.renderer);
+            set(this.renderer, "dirtyTerrainUpdates", new HashSet<>());
+            set(this.renderer, "terrainSectionUpdates", new HashSet<>());
             set(this.renderer, "minecraft", this.minecraft);
             set(this.renderer, "depthCuller", this.culler);
             set(this.renderer, "renderChunksInFrustum", this.sections);
@@ -90,6 +96,7 @@ class DepthCullingReuseTest {
 
         ChunkRenderDispatcher.RenderChunk section(BlockPos origin, OcclusionMesh mesh) throws Exception {
             var chunk = (ChunkRenderDispatcher.RenderChunk) this.unsafe.allocateInstance(ChunkRenderDispatcher.RenderChunk.class);
+            set(chunk, "this$0", this.dispatcher);
             set(chunk, "origin", origin);
             set(chunk, "geometryRevision", new AtomicInteger());
             set(chunk, "occlusionRevision", 0);

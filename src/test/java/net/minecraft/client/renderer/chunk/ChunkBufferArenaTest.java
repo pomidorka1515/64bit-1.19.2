@@ -16,6 +16,26 @@ import org.lwjgl.system.MemoryUtil;
 
 class ChunkBufferArenaTest {
     @Test
+    void terrainBoundsIncludeMeshOverhangsAndTheNominalSection() throws Exception {
+        BufferBuilder builder = new BufferBuilder(128);
+        try {
+            builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+            builder.vertex(-0.25, 0, 0).endVertex();
+            builder.vertex(3, 0, 17).endVertex();
+            builder.vertex(3, 17.5, 17).endVertex();
+            builder.vertex(-0.25, 17.5, 0).endVertex();
+            BufferBuilder.RenderedBuffer mesh = builder.end();
+            try {
+                assertEquals(new TerrainMeshBounds(-0.25F, 0, 0, 16, 17.5F, 17), TerrainMeshBounds.SECTION.include(mesh));
+            } finally {
+                mesh.release();
+            }
+        } finally {
+            freeBuilder(builder);
+        }
+    }
+
+    @Test
     void fragmentedAllocationsAndGrowthCoalesceWithoutOverlappingLiveRanges() {
         ChunkBufferArena.FreeRanges ranges = new ChunkBufferArena.FreeRanges();
         int capacity = 4096;

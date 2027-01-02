@@ -10,9 +10,20 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.world.level.WorldBounds;
+import net.minecraft.world.phys.SectorVec3;
 import org.junit.jupiter.api.Test;
 
 class ViewAreaTest {
+    @Test
+    void gpuSubtractionIsRestrictedToTheExactLocalWindow() {
+        Int1088 wide = Int1088.ONE.shiftLeftSaturated(800);
+        SectorVec3 camera = SectorVec3.fromBlockAndFraction(wide.subtract(Int1088.ONE), 0.25, 63.5, wide, 0.75);
+        assertTrue(ViewArea.containsTerrainCamera(camera, wide, -64, wide));
+        Int1088 alias = wide.add(Int1088.ONE.shiftLeftSaturated(64));
+        assertFalse(ViewArea.containsTerrainCamera(camera, alias, -64, wide));
+        assertFalse(ViewArea.containsTerrainCamera(camera, wide, -64, alias));
+    }
+
     @Test
     void mutableWindowLookupDoesNotMaterializeCoordinates() {
         Int1088 first = Int1088.ONE.shiftLeftSaturated(1024).negate();

@@ -1,0 +1,43 @@
+#version 430 core
+
+// Stable group prefix, from the end of the walk for translucent and from
+// the beginning for tripwire. One workgroup per layer/topology bin.
+layout(local_size_x = 128) in;
+layout(std430, binding = 4) buffer Counts { uint counts[]; };
+layout(std430, binding = 5) readonly buffer BlendMasks { uvec4 masks[]; };
+layout(std430, binding = 6) writeonly buffer BlendPrefixes { uint prefix[]; };
+uniform uint Groups;
+uniform uint ActiveBins;
+shared uint totals[128];
+
+uint population(uint group, uint bin) {
+    uvec4 mask = masks[group * 2u + bin / 2u];
+    uint word = (bin % 2u) * 2u;
+    return uint(bitCount(mask[word]) + bitCount(mask[word + 1u]));
+}
+
+void main() {
+    uint lane = gl_LocalInvocationIndex;
+    uint bin = gl_WorkGroupID.x;
+    if ((ActiveBins & (1u << bin)) == 0u) return;
+    bool reverse = bin < 2u;
+    uint first = Groups * lane / 128u;
+    uint end = Groups * (lane + 1u) / 128u;
+    uint sum = 0u;
+    for (uint i = first; i < end; ++i) sum += population(reverse ? Groups - 1u - i : i, bin);
+    totals[lane] = sum;
+    barrier();
+    for (uint step = 1u; step < 128u; step *= 2u) {
+        uint preceding = lane >= step ? totals[lane - step] : 0u;
+        barrier();
+        totals[lane] += preceding;
+        barrier();
+    }
+    if (lane == 127u) counts[6u + bin] = totals[lane];
+    uint next = totals[lane] - sum;
+    for (uint i = first; i < end; ++i) {
+        uint group = reverse ? Groups - 1u - i : i;
+        prefix[group * 4u + bin] = next;
+        next += population(group, bin);
+    }
+}

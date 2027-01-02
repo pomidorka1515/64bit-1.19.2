@@ -1,0 +1,37 @@
+#version 430 core
+
+layout(local_size_x = 64) in;
+struct Section { uvec4 origin; vec4 lower, upper; uvec4 layers[5]; };
+struct Command { uint count, instanceCount, firstIndex; int baseVertex; uint baseInstance; };
+layout(std430, binding = 0) readonly buffer Sections { Section sections[]; };
+layout(std430, binding = 1) readonly buffer Walk { uvec2 walk[]; };
+layout(std430, binding = 3) writeonly buffer Commands { Command commands[]; };
+layout(std430, binding = 5) readonly buffer BlendMasks { uvec4 masks[]; };
+layout(std430, binding = 6) readonly buffer BlendPrefixes { uint prefix[]; };
+uniform uvec4 BlendStart;
+uniform uint ActiveBins;
+
+void main() {
+    uint group = gl_WorkGroupID.x;
+    uint lane = gl_LocalInvocationIndex;
+    uint word = lane / 32u;
+    uint bit = 1u << (lane % 32u);
+    for (uint bin = 0u; bin < 4u; ++bin) {
+        if ((ActiveBins & (1u << bin)) == 0u) continue;
+        uvec4 mask = masks[group * 2u + bin / 2u];
+        uint pair = (bin % 2u) * 2u;
+        uint bits = mask[pair + word];
+        if ((bits & bit) == 0u) continue;
+        uint rank;
+        if (bin < 2u) {
+            rank = uint(bitCount(bits & ~(bit | (bit - 1u))));
+            if (word == 0u) rank += uint(bitCount(mask[pair + 1u]));
+        } else {
+            rank = uint(bitCount(bits & (bit - 1u)));
+            if (word != 0u) rank += uint(bitCount(mask[pair]));
+        }
+        uint slot = walk[gl_GlobalInvocationID.x].x;
+        uvec4 slice = sections[slot].layers[3u + bin / 2u];
+        commands[BlendStart[bin] + prefix[group * 4u + bin] + rank] = Command(slice.x, 1u, slice.y, int(slice.z), slot);
+    }
+}

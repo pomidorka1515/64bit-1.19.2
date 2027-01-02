@@ -8,11 +8,13 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
+import org.lwjgl.opengl.ARBIndirectParameters;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL20C;
@@ -21,13 +23,14 @@ import org.lwjgl.opengl.GL31C;
 import org.lwjgl.opengl.GL32C;
 import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GL43C;
+import org.lwjgl.opengl.GL46C;
 import org.lwjgl.system.MemoryUtil;
 
 /** Shared GPU storage. Only the render thread owns allocations and submits draws. */
 public final class ChunkBufferArena implements AutoCloseable {
     public static final int OFFSET_ATTRIBUTE = 6;
     private static final int VERTEX_STRIDE = DefaultVertexFormat.BLOCK.getVertexSize();
-    private static final int COMMAND_SIZE = 5 * Integer.BYTES;
+    static final int COMMAND_SIZE = 5 * Integer.BYTES;
     private static final int OFFSET_SIZE = 3 * Float.BYTES;
     private static final int INITIAL_COMMANDS = 1024;
 
@@ -294,6 +297,47 @@ public final class ChunkBufferArena implements AutoCloseable {
             GL30C.glBindVertexArray(0);
             GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, 0);
             GL15C.glBindBuffer(GL43C.GL_DRAW_INDIRECT_BUFFER, 0);
+            BufferUploader.invalidate();
+        }
+    }
+
+    void drawGpuLayer(int drawMode, int commands, int offsets, int counts, int layer,
+            int[] starts, int[] limits, GpuTerrainPipeline.DrawCount drawCount) {
+        this.checkOpen();
+        int bin = layer * 2;
+        if (limits[bin] == 0 && limits[bin + 1] == 0) return;
+        BufferUploader.invalidate();
+        GL30C.glBindVertexArray(this.vertexArray);
+        try {
+            GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, this.vertexBuffer);
+            DefaultVertexFormat.BLOCK.setupBufferState();
+            GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, offsets);
+            GL20C.glEnableVertexAttribArray(OFFSET_ATTRIBUTE);
+            GL20C.glVertexAttribPointer(OFFSET_ATTRIBUTE, 3, GL11C.GL_FLOAT, false, 4 * Float.BYTES, 0L);
+            GL33C.glVertexAttribDivisor(OFFSET_ATTRIBUTE, 1);
+            GL15C.glBindBuffer(GL43C.GL_DRAW_INDIRECT_BUFFER, commands);
+            if (drawCount != GpuTerrainPipeline.DrawCount.FIXED) GL15C.glBindBuffer(ARBIndirectParameters.GL_PARAMETER_BUFFER_ARB, counts);
+            for (int type = 0; type < 2; ++type) {
+                int index = bin + type;
+                if (limits[index] == 0) continue;
+                GL15C.glBindBuffer(GL15C.GL_ELEMENT_ARRAY_BUFFER, type == 0 ? this.sequentialIndexBuffer : this.indexBuffer);
+                long command = (long) starts[index] * COMMAND_SIZE;
+                switch (drawCount) {
+                    case CORE -> GL46C.glMultiDrawElementsIndirectCount(drawMode, GL11C.GL_UNSIGNED_INT,
+                            command, (long) index * Integer.BYTES, limits[index], COMMAND_SIZE);
+                    case ARB -> ARBIndirectParameters.glMultiDrawElementsIndirectCountARB(drawMode, GL11C.GL_UNSIGNED_INT,
+                            command, (long) index * Integer.BYTES, limits[index], COMMAND_SIZE);
+                    case FIXED -> GL43C.glMultiDrawElementsIndirect(drawMode, GL11C.GL_UNSIGNED_INT, command, limits[index], COMMAND_SIZE);
+                }
+            }
+        } finally {
+            GL20C.glDisableVertexAttribArray(OFFSET_ATTRIBUTE);
+            GL33C.glVertexAttribDivisor(OFFSET_ATTRIBUTE, 0);
+            GL20C.glVertexAttrib3f(OFFSET_ATTRIBUTE, 0.0F, 0.0F, 0.0F);
+            GL30C.glBindVertexArray(0);
+            GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, 0);
+            GL15C.glBindBuffer(GL43C.GL_DRAW_INDIRECT_BUFFER, 0);
+            if (drawCount != GpuTerrainPipeline.DrawCount.FIXED) GL15C.glBindBuffer(ARBIndirectParameters.GL_PARAMETER_BUFFER_ARB, 0);
             BufferUploader.invalidate();
         }
     }
@@ -589,6 +633,15 @@ public final class ChunkBufferArena implements AutoCloseable {
         }
 
         public int indexCount() { return this.indexCount; }
+
+        int topology() { return this.sequentialIndex ? 0 : 1; }
+
+        void putGpuSlice(IntBuffer target) {
+            if (this.released) throw new IllegalStateException("Stale GPU terrain slice");
+            target.put(this.indexCount).put(this.sequentialIndex ? 0 : this.indexOffset / Integer.BYTES)
+                    .put(this.vertexOffset / VERTEX_STRIDE).put(this.topology());
+        }
+
     }
 
     static final class FreeRanges {

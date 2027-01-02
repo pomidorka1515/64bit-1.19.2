@@ -117,6 +117,15 @@ public class SignBlockEntity extends BlockEntity {
         this.messages[pLine] = pMessage;
         this.filteredMessages[pLine] = pFilteredMessage;
         this.renderMessages = null;
+        if (this.level != null) this.level.blockEntityRenderDataChanged(this.worldPosition);
+    }
+
+    /** Either variant can be selected at render time by the client's text filter setting. */
+    public boolean hasText() {
+        for (int line = 0; line < LINES; ++line) {
+            if (!this.messages[line].equals(CommonComponents.EMPTY) || !this.filteredMessages[line].equals(CommonComponents.EMPTY)) return true;
+        }
+        return false;
     }
 
     public FormattedCharSequence[] getRenderMessages(boolean pFiltered, Function<Component, FormattedCharSequence> pMessageTransformer) {

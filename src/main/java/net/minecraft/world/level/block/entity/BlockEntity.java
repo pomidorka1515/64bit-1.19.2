@@ -184,6 +184,7 @@ public abstract class BlockEntity {
 
     public void setRemoved() {
         this.remove = true;
+        if (this.level != null && this.level.isClientSide) this.level.blockEntityRenderDataChanged(this.worldPosition);
     }
 
     public void clearRemoved() {

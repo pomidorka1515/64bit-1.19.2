@@ -1008,6 +1008,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     CompoundTag compoundtag = pPacket.getTag();
                     if (compoundtag != null) {
                         p_205557_.load(compoundtag);
+                        this.minecraft.level.blockEntityRenderDataChanged(blockpos);
                     }
 
                     if (p_205557_ instanceof CommandBlockEntity && this.minecraft.screen instanceof CommandBlockEditScreen) {

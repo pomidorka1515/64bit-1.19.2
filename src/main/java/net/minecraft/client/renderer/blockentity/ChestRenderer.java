@@ -13,9 +13,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.chunk.GpuBlockEntityBatch;
 import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
@@ -115,9 +117,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
             boolean flag1 = chesttype != ChestType.SINGLE;
             pPoseStack.pushPose();
             float f = blockstate.getValue(ChestBlock.FACING).toYRot();
-            pPoseStack.translate(0.5D, 0.5D, 0.5D);
-            pPoseStack.mulPoseDegrees(Vector3f.YP, -f);
-            pPoseStack.translate(-0.5D, -0.5D, -0.5D);
+            orient(pPoseStack, f);
             float f1;
             int i = pPackedLight;
             if (!flag) {
@@ -172,5 +172,41 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
 
             pPoseStack.popPose();
         }
+    }
+
+    private static void orient(PoseStack pose, float yaw) {
+        pose.translate(0.5D, 0.5D, 0.5D);
+        pose.mulPoseDegrees(Vector3f.YP, -yaw);
+        pose.translate(-0.5D, -0.5D, -0.5D);
+    }
+
+    @Override
+    public boolean retain(T entity, GpuBlockEntityBatch batch, int section, int light) {
+        BlockState state = entity.getBlockState();
+        Block block = state.getBlock();
+        if (block.getClass() != ChestBlock.class && block != Blocks.TRAPPED_CHEST && block != Blocks.ENDER_CHEST) return false;
+        Level level = entity.getLevel();
+        if (entity.getType().getBlockEntity(level, entity.getBlockPos()) != entity) return false;
+        ChestType type = state.hasProperty(ChestBlock.TYPE) ? state.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
+        Direction facing = state.getValue(ChestBlock.FACING);
+        ModelPart root = type == ChestType.LEFT ? this.leftRoot : type == ChestType.RIGHT ? this.rightRoot : this.singleRoot;
+        ModelPart movingLid = root.childAt(0), movingLock = root.childAt(1);
+        PoseStack pose = new PoseStack();
+        orient(pose, facing.toYRot());
+        var template = batch.template(root, facing.ordinal(), pose, GpuBlockEntityBatch.Motion.CHEST, movingLid, movingLock, null);
+        float previous = entity.getOpenNess(0), current = entity.getOpenNess(1);
+        float otherPrevious = 0, otherCurrent = 0;
+        BlockEntity partner = type == ChestType.SINGLE ? null : DoubleBlockRenderState.partner(entity, level, state,
+                ChestBlock.getConnectedDirection(state), ChestBlock.FACING, ChestBlock.TYPE, ChestType.SINGLE);
+        if (partner instanceof LidBlockEntity lidBlock) {
+            otherPrevious = lidBlock.getOpenNess(0);
+            otherCurrent = lidBlock.getOpenNess(1);
+            light = DoubleBlockRenderState.sharedLight(level, entity, partner);
+        }
+        Material material = Sheets.chooseMaterial(entity, type, this.xmasTextures);
+        if (!batch.add(entity, section, template, material, Sheets.chestSheet(), true, 0, light, 0xffffff,
+                previous, current, otherPrevious, otherCurrent)) return false;
+        batch.trackChest(entity, partner, previous, current, otherPrevious, otherCurrent);
+        return true;
     }
 }

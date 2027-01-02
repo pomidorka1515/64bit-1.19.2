@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.chunk.GpuBlockEntityBatch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -13,6 +14,11 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public interface BlockEntityRenderer<T extends BlockEntity> {
     void render(T pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay);
+
+    /** Built-in world-model capture, called only when a render section changes. */
+    default boolean retain(T entity, GpuBlockEntityBatch batch, int section, int light) {
+        return false;
+    }
 
     default boolean shouldRenderOffScreen(T pBlockEntity) {
         return false;

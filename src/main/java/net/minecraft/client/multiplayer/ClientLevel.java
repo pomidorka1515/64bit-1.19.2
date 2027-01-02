@@ -70,6 +70,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -633,6 +634,16 @@ public class ClientLevel extends Level {
 
     public void destroyBlockProgress(int pBreakerId, BlockPos pPos, int pProgress) {
         this.levelRenderer.destroyBlockProgress(pBreakerId, pPos, pProgress);
+    }
+
+    @Override
+    public void blockEntityRenderDataChanged(BlockPos pos) {
+        this.levelRenderer.refreshBlockEntityModel(pos);
+    }
+
+    @Override
+    public void blockEntityRenderAnimationChanged(BlockEntity entity, float a, float b, float c) {
+        this.levelRenderer.updateBlockEntityAnimation(entity, a, b, c);
     }
 
     public void globalLevelEvent(int pId, BlockPos pPos, int pData) {

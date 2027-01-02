@@ -21,6 +21,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.chunk.GpuBlockEntityBatch;
 import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.BlockPos;
@@ -69,32 +70,58 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
     public void render(SignBlockEntity pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
         BlockState blockstate = pBlockEntity.getBlockState();
         pPoseStack.pushPose();
-        float f = 0.6666667F;
         WoodType woodtype = getWoodType(blockstate.getBlock());
         SignRenderer.SignModel signrenderer$signmodel = this.signModels.get(woodtype);
-        if (blockstate.getBlock() instanceof StandingSignBlock) {
-            pPoseStack.translate(0.5D, 0.5D, 0.5D);
-            float f1 = -((float) (blockstate.getValue(StandingSignBlock.ROTATION) * 360) / 16.0F);
-            pPoseStack.mulPoseDegrees(Vector3f.YP, f1);
-            signrenderer$signmodel.stick.visible = true;
-        } else {
-            pPoseStack.translate(0.5D, 0.5D, 0.5D);
-            float f4 = -blockstate.getValue(WallSignBlock.FACING).toYRot();
-            pPoseStack.mulPoseDegrees(Vector3f.YP, f4);
-            pPoseStack.translate(0.0D, -0.3125D, -0.4375D);
-            signrenderer$signmodel.stick.visible = false;
-        }
+        boolean standing = blockstate.getBlock() instanceof StandingSignBlock;
+        orient(pPoseStack, blockstate, standing);
+        signrenderer$signmodel.stick.visible = standing;
 
         pPoseStack.pushPose();
         pPoseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         Material material = Sheets.getSignMaterial(woodtype);
         GpuModelBatch.renderAtlasModel(pBufferSource, signrenderer$signmodel.root, material, RenderType::entityCutoutNoCull, true, pPoseStack, pPackedLight, pPackedOverlay);
         pPoseStack.popPose();
-        float f2 = 0.010416667F;
+        this.renderText(pBlockEntity, pPoseStack, pBufferSource, pPackedLight);
+        pPoseStack.popPose();
+    }
+
+    private static void orient(PoseStack pose, BlockState state, boolean standing) {
+        pose.translate(0.5D, 0.5D, 0.5D);
+        if (standing) {
+            pose.mulPoseDegrees(Vector3f.YP, -state.getValue(StandingSignBlock.ROTATION) * 22.5F);
+        } else {
+            pose.mulPoseDegrees(Vector3f.YP, -state.getValue(WallSignBlock.FACING).toYRot());
+            pose.translate(0.0D, -0.3125D, -0.4375D);
+        }
+    }
+
+    @Override
+    public boolean retain(SignBlockEntity entity, GpuBlockEntityBatch batch, int section, int light) {
+        BlockState state = entity.getBlockState();
+        if (!(state.getBlock() instanceof StandingSignBlock || state.getBlock() instanceof WallSignBlock)) return false;
+        WoodType wood = getWoodType(state.getBlock());
+        SignModel model = this.signModels.get(wood);
+        boolean standing = state.getBlock() instanceof StandingSignBlock;
+        int variant = standing ? state.getValue(StandingSignBlock.ROTATION) : 16 + state.getValue(WallSignBlock.FACING).ordinal();
+        PoseStack pose = new PoseStack();
+        orient(pose, state, standing);
+        pose.scale(0.6666667F, -0.6666667F, -0.6666667F);
+        var template = batch.template(model.root, variant, pose, GpuBlockEntityBatch.Motion.STATIC, null, null, standing ? null : model.stick);
+        return batch.add(entity, section, template, Sheets.getSignMaterial(wood), Sheets.signSheet(), true, 0, light, 0xffffff, 0, 0, 0, 0);
+    }
+
+    void renderTextOnly(SignBlockEntity entity, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        BlockState state = entity.getBlockState();
+        orient(pose, state, state.getBlock() instanceof StandingSignBlock);
+        this.renderText(entity, pose, buffers, light);
+        pose.popPose();
+    }
+
+    private void renderText(SignBlockEntity pBlockEntity, PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight) {
         pPoseStack.translate(0.0D, (double) 0.33333334F, (double) 0.046666667F);
         pPoseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
         int i = getDarkColor(pBlockEntity);
-        int j = 20;
         FormattedCharSequence[] aformattedcharsequence =
                 pBlockEntity.getRenderMessages(
                         Minecraft.getInstance().isTextFilteringEnabled(),
@@ -125,7 +152,6 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
             }
         }
 
-        pPoseStack.popPose();
     }
 
     private static boolean isOutlineVisible(SignBlockEntity pBlockEntity, int pTextColor) {

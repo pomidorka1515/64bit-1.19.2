@@ -34,7 +34,9 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
     }
 
     public static void lidAnimateTick(Level pLevel, BlockPos pPos, BlockState pState, EnderChestBlockEntity pBlockEntity) {
-        pBlockEntity.chestLidController.tickLid();
+        if (pBlockEntity.chestLidController.tickLid()) {
+            pLevel.blockEntityRenderAnimationChanged(pBlockEntity, pBlockEntity.getOpenNess(0), pBlockEntity.getOpenNess(1), 0);
+        }
     }
 
     public boolean triggerEvent(int pId, int pType) {

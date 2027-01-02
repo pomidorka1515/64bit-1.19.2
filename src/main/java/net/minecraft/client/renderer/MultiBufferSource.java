@@ -99,5 +99,11 @@ public interface MultiBufferSource {
                 }
             }
         }
+
+        /** Fixed-sheet fast path: don't enter batch teardown unless this sheet received vertices. */
+        void endFixedBatchIfStarted(RenderType type) {
+            BufferBuilder fixed = this.fixedBuffers.get(type);
+            if (fixed != null && this.startedBuffers.contains(fixed)) this.endBatch(type);
+        }
     }
 }

@@ -25,7 +25,7 @@ layout(std430, binding = 2) writeonly buffer Offsets { vec4 offsets[]; };
 layout(std430, binding = 3) writeonly buffer Commands { Command commands[]; };
 layout(std430, binding = 4) buffer Counts { uint counts[]; };
 layout(std430, binding = 5) writeonly buffer BlendMasks { uvec4 masks[]; };
-layout(std430, binding = 7) buffer BlockEntityOcclusion { uint hiddenBlockEntities[]; };
+layout(std430, binding = 7) buffer BlockEntityVisibility { uint visibleBlockEntities[]; };
 
 uniform bool Coarse;
 uniform uint BinStart[10];
@@ -36,7 +36,7 @@ uniform mat4 ViewProjection;
 uniform ivec2 ScreenSize;
 uniform int TopMip;
 uniform int Pass; // 0: seed solid depth, 1: final frustum-only, 2: final with Hi-Z
-uniform bool TestBlockEntities;
+uniform bool CullBlockEntities;
 #include "hiz_test.glsl"
 
 shared uvec4 blendMask[2];
@@ -62,7 +62,7 @@ void cullTile(uint group) {
     uint tile = tileIndex(origin);
     uint flags = uint(tiles[tile].lower.w);
     float result = REJECTED;
-    bool entities = TestBlockEntities && (flags & BLOCK_ENTITIES) != 0u;
+    bool entities = CullBlockEntities && (flags & BLOCK_ENTITIES) != 0u;
     bool canSeed = (flags & DEPTH_SEED) != 0u;
     if (Pass == 0 ? canSeed : entities || (flags & TERRAIN) != 0u) {
         // Parent bounds enclose the actual meshes, including overhangs and
@@ -77,10 +77,9 @@ void cullTile(uint group) {
             if (Pass != 0 || withinSeedRange(lo, hi)) {
                 result = VISIBLE;
                 if (Pass == 2 && occluded(ViewProjection, lo, hi)) {
-                    // Keep a lane pass only if we need to stamp an entity mask
-                    // or account for solid sections drawn in the seed pass.
+                    // Keep a lane pass only to account for solid sections drawn in the seed pass.
                     bool seed = canSeed && withinSeedRange(lo, hi);
-                    result = seed || entities ? HIDDEN : REJECTED;
+                    result = seed ? HIDDEN : REJECTED;
                 }
             }
         }
@@ -98,11 +97,13 @@ void processSection(uint lane, uint slot, bool tileHidden) {
     uvec3 origin = sections[slot].origin.xyz;
     uint flags = uint(sections[slot].lower.w);
     vec3 offset = vec3(ivec3(origin - CameraBlock)) - CameraFraction;
+    vec3 frustumOffset = vec3(ivec3(origin - FrustumBlock)) - FrustumFraction;
     // Do not use the terrain AABB: it need not contain any block-entity geometry.
-    if (TestBlockEntities && (flags & BLOCK_ENTITIES) != 0u) {
-        if (tileHidden || occluded(ViewProjection, offset - 2.0, offset + 18.0)) {
-            atomicOr(hiddenBlockEntities[slot >> 5u], 1u << (slot & 31u));
-        }
+    if (CullBlockEntities && !tileHidden && (flags & BLOCK_ENTITIES) != 0u
+            && inFrustum(frustumOffset - 2.0, frustumOffset + 18.0)
+            && (Pass != 2 || !occluded(ViewProjection, offset - 2.0, offset + 18.0))) {
+        offsets[slot] = vec4(offset, 0);
+        atomicOr(visibleBlockEntities[slot >> 5u], 1u << (slot & 31u));
     }
     if ((flags & TERRAIN) == 0u || ((Pass == 0 || tileHidden) && (flags & DEPTH_SEED) == 0u)) return;
 
@@ -110,7 +111,6 @@ void processSection(uint lane, uint slot, bool tileHidden) {
     vec3 localHi = sections[slot].upper.xyz;
     // Java verifies the camera and slots share an exact local window before we
     // subtract modulo 2^32. Convert only the small signed difference to float.
-    vec3 frustumOffset = vec3(ivec3(origin - FrustumBlock)) - FrustumFraction;
     if (!inFrustum(frustumOffset + localLo, frustumOffset + localHi)) return;
 
     vec3 lo = offset + localLo, hi = offset + localHi;

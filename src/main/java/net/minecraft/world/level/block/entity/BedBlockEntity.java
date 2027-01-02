@@ -29,5 +29,6 @@ public class BedBlockEntity extends BlockEntity {
 
     public void setColor(DyeColor pColor) {
         this.color = pColor;
+        if (this.level != null) this.level.blockEntityRenderDataChanged(this.worldPosition);
     }
 }

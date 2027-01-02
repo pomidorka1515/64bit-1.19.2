@@ -49,6 +49,7 @@ public class BellBlockEntity extends BlockEntity {
             this.clickDirection = Direction.from3DDataValue(pType);
             this.ticks = 0;
             this.shaking = true;
+            this.updateRenderAnimation();
             return true;
         } else {
             return super.triggerEvent(pId, pType);
@@ -81,7 +82,17 @@ public class BellBlockEntity extends BlockEntity {
     }
 
     public static void clientTick(Level pLevel, BlockPos pPos, BlockState pState, BellBlockEntity pBlockEntity) {
+        boolean wasShaking = pBlockEntity.shaking;
         tick(pLevel, pPos, pState, pBlockEntity, BellBlockEntity::showBellParticles);
+        if (wasShaking || pBlockEntity.shaking) pBlockEntity.updateRenderAnimation();
+    }
+
+    private void updateRenderAnimation() {
+        if (this.level != null && this.level.isClientSide) {
+            Direction direction = this.clickDirection;
+            this.level.blockEntityRenderAnimationChanged(this, this.shaking ? this.ticks : -1,
+                    direction == null ? 0 : direction.getStepZ(), direction == null ? 0 : -direction.getStepX());
+        }
     }
 
     public static void serverTick(Level pLevel, BlockPos pPos, BlockState pState, BellBlockEntity pBlockEntity) {
@@ -97,6 +108,7 @@ public class BellBlockEntity extends BlockEntity {
             this.shaking = true;
         }
 
+        this.updateRenderAnimation();
         this.level.blockEvent(blockpos, this.getBlockState().getBlock(), 1, pDirection.get3DDataValue());
     }
 

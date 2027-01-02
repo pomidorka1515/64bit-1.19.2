@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.Camera;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -118,16 +119,13 @@ class ChunkBufferArenaGlTest {
     }
 
     @Test
-    void blockEntityMaskHandlesEmptyTerrainSlotsAndRejectsStaleSnapshots() throws Exception {
+    void blockEntityMaskHandlesSectionReuseWithoutTerrainGeometry() throws Exception {
         inLlvmPipe(() -> {
             TextureTarget target = new TextureTarget(67, 65, true, false);
-            BufferBuilder builder = new BufferBuilder(256);
             try (ChunkBufferArena arena = new ChunkBufferArena(128, 24);
                     GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 8, 8, 1, GpuTerrainPipeline.DrawCount.FIXED)) {
-                ChunkBufferArena.Slice seed = upload(arena, quad(builder, 1, 1, 1), null);
                 var origin = new BlockPos(0, 0, 0);
                 terrain.setViewOrigin(-16, 0, 0);
-                terrain.updateSection(0, new BlockPos(-16, 0, 0), true, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
                 terrain.updateSection(32, origin, false, true, TerrainMeshBounds.SECTION, layer -> null);
                 terrain.updateSection(33, new BlockPos(16, 0, 0), false, true, TerrainMeshBounds.SECTION, layer -> null);
                 terrain.updateSection(33, new BlockPos(16, 0, 0), false, false, TerrainMeshBounds.SECTION, layer -> null);
@@ -141,35 +139,112 @@ class ChunkBufferArenaGlTest {
                 setDepth(target, false);
                 assertTrue(terrain.beginFrame());
                 terrain.cull(camera, frustum, view, projection, target, false);
-                assertFalse(terrain.isBlockEntitySectionHidden(32));
-                GL11C.glFinish();
-                assertTrue(terrain.beginFrame());
-                terrain.cull(camera, frustum, view, projection, target, false);
-                assertTrue(terrain.isBlockEntitySectionHidden(32));
-                assertFalse(terrain.isBlockEntitySectionHidden(33));
-                frustum.prepare(0.25, 0, 0);
-                terrain.cull(frustum.terrainCamera(), frustum, view, projection, target, false);
-                assertFalse(terrain.isBlockEntitySectionHidden(32));
-                frustum.prepare(0, 0, 0);
+                assertEquals(0, readBlockEntityMask(terrain, 1));
 
                 // Even a one-pixel opening makes the conservative result visible.
-                terrain.updateSection(0, new BlockPos(-16, 0, 0), false, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
                 setDepth(target, true);
                 assertTrue(terrain.beginFrame());
                 terrain.cull(camera, frustum, view, projection, target, false);
-                assertFalse(terrain.isBlockEntitySectionHidden(32));
-                GL11C.glFinish();
+                assertEquals(1, readBlockEntityMask(terrain, 1));
+
+                terrain.updateSection(32, new BlockPos(48, 0, 0), false, true, TerrainMeshBounds.SECTION, layer -> null);
+                terrain.updateSection(33, origin, false, true, TerrainMeshBounds.SECTION, layer -> null);
                 assertTrue(terrain.beginFrame());
-                terrain.cull(camera, frustum, view, projection, target, false);
-                assertFalse(terrain.isBlockEntitySectionHidden(32));
                 terrain.cull(camera, frustum, view, projection, null, false);
+                assertEquals(2, readBlockEntityMask(terrain, 1));
                 assertEquals(0, terrain.hiZTexture());
                 assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
             } finally {
                 target.destroyBuffers();
-                ChunkBufferArenaTest.freeBuilder(builder);
             }
         });
+    }
+
+    private static int readBlockEntityMask(GpuTerrainPipeline terrain, int word) {
+        int[] result = new int[1];
+        GL15C.glBindBuffer(GL43C.GL_SHADER_STORAGE_BUFFER, terrain.blockEntityVisibilityBuffer());
+        GL15C.glGetBufferSubData(GL43C.GL_SHADER_STORAGE_BUFFER, (long) word * Integer.BYTES, result);
+        GL15C.glBindBuffer(GL43C.GL_SHADER_STORAGE_BUFFER, 0);
+        return result[0];
+    }
+
+    @Test
+    void retainedBlockEntitiesDrawAndAnimateFromTerrainVisibility() throws Exception {
+        inLlvmPipe(() -> {
+            this.exerciseRetainedBlockEntities(GpuTerrainPipeline.DrawCount.FIXED);
+            if (GL.getCapabilities().GL_ARB_indirect_parameters) this.exerciseRetainedBlockEntities(GpuTerrainPipeline.DrawCount.ARB);
+            if (GL.getCapabilities().OpenGL46) this.exerciseRetainedBlockEntities(GpuTerrainPipeline.DrawCount.CORE);
+        });
+    }
+
+    private void exerciseRetainedBlockEntities(GpuTerrainPipeline.DrawCount mode) {
+        int diffuse = GL11C.glGenTextures(), light = GL11C.glGenTextures();
+        try (ChunkBufferArena arena = new ChunkBufferArena(128, 24);
+                GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 1, 1, 1, mode);
+                GpuBlockEntityBatch batch = new GpuBlockEntityBatch(mode)) {
+            makeTexture(diffuse, 255, 255, 255);
+            makeTexture(light, 255, 255, 255);
+            var type = modelType(diffuse, light);
+            RenderSystem.setShaderLights(Vector3f.ZP, Vector3f.ZP);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            RenderSystem.setShaderFogStart(100);
+            RenderSystem.disableDepthTest();
+            MeshDefinition definition = new MeshDefinition();
+            definition.getRoot().addOrReplaceChild("moving", CubeListBuilder.create().addBox(-3, 4, 0, 6, 4, 0), PartPose.ZERO);
+            definition.getRoot().addOrReplaceChild("base", CubeListBuilder.create().addBox(-3, -8, 0, 6, 4, 0), PartPose.ZERO);
+            ModelPart root = LayerDefinition.create(definition, 16, 16).bakeRoot();
+            PoseStack pose = new PoseStack();
+            Matrix4f identity = pose.last().pose();
+            var template = batch.template(root, 0, pose, GpuBlockEntityBatch.Motion.CHEST, root.getChild("moving"), null, null);
+            Int1088 far = Int1088.ONE.shiftLeftSaturated(100).addSaturated(0xfffffff0L);
+            BlockPos origin = new BlockPos(far, 0, far);
+            BlockPos pos = new BlockPos(far.addSaturated(15), 0, far.addSaturated(15));
+            var chest = new ChestBlockEntity(pos, Blocks.CHEST.defaultBlockState());
+            var partner = new ChestBlockEntity(origin, Blocks.CHEST.defaultBlockState());
+            terrain.setViewOrigin((int) origin.xLow(), 0, (int) origin.zLow());
+            terrain.updateSection(0, origin, false, true, TerrainMeshBounds.SECTION, layer -> null);
+            assertTrue(batch.addSprite(partner, 0, template, null, type, false, 0, 0, 0xffffff, 0, 0, 0, 0));
+            assertTrue(batch.addSprite(chest, 0, template, null, type, false, 0, 0, 0xff, 0, 0, 0, 0));
+            batch.trackChest(chest, partner, 0, 0, 0, 0);
+            Frustum frustum = new Frustum(identity, identity);
+            SectorVec3 camera = SectorVec3.fromBlockAndFraction(far.addSaturated(16), 0, 0, far.addSaturated(15), 0);
+            frustum.prepare(new TestCamera(camera));
+            assertTrue(terrain.beginFrame());
+            terrain.cull(camera, frustum, identity, identity, null, false);
+            clearFrame();
+            // The camera-relative origin is exactly (-1,0,0), despite a 32-bit wrap and wide world location.
+            Matrix4f view = Matrix4f.createTranslateMatrix(0.75F, 0, 0);
+            batch.draw(terrain, view, identity, 0, 0);
+            assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
+            assertColor(24, 44, 255, 0, 0);
+            assertColor(24, 20, 255, 0, 0);
+
+            batch.updateChest(partner, 0, 1);
+            assertTrue(batch.remove(partner)); // compacts the tracked chest into its slot
+            clearFrame();
+            batch.draw(terrain, view, identity, 1, 0);
+            assertColor(24, 44, 0, 0, 0);
+            assertColor(24, 20, 255, 0, 0);
+
+            // Reuse the slot outside the frustum. No stale command may draw.
+            terrain.updateSection(0, new BlockPos(far, 32, far), false, true, TerrainMeshBounds.SECTION, layer -> null);
+            assertTrue(terrain.beginFrame());
+            terrain.cull(camera, frustum, identity, identity, null, false);
+            clearFrame();
+            batch.draw(terrain, view, identity, 0, 0);
+            assertColor(24, 44, 0, 0, 0);
+            assertBindingsReset();
+            assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
+        } finally {
+            GL11C.glDeleteTextures(diffuse);
+            GL11C.glDeleteTextures(light);
+        }
+    }
+
+    private static final class TestCamera extends Camera {
+        TestCamera(SectorVec3 position) {
+            this.setPosition(position);
+        }
     }
 
     @Test

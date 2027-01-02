@@ -650,6 +650,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Nullable
     public abstract Entity getEntity(int pId);
 
+    /** Client render caches may retain block-entity data independently of chunk geometry. */
+    public void blockEntityRenderDataChanged(BlockPos pos) {}
+
+    /** A client animation tick changed the samples used to interpolate a retained model. */
+    public void blockEntityRenderAnimationChanged(BlockEntity entity, float a, float b, float c) {}
+
     public void blockEntityChanged(BlockPos pPos) {
         if (this.hasChunkAt(pPos)) {
             LevelChunk chunk = this.getChunkAt(pPos);

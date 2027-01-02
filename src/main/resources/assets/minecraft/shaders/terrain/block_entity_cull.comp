@@ -1,0 +1,36 @@
+#version 430 core
+
+layout(local_size_x = 64) in;
+#include "block_entity_instances.glsl"
+
+struct Command {
+    uint count, instanceCount, firstIndex;
+    int baseVertex;
+    uint baseInstance;
+};
+layout(std430, binding = 1) writeonly buffer Commands { Command commands[]; };
+layout(std430, binding = 3) writeonly buffer Visible { uint visible[]; };
+layout(std430, binding = 5) buffer Count { uint drawCount; };
+layout(std430, binding = 7) readonly buffer SectionVisibility { uint visibleSections[]; };
+
+uniform uint InstanceCount;
+uniform bool FixedCount;
+
+void main() {
+    uint index = gl_GlobalInvocationID.x;
+    if (index >= InstanceCount) return;
+    Instance model = instances[index];
+    uint slot = model.cell.x;
+    bool draw = (visibleSections[slot >> 5u] & (1u << (slot & 31u))) != 0u;
+    if (draw) {
+        vec3 center = offsets[slot].xyz + localBlock(model.cell.y) + 0.5;
+        draw = dot(center, center) < 64.0 * 64.0;
+    }
+    if (!draw) {
+        if (FixedCount) commands[index] = Command(0u, 0u, 0u, 0, 0u);
+        return;
+    }
+    uint dest = FixedCount ? index : atomicAdd(drawCount, 1u);
+    visible[dest] = index;
+    commands[dest] = Command(model.mesh.x, 1u, model.mesh.y, int(model.mesh.z), dest);
+}

@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.chunk.GpuBlockEntityBatch;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -20,6 +21,7 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -80,13 +82,25 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         }
     }
 
-    /** These world renderers (including lid/flag animation and sign text) stay within two blocks of their cells. */
-    public boolean hasBoundedWorldModel(BlockEntity entity) {
-        BlockEntityRenderer<?> renderer = this.getRenderer(entity);
-        if (renderer == null) return false;
+    /** The GPU section proxy only encloses these built-in models. */
+    public <T extends BlockEntity> boolean retain(T entity, GpuBlockEntityBatch batch, int section) {
+        BlockEntityRenderer<T> renderer = this.getRenderer(entity);
+        if (renderer == null || entity.isRemoved() || !entity.hasLevel() || !entity.getType().isValid(entity.getBlockState())) return false;
         Class<?> type = renderer.getClass();
-        return type == ChestRenderer.class || type == BedRenderer.class || type == SignRenderer.class
-                || type == ShulkerBoxRenderer.class || type == BannerRenderer.class;
+        return (type == ChestRenderer.class || type == BedRenderer.class || type == SignRenderer.class || type == ShulkerBoxRenderer.class
+                || type == BannerRenderer.class || type == BellRenderer.class)
+                && renderer.retain(entity, batch, section, LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos()));
+    }
+
+    public void renderSignText(SignBlockEntity entity, PoseStack pose, MultiBufferSource buffers) {
+        if (this.getRenderer(entity) instanceof SignRenderer renderer && !entity.isRemoved() && entity.hasLevel()
+                && entity.getType().isValid(entity.getBlockState()) && renderer.shouldRender(entity, this.camera.getExactPosition())) {
+            try {
+                renderer.renderTextOnly(entity, pose, buffers, LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos()));
+            } catch (Throwable failure) {
+                throw report(entity, failure);
+            }
+        }
     }
 
     private static <T extends BlockEntity> void setupAndRender(BlockEntityRenderer<T> pRenderer, T pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource) {

@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.GpuBlockEntityBatch;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
@@ -61,5 +62,14 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
         this.bellBody.zRot = f2;
         VertexConsumer vertexconsumer = BELL_RESOURCE_LOCATION.buffer(pBufferSource, RenderType::entitySolid);
         this.bellBody.render(pPoseStack, vertexconsumer, pPackedLight, pPackedOverlay);
+    }
+
+    @Override
+    public boolean retain(BellBlockEntity entity, GpuBlockEntityBatch batch, int section, int light) {
+        var template = batch.template(this.bellBody, 0, new PoseStack(), GpuBlockEntityBatch.Motion.BELL, this.bellBody, null, null);
+        Direction direction = entity.clickDirection;
+        return batch.add(entity, section, template, BELL_RESOURCE_LOCATION, RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS), false,
+                0, light, 0xffffff, entity.shaking ? entity.ticks : -1, direction == null ? 0 : direction.getStepZ(),
+                direction == null ? 0 : -direction.getStepX(), 0);
     }
 }

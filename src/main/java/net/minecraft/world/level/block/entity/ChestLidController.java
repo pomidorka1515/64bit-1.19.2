@@ -7,7 +7,8 @@ public class ChestLidController {
     private float openness;
     private float oOpenness;
 
-    public void tickLid() {
+    public boolean tickLid() {
+        float previous = this.oOpenness;
         this.oOpenness = this.openness;
         float f = 0.1F;
         if (!this.shouldBeOpen && this.openness > 0.0F) {
@@ -15,6 +16,7 @@ public class ChestLidController {
         } else if (this.shouldBeOpen && this.openness < 1.0F) {
             this.openness = Math.min(this.openness + 0.1F, 1.0F);
         }
+        return previous != this.oOpenness || this.oOpenness != this.openness;
     }
 
     public float getOpenness(float pPartialTicks) {

@@ -29,7 +29,7 @@ final class GpuRenderProgram {
 
     private static void attach(int program, String name, int type) {
         String source = read(name);
-        for (String header : new String[] {"hiz_test.glsl", "terrain_tiles.glsl"}) {
+        for (String header : new String[] {"hiz_test.glsl", "terrain_tiles.glsl", "block_entity_instances.glsl"}) {
             String include = "#include \"" + header + "\"";
             if (source.contains(include)) source = source.replace(include, read(header));
         }

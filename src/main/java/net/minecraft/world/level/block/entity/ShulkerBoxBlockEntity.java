@@ -61,7 +61,11 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     public static void tick(Level pLevel, BlockPos pPos, BlockState pState, ShulkerBoxBlockEntity pBlockEntity) {
+        float previous = pBlockEntity.progressOld;
         pBlockEntity.updateAnimation(pLevel, pPos, pState);
+        if (pLevel.isClientSide && (previous != pBlockEntity.progressOld || pBlockEntity.progressOld != pBlockEntity.progress)) {
+            pLevel.blockEntityRenderAnimationChanged(pBlockEntity, pBlockEntity.progressOld, pBlockEntity.progress, 0);
+        }
     }
 
     private void updateAnimation(Level pLevel, BlockPos pPos, BlockState pState) {

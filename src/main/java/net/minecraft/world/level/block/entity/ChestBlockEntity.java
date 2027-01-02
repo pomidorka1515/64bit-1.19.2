@@ -84,7 +84,9 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     public static void lidAnimateTick(Level pLevel, BlockPos pPos, BlockState pState, ChestBlockEntity pBlockEntity) {
-        pBlockEntity.chestLidController.tickLid();
+        if (pBlockEntity.chestLidController.tickLid()) {
+            pLevel.blockEntityRenderAnimationChanged(pBlockEntity, pBlockEntity.getOpenNess(0), pBlockEntity.getOpenNess(1), 0);
+        }
     }
 
     static void playSound(Level pLevel, BlockPos pPos, BlockState pState, SoundEvent pSound) {

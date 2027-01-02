@@ -67,7 +67,6 @@ public final class GpuTerrainPipeline implements AutoCloseable {
     private final int[] starts = new int[BINS];
     private final long maxStorageBlockSize;
     private final Matrix4f viewProjection = new Matrix4f();
-    private final BlockEntityVisibility blockEntityVisibility;
     private final int[] readback = new int[3];
     private final long[] fences = new long[this.readback.length];
     private int readHead, queuedReadbacks, visibleSections;
@@ -75,16 +74,16 @@ public final class GpuTerrainPipeline implements AutoCloseable {
     private int screenWidth, screenHeight;
     private int groups;
     private boolean commandLayoutDirty;
-    private int blockEntitySections;
+    private int retainedModelSections;
     private int depthSeedSections;
     private boolean hiZReady;
-    private long visibilityRevision;
+    private boolean finalCullReady;
 
     public GpuTerrainPipeline(ChunkBufferArena arena, int width, int height, int depth) {
         this(arena, width, height, depth, defaultDrawCount());
     }
 
-    private static DrawCount defaultDrawCount() {
+    static DrawCount defaultDrawCount() {
         var capabilities = GL.getCapabilities();
         return capabilities.OpenGL46 ? DrawCount.CORE : capabilities.GL_ARB_indirect_parameters ? DrawCount.ARB : DrawCount.FIXED;
     }
@@ -116,14 +115,13 @@ public final class GpuTerrainPipeline implements AutoCloseable {
         this.tileData = MemoryUtil.memCalloc(tileBytes).order(ByteOrder.nativeOrder());
         this.tileWords = this.tileData.asIntBuffer();
         this.tileFloats = this.tileData.asFloatBuffer();
-        this.blockEntityVisibility = new BlockEntityVisibility(slots);
         try {
             this.programs[0] = program("cull");
             this.programs[1] = program("hiz");
             this.programs[2] = program("blend_scan");
             this.programs[3] = program("blend_emit");
             this.cullUniforms = locations(this.programs[0], "Coarse", "BinStart", "CameraBlock", "CameraFraction",
-                    "FrustumBlock", "FrustumFraction", "Planes", "ViewProjection", "ScreenSize", "TopMip", "Pass", "TestBlockEntities");
+                    "FrustumBlock", "FrustumFraction", "Planes", "ViewProjection", "ScreenSize", "TopMip", "Pass", "CullBlockEntities");
             this.tileUniforms = locations(this.programs[0], "FirstTileBlock", "ViewTiles", "TileMask");
             this.emitTileUniforms = locations(this.programs[3], "FirstTileBlock", "ViewTiles", "TileMask", "CameraBlock");
             this.hizUniforms = locations(this.programs[1], "SourceMip", "ScreenSize");
@@ -137,10 +135,11 @@ public final class GpuTerrainPipeline implements AutoCloseable {
             GL15C.glBindBuffer(SSBO, this.buffers[1]);
             GL15C.glBufferData(SSBO, this.tileData, GL15C.GL_DYNAMIC_DRAW);
             this.allocate(2, (long) slots * 4 * Float.BYTES);
+            this.allocate(3, ChunkBufferArena.COMMAND_SIZE); // also bindable on entity-only frames
             this.allocate(4, (BINS + 1L) * Integer.BYTES);
             this.allocate(5, (long) maxGroups * 8 * Integer.BYTES);
             this.allocate(6, (long) maxGroups * 4 * Integer.BYTES);
-            this.allocate(7, this.blockEntityVisibility.bytes());
+            this.allocate(7, (long) divideUp(slots, 32) * Integer.BYTES);
             GL15C.glGenBuffers(this.readback);
             for (int id : this.readback) {
                 GL15C.glBindBuffer(GL31C.GL_COPY_WRITE_BUFFER, id);
@@ -192,7 +191,7 @@ public final class GpuTerrainPipeline implements AutoCloseable {
             }
         }
         if (flags == 0 && oldFlags == 0) return;
-        this.blockEntitySections += Integer.signum(flags & BLOCK_ENTITIES) - Integer.signum(oldFlags & BLOCK_ENTITIES);
+        this.retainedModelSections += Integer.signum(flags & BLOCK_ENTITIES) - Integer.signum(oldFlags & BLOCK_ENTITIES);
         this.depthSeedSections += Integer.signum(flags & DEPTH_SEED) - Integer.signum(oldFlags & DEPTH_SEED);
         boolean moved = oldX != x || oldY != y || oldZ != z;
         if ((moved || flags == 0) && oldFlags != 0) this.setTileMember(slot, oldX, oldY, oldZ, false);
@@ -202,7 +201,6 @@ public final class GpuTerrainPipeline implements AutoCloseable {
         floats.put(word + 8, bounds.maxX()).put(word + 9, bounds.maxY()).put(word + 10, bounds.maxZ());
         floats.put(word + 7, flags);
         this.dirtySections.set(slot);
-        ++this.visibilityRevision;
     }
 
     private static boolean matchesBounds(FloatBuffer floats, int word, TerrainMeshBounds bounds) {
@@ -215,8 +213,6 @@ public final class GpuTerrainPipeline implements AutoCloseable {
         int countX = tileSpan(this.width, (x & (TILE_SIZE - 1)) >> 4);
         int countY = tileSpan(this.height, (y & (TILE_SIZE - 1)) >> 4);
         int countZ = tileSpan(this.depth, (z & (TILE_SIZE - 1)) >> 4);
-        if (this.firstTileX != firstX || this.firstTileY != firstY || this.firstTileZ != firstZ
-                || this.viewTilesX != countX || this.viewTilesY != countY || this.viewTilesZ != countZ) ++this.visibilityRevision;
         this.firstTileX = firstX;
         this.firstTileY = firstY;
         this.firstTileZ = firstZ;
@@ -285,12 +281,12 @@ public final class GpuTerrainPipeline implements AutoCloseable {
     /** Upload only changed section records and the tiles they touch. */
     public boolean beginFrame() {
         this.hiZReady = false;
+        this.finalCullReady = false;
         this.collectStatistics();
         this.groups = this.viewTilesX * this.viewTilesY * this.viewTilesZ;
         int slices = 0;
         for (int count : this.limits) slices += count;
-        if (this.groups == 0 || slices == 0) {
-            this.blockEntityVisibility.invalidate();
+        if (this.groups == 0 || (slices == 0 && this.retainedModelSections == 0)) {
             this.groups = 0;
             this.visibleSections = 0;
             return false;
@@ -302,7 +298,7 @@ public final class GpuTerrainPipeline implements AutoCloseable {
                 this.starts[bin] = total;
                 total += this.capacities[bin];
             }
-            this.allocate(3, (long) total * ChunkBufferArena.COMMAND_SIZE);
+            this.allocate(3, (long) Math.max(1, total) * ChunkBufferArena.COMMAND_SIZE);
             this.commandLayoutDirty = false;
         }
         GL42C.glMemoryBarrier(GL42C.GL_BUFFER_UPDATE_BARRIER_BIT);
@@ -376,9 +372,7 @@ public final class GpuTerrainPipeline implements AutoCloseable {
             GL20C.glUniform2i(u[8], this.screenWidth, this.screenHeight);
             GL20C.glUniform1i(u[9], this.topMip);
             GL20C.glUniform1i(u[10], seedPass ? 0 : depth != null ? 2 : 1);
-            if (!seedPass && depth == null) this.blockEntityVisibility.invalidate();
-            boolean testBlocks = depth != null && this.blockEntitySections != 0
-                    && this.blockEntityVisibility.prepare(this.visibilityRevision, camera, frustum, this.viewProjection, this.screenWidth, this.screenHeight);
+            boolean testBlocks = !seedPass && this.retainedModelSections != 0;
             GL20C.glUniform1i(u[11], testBlocks ? 1 : 0);
             if (testBlocks) {
                 GL15C.glBindBuffer(SSBO, this.buffers[7]);
@@ -406,8 +400,8 @@ public final class GpuTerrainPipeline implements AutoCloseable {
                 GL43C.glDispatchCompute(this.groups, 1, 1);
             }
             GL42C.glMemoryBarrier(DRAW_BARRIERS | GL42C.GL_BUFFER_UPDATE_BARRIER_BIT);
-            if (testBlocks) this.blockEntityVisibility.submit(this.buffers[7]);
             this.hiZReady = depth != null;
+            this.finalCullReady = !seedPass;
             if (!seedPass) this.submitStatistics();
         } finally {
             GL20C.glUseProgram(0);
@@ -421,13 +415,9 @@ public final class GpuTerrainPipeline implements AutoCloseable {
         }
     }
 
-    public boolean isBlockEntitySectionHidden(int slot) {
-        return this.hiZReady && this.blockEntityVisibility.hidden(slot);
-    }
+    int blockEntityVisibilityBuffer() { return this.finalCullReady && this.retainedModelSections != 0 ? this.buffers[7] : 0; }
 
-    public void collectBlockEntityVisibility() {
-        if (this.hiZReady) this.blockEntityVisibility.collect();
-    }
+    int sectionOffsetBuffer() { return this.buffers[2]; }
 
     /** The texture is usable only after the final terrain cull of the current frame. */
     public int hiZTexture() { return this.hiZReady ? this.pyramid : 0; }
@@ -542,7 +532,6 @@ public final class GpuTerrainPipeline implements AutoCloseable {
 
     @Override
     public void close() {
-        this.blockEntityVisibility.close();
         for (long fence : this.fences) if (fence != 0) GL32C.glDeleteSync(fence);
         GL15C.glDeleteBuffers(this.readback);
         GL15C.glDeleteBuffers(this.buffers);

@@ -4,12 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
 import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
@@ -20,6 +23,7 @@ public abstract class AgeableListModel<E extends Entity> extends EntityModel<E> 
     private final float babyHeadScale;
     private final float babyBodyScale;
     private final float bodyYOffset;
+    private ModelPart meshRoot, babyHead, babyBody;
 
     protected AgeableListModel(boolean pScaleHead, float pBabyYHeadOffset, float pBabyZHeadOffset) {
         this(pScaleHead, pBabyYHeadOffset, pBabyZHeadOffset, 2.0F, 2.0F, 24.0F);
@@ -41,6 +45,31 @@ public abstract class AgeableListModel<E extends Entity> extends EntityModel<E> 
 
     protected AgeableListModel() {
         this(false, 5.0F, 2.0F);
+    }
+
+    /** Child transforms and scales match renderToBuffer; custom overrides keep their own rendering. */
+    public boolean renderInstanced(MultiBufferSource buffers, RenderType type, ResourceLocation texture, PoseStack pose, int light, int overlay) {
+        if (!GpuModelBatch.supports(buffers)) return false;
+        if (this.meshRoot == null) {
+            // The adult and baby meshes have identical geometry. Use the same root and
+            // change the two grouping parts' poses only while building the palette.
+            this.babyHead = ModelPart.group(this.headParts());
+            this.babyBody = ModelPart.group(this.bodyParts());
+            this.meshRoot = ModelPart.group(List.of(this.babyHead, this.babyBody));
+        }
+        if (!this.young) return GpuModelBatch.tryRenderEntity(buffers, this.meshRoot, type, texture, pose, light, overlay);
+        float headScale = this.scaleHead ? 1.5F / this.babyHeadScale : 1.0F;
+        float bodyScale = 1.0F / this.babyBodyScale;
+        this.babyHead.xScale = this.babyHead.yScale = this.babyHead.zScale = headScale;
+        this.babyHead.setPos(0, this.babyYHeadOffset * headScale, this.babyZHeadOffset * headScale);
+        this.babyBody.xScale = this.babyBody.yScale = this.babyBody.zScale = bodyScale;
+        this.babyBody.setPos(0, this.bodyYOffset * bodyScale, 0);
+        try {
+            return GpuModelBatch.tryRenderEntity(buffers, this.meshRoot, type, texture, pose, light, overlay);
+        } finally {
+            this.babyHead.resetPose();
+            this.babyBody.resetPose();
+        }
     }
 
     public void renderToBuffer(PoseStack pPoseStack, VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha) {

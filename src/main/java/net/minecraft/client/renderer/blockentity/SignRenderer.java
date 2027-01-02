@@ -21,6 +21,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.FormattedCharSequence;
@@ -87,8 +88,7 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         pPoseStack.pushPose();
         pPoseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         Material material = Sheets.getSignMaterial(woodtype);
-        VertexConsumer vertexconsumer = material.buffer(pBufferSource, signrenderer$signmodel::renderType);
-        signrenderer$signmodel.root.render(pPoseStack, vertexconsumer, pPackedLight, pPackedOverlay);
+        GpuModelBatch.renderAtlasModel(pBufferSource, signrenderer$signmodel.root, material, RenderType::entityCutoutNoCull, true, pPoseStack, pPackedLight, pPackedOverlay);
         pPoseStack.popPose();
         float f2 = 0.010416667F;
         pPoseStack.translate(0.0D, (double) 0.33333334F, (double) 0.046666667F);

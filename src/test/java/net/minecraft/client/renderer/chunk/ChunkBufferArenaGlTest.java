@@ -5,11 +5,14 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
+import com.mojang.math.Vector3f;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
@@ -18,16 +21,29 @@ import java.io.ByteArrayInputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11C;
@@ -52,6 +68,210 @@ class ChunkBufferArenaGlTest {
             if (GL.getCapabilities().GL_ARB_indirect_parameters) this.exerciseGpuTerrain(GpuTerrainPipeline.DrawCount.ARB);
             if (GL.getCapabilities().OpenGL46) this.exerciseGpuTerrain(GpuTerrainPipeline.DrawCount.CORE);
         });
+    }
+
+    @Test
+    void blockEntityMaskHandlesEmptyTerrainSlotsAndRejectsStaleSnapshots() throws Exception {
+        inLlvmPipe(() -> {
+            TextureTarget target = new TextureTarget(67, 65, true, false);
+            BufferBuilder builder = new BufferBuilder(256);
+            try (ChunkBufferArena arena = new ChunkBufferArena(128, 24);
+                    GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 64, GpuTerrainPipeline.DrawCount.FIXED)) {
+                ChunkBufferArena.Slice seed = upload(arena, quad(builder, 1, 1, 1), null);
+                var origin = new BlockPos(0, 0, 0);
+                terrain.updateSection(0, origin, 1, true, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
+                terrain.updateSection(32, origin, 1, false, true, TerrainMeshBounds.SECTION, layer -> null);
+                terrain.updateSection(33, origin, 2, false, true, TerrainMeshBounds.SECTION, layer -> null);
+                terrain.appendWalk(0, 1);
+                terrain.appendWalk(32, 1);
+                terrain.appendWalk(33, 1); // stale walk entry
+                Matrix4f view = new Matrix4f();
+                view.setIdentity();
+                Matrix4f projection = Matrix4f.createScaleMatrix(1F / 32, 1F / 32, 1F / 32);
+                Frustum frustum = new Frustum(view, projection);
+                frustum.prepare(0, 0, 0);
+                SectorVec3 camera = frustum.terrainCamera();
+
+                setDepth(target, false);
+                assertTrue(terrain.beginFrame());
+                terrain.cull(camera, frustum, view, projection, target, false);
+                assertFalse(terrain.isBlockEntitySectionHidden(32));
+                GL11C.glFinish();
+                assertTrue(terrain.beginFrame());
+                terrain.cull(camera, frustum, view, projection, target, false);
+                assertTrue(terrain.isBlockEntitySectionHidden(32));
+                assertFalse(terrain.isBlockEntitySectionHidden(33));
+                frustum.prepare(0.25, 0, 0);
+                terrain.cull(frustum.terrainCamera(), frustum, view, projection, target, false);
+                assertFalse(terrain.isBlockEntitySectionHidden(32));
+                frustum.prepare(0, 0, 0);
+
+                // Even a one-pixel opening makes the conservative result visible.
+                terrain.updateSection(0, origin, 1, false, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
+                setDepth(target, true);
+                assertTrue(terrain.beginFrame());
+                terrain.cull(camera, frustum, view, projection, target, false);
+                assertFalse(terrain.isBlockEntitySectionHidden(32));
+                GL11C.glFinish();
+                assertTrue(terrain.beginFrame());
+                terrain.cull(camera, frustum, view, projection, target, false);
+                assertFalse(terrain.isBlockEntitySectionHidden(32));
+                terrain.cull(camera, frustum, view, projection, null, false);
+                assertEquals(0, terrain.hiZTexture());
+                assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
+            } finally {
+                target.destroyBuffers();
+                ChunkBufferArenaTest.freeBuilder(builder);
+            }
+        });
+    }
+
+    @Test
+    void staticAtlasSlotsChangeMaterialAndSurviveActorReplacement() throws Exception {
+        inLlvmPipe(() -> {
+            int diffuse = GL11C.glGenTextures(), light = GL11C.glGenTextures();
+            try (GpuModelBatch batch = new GpuModelBatch();
+                    AtlasTestSprite left = new AtlasTestSprite(0); AtlasTestSprite right = new AtlasTestSprite(1)) {
+                makeTexture(light, 255, 255, 255);
+                RenderSystem.bindTexture(diffuse);
+                GL11C.glTexImage2D(GL11C.GL_TEXTURE_2D, 0, GL11C.GL_RGBA8, 2, 1, 0, GL11C.GL_RGBA, GL11C.GL_UNSIGNED_BYTE,
+                        new int[] {0xff0000ff, 0xff00ff00});
+                GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_NEAREST);
+                GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_NEAREST);
+                RenderType type = modelType(diffuse, light);
+                RenderSystem.setShaderLights(Vector3f.ZP, Vector3f.ZP);
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+                RenderSystem.setShaderFogStart(100);
+                RenderSystem.disableDepthTest();
+                MeshDefinition definition = new MeshDefinition();
+                definition.getRoot().addOrReplaceChild("part", CubeListBuilder.create().addBox(-3, -3, 0, 6, 6, 0), PartPose.ZERO);
+                ModelPart root = LayerDefinition.create(definition, 16, 16).bakeRoot();
+                PoseStack pose = new PoseStack();
+                var owner = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState());
+                for (int i = 0; i < 4; ++i) {
+                    if (i == 3) {
+                        owner.setRemoved();
+                        owner = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState());
+                    }
+                    batch.beginFrame();
+                    batch.wrap(unused -> null, owner);
+                    clearFrame();
+                    assertTrue(batch.submit(root, type, true, i < 2 ? left : right, pose.last(), 0, 0));
+                    batch.flush(pose.last().pose(), null);
+                    assertColor(32, 32, i < 2 ? 255 : 0, i < 2 ? 0 : 255, 0);
+                }
+                assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
+            } finally {
+                GL11C.glDeleteTextures(diffuse);
+                GL11C.glDeleteTextures(light);
+            }
+        });
+    }
+
+    private static final class AtlasTestSprite extends TextureAtlasSprite {
+        AtlasTestSprite(int x) {
+            super(null, new Info(new ResourceLocation("test_sprite"), 1, 1, AnimationMetadataSection.EMPTY),
+                    0, 2, 1, x, 0, new NativeImage(1, 1, false));
+        }
+    }
+
+    @Test
+    void instancedModelsCompactAndDrawIndependentPartPoses() throws Exception {
+        inLlvmPipe(() -> {
+            int[] textures = new int[4];
+            GL11C.glGenTextures(textures);
+            TextureTarget depth = new TextureTarget(67, 65, true, false);
+            BufferBuilder builder = new BufferBuilder(256);
+            try (GpuModelBatch batch = new GpuModelBatch(); ChunkBufferArena arena = new ChunkBufferArena(128, 24);
+                    GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 1, GpuTerrainPipeline.DrawCount.FIXED)) {
+                makeTexture(textures[0], 0xff, 0, 0);
+                makeTexture(textures[1], 0, 0xff, 0);
+                makeTexture(textures[2], 0xff, 0xff, 0xff);
+                makeTexture(textures[3], 0, 0, 0xff);
+                RenderType red = modelType(textures[0], textures[2]);
+                RenderType green = modelType(textures[1], textures[2]);
+                RenderType blue = modelType(textures[3], textures[2]);
+                RenderSystem.setShaderLights(Vector3f.ZP, Vector3f.ZP);
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+                RenderSystem.setShaderFogStart(100);
+                RenderSystem.disableDepthTest();
+
+                MeshDefinition definition = new MeshDefinition();
+                definition.getRoot().addOrReplaceChild("moving", CubeListBuilder.create().addBox(-3, -3, 0, 6, 6, 0), PartPose.ZERO);
+                ModelPart root = LayerDefinition.create(definition, 16, 16).bakeRoot();
+                ModelPart moving = root.getChild("moving");
+                ModelPart otherMesh = new ModelPart(List.of(), Map.of("nested", root));
+                PoseStack pose = new PoseStack();
+                Matrix4f identity = pose.last().pose();
+
+                ChunkBufferArena.Slice seed = upload(arena, quad(builder, 1, 1, 1), null);
+                terrain.updateSection(0, BlockPos.ZERO, 1, true, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
+                terrain.appendWalk(0, 1);
+                Frustum frustum = new Frustum(identity, identity);
+                frustum.prepare(0, 0, 0);
+                setDepth(depth, false);
+                assertTrue(terrain.beginFrame());
+                terrain.cull(frustum.terrainCamera(), frustum, identity, identity, depth, false);
+                clearFrame();
+
+                moving.x = -13;
+                moving.z = 8; // behind Hi-Z, well inside the frustum
+                assertTrue(batch.submit(root, blue, true, null, pose.last(), 0, 0));
+                moving.x = -8;
+                moving.z = -12;
+                assertTrue(batch.submit(root, red, true, null, pose.last(), 0, 0));
+                moving.x = 8;
+                assertTrue(batch.submit(otherMesh, green, true, null, pose.last(), 0, 0));
+                moving.x = 64; // outside the frustum
+                assertTrue(batch.submit(otherMesh, green, true, null, pose.last(), 0, 0));
+                moving.x = 0;
+                assertTrue(batch.submit(root, red, true, null, pose.last(), 0, 0));
+                moving.y = -8;
+                assertTrue(batch.submit(otherMesh, red, true, null, pose.last(), 0, 0)); // second mesh in the same multi-draw
+                batch.flush(identity, terrain);
+                assertColor(5, 32, 0, 0, 0);
+                assertColor(16, 32, 255, 0, 0);
+                assertColor(32, 32, 255, 0, 0);
+                assertColor(32, 16, 255, 0, 0);
+                assertColor(48, 32, 0, 255, 0);
+
+                clearFrame();
+                moving.x = 8;
+                moving.y = 0;
+                assertTrue(batch.submit(root, blue, true, null, pose.last(), 0, 0));
+                batch.flush(identity, null);
+                assertColor(16, 32, 0, 0, 0);
+                assertColor(48, 32, 0, 0, 255);
+                assertBindingsReset();
+                assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
+            } finally {
+                GL11C.glDeleteTextures(textures);
+                depth.destroyBuffers();
+                ChunkBufferArenaTest.freeBuilder(builder);
+            }
+        });
+    }
+
+    private static RenderType modelType(int diffuse, int light) {
+        return new RenderType("test_model", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false, () -> {
+            RenderSystem.setShaderTexture(0, diffuse);
+            RenderSystem.setShaderTexture(1, light);
+            RenderSystem.setShaderTexture(2, light);
+        }, () -> {}) {};
+    }
+
+    private static void makeTexture(int texture, int r, int g, int b) {
+        RenderSystem.activeTexture(GL13C.GL_TEXTURE0);
+        RenderSystem.bindTexture(texture);
+        ByteBuffer pixels = MemoryUtil.memAlloc(4);
+        try {
+            pixels.put((byte) r).put((byte) g).put((byte) b).put((byte) 255).flip();
+            GL11C.glTexImage2D(GL11C.GL_TEXTURE_2D, 0, GL11C.GL_RGBA8, 1, 1, 0, GL11C.GL_RGBA, GL11C.GL_UNSIGNED_BYTE, pixels);
+            GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_NEAREST);
+            GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_NEAREST);
+        } finally {
+            MemoryUtil.memFree(pixels);
+        }
     }
 
     @Test

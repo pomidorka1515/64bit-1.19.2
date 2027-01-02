@@ -28,6 +28,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
+import org.lwjgl.opengl.GL20C;
 import org.slf4j.Logger;
 
 import java.nio.ByteBuffer;
@@ -469,6 +470,14 @@ public class RenderSystem {
         if (pInstance.LIGHT1_DIRECTION != null) {
             pInstance.LIGHT1_DIRECTION.set(shaderLightDirections[1]);
         }
+    }
+
+    public static void uploadShaderLights(int light0, int light1) {
+        assertOnRenderThread();
+        Vector3f first = shaderLightDirections[0];
+        Vector3f second = shaderLightDirections[1];
+        GL20C.glUniform3f(light0, first.x(), first.y(), first.z());
+        GL20C.glUniform3f(light1, second.x(), second.y(), second.z());
     }
 
     public static void setShaderColor(float pRed, float pGreen, float pBlue, float pAlpha) {

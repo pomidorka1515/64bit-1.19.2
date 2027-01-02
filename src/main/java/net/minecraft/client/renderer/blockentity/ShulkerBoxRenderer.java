@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 
 import net.minecraft.client.model.ShulkerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -9,6 +10,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -21,9 +23,12 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
     private final ShulkerModel<?> model;
+    private final ModelPart meshRoot;
 
     public ShulkerBoxRenderer(BlockEntityRendererProvider.Context pContext) {
-        this.model = new ShulkerModel(pContext.bakeLayer(ModelLayers.SHULKER));
+        ModelPart root = pContext.bakeLayer(ModelLayers.SHULKER);
+        this.model = new ShulkerModel<>(root);
+        this.meshRoot = ModelPart.group(List.of(root.getChild("base"), this.model.getLid()));
     }
 
     public void render(ShulkerBoxBlockEntity pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
@@ -53,8 +58,10 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         ModelPart modelpart = this.model.getLid();
         modelpart.setPos(0.0F, 24.0F - pBlockEntity.getProgress(pPartialTick) * 0.5F * 16.0F, 0.0F);
         modelpart.yRot = 270.0F * pBlockEntity.getProgress(pPartialTick) * ((float) Math.PI / 180F);
-        VertexConsumer vertexconsumer = material.buffer(pBufferSource, RenderType::entityCutoutNoCull);
-        this.model.renderToBuffer(pPoseStack, vertexconsumer, pPackedLight, pPackedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        if (!GpuModelBatch.tryRenderAtlas(pBufferSource, this.meshRoot, material, RenderType::entityCutoutNoCull, true, pPoseStack, pPackedLight, pPackedOverlay)) {
+            VertexConsumer vertexconsumer = material.buffer(pBufferSource, RenderType::entityCutoutNoCull);
+            this.model.renderToBuffer(pPoseStack, vertexconsumer, pPackedLight, pPackedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        }
         pPoseStack.popPose();
     }
 }

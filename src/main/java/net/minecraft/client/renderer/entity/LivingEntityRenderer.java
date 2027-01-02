@@ -8,10 +8,16 @@ import com.mojang.math.Vector3f;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.AgeableListModel;
+import net.minecraft.client.model.ColorableAgeableListModel;
+import net.minecraft.client.model.ColorableHierarchicalModel;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.TurtleModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -122,9 +128,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         boolean flag2 = minecraft.shouldEntityAppearGlowing(pEntity);
         RenderType rendertype = this.getRenderType(pEntity, flag, flag1, flag2);
         if (rendertype != null) {
-            VertexConsumer vertexconsumer = pBuffer.getBuffer(rendertype);
             int i = getOverlayCoords(pEntity, this.getWhiteOverlayProgress(pEntity, pPartialTicks));
-            this.model.renderToBuffer(pMatrixStack, vertexconsumer, pPackedLight, i, 1.0F, 1.0F, 1.0F, flag1 ? 0.15F : 1.0F);
+            if (!flag || !this.renderInstancedBody(pEntity, pBuffer, rendertype, pMatrixStack, pPackedLight, i)) {
+                VertexConsumer vertexconsumer = pBuffer.getBuffer(rendertype);
+                this.model.renderToBuffer(pMatrixStack, vertexconsumer, pPackedLight, i, 1.0F, 1.0F, 1.0F, flag1 ? 0.15F : 1.0F);
+            }
         }
 
         if (!pEntity.isSpectator()) {
@@ -135,6 +143,23 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
 
         pMatrixStack.popPose();
         super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);
+    }
+
+    private boolean renderInstancedBody(T entity, MultiBufferSource buffers, RenderType type, PoseStack pose, int light, int overlay) {
+        // Layers can redraw the body's exact surface (eyes, glint, patterns) or
+        // draw translucency before this deferred batch. Keep those passes together.
+        if (!GpuModelBatch.supports(buffers) || entity.hasCustomName() || !this.canBatchBody(entity)) return false;
+        if (this.model instanceof HierarchicalModel<?> hierarchy && !(hierarchy instanceof ColorableHierarchicalModel<?>)) {
+            return GpuModelBatch.tryRenderEntity(buffers, hierarchy.root(), type, this.getTextureLocation(entity), pose, light, overlay);
+        }
+        if (this.model instanceof AgeableListModel<?> ageable && !(ageable instanceof ColorableAgeableListModel<?>) && !(ageable instanceof TurtleModel<?>)) {
+            return ageable.renderInstanced(buffers, type, this.getTextureLocation(entity), pose, light, overlay);
+        }
+        return false;
+    }
+
+    protected boolean canBatchBody(T entity) {
+        return this.layers.isEmpty();
     }
 
     @Nullable

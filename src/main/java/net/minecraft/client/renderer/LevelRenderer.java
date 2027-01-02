@@ -68,6 +68,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.chunk.ChunkBufferArena;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
+import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.client.renderer.chunk.GpuTerrainPipeline;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.culling.DepthOcclusionCuller;
@@ -163,6 +164,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private static final int RAIN_DIAMETER = 21;
     private static final int TRANSPARENT_SORT_COUNT = 15;
     private static final boolean DISABLE_TERRAIN_HIZ = Boolean.getBoolean("minecraft.disableTerrainHiZ");
+    private static final boolean DISABLE_GPU_MODELS = Boolean.getBoolean("minecraft.disableGpuModels");
     private static final int HALF_A_SECOND_IN_MILLIS = 500;
     private static final ResourceLocation MOON_LOCATION = new ResourceLocation("textures/environment/moon_phases.png");
     private static final ResourceLocation SUN_LOCATION = new ResourceLocation("textures/environment/sun.png");
@@ -180,6 +182,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final RenderBuffers renderBuffers;
     @Nullable private ChunkBufferArena chunkBufferArena;
     @Nullable private volatile GpuTerrainPipeline gpuTerrain;
+    @Nullable private GpuModelBatch gpuModels;
+    private boolean warnedGpuModelsUnavailable;
+    private boolean builtInModelShaders;
     private boolean warnedGpuTerrainUnavailable;
     private boolean gpuTerrainFrame;
     private boolean builtInTerrainShaders;
@@ -552,6 +557,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private void closeGpuTerrain() {
+        if (this.gpuModels != null) {
+            this.gpuModels.close();
+            this.gpuModels = null;
+        }
         GpuTerrainPipeline pipeline = this.gpuTerrain;
         this.gpuTerrain = null;
         if (pipeline != null) pipeline.close();
@@ -567,10 +576,38 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public void onResourceManagerReload(ResourceManager pResourceManager) {
         this.builtInTerrainShaders = usesBuiltInTerrainShaders(pResourceManager);
+        this.builtInModelShaders = this.builtInTerrainShaders && usesBuiltInModelShaders(pResourceManager);
+        if (this.gpuModels != null) {
+            this.gpuModels.close();
+            this.gpuModels = null;
+        }
         this.initOutline();
         if (Minecraft.useShaderTransparency()) {
             this.initTransparency();
         }
+    }
+
+    private static boolean usesBuiltInModelShaders(ResourceManager resources) {
+        for (String type : List.of("entity_solid", "entity_cutout", "entity_cutout_no_cull")) {
+            for (String extension : List.of(".json", ".vsh", ".fsh")) {
+                if (!isDefaultTerrainResource(resources, "shaders/core/rendertype_" + type + extension)) return false;
+            }
+        }
+        return true;
+    }
+
+    @Nullable
+    private GpuModelBatch modelBatch(boolean captured) {
+        if (!this.gpuTerrainFrame || captured || !this.builtInModelShaders || DISABLE_GPU_MODELS || this.warnedGpuModelsUnavailable) return null;
+        if (this.gpuModels == null) {
+            try {
+                this.gpuModels = new GpuModelBatch();
+            } catch (RuntimeException failure) {
+                LOGGER.warn("Unable to initialize GPU model batching; using CPU model rendering", failure);
+                this.warnedGpuModelsUnavailable = true;
+            }
+        }
+        return this.gpuModels;
     }
 
     private static boolean usesBuiltInTerrainShaders(ResourceManager resources) {
@@ -1081,10 +1118,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         for (ChunkRenderDispatcher.RenderChunk chunk : this.terrainSectionUpdates) {
             this.terrainSectionUpdates.remove(chunk);
             if (!this.isCurrentTerrainSection(chunk)) continue;
-            this.gpuTerrain.updateSection(chunk);
             var compiled = chunk.getCompiledChunk();
-            if (compiled.getRenderableBlockEntities().isEmpty()) this.blockEntitySections.remove(chunk);
+            List<BlockEntity> blockEntities = compiled.getRenderableBlockEntities();
+            if (blockEntities.isEmpty()) this.blockEntitySections.remove(chunk);
             else this.blockEntitySections.add(chunk);
+            boolean bounded = this.builtInModelShaders && !blockEntities.isEmpty();
+            for (int i = 0; bounded && i < blockEntities.size(); ++i) {
+                bounded = this.blockEntityRenderDispatcher.hasBoundedWorldModel(blockEntities.get(i));
+            }
+            this.gpuTerrain.updateSection(chunk, bounded);
             if (compiled.isEmpty(RenderType.translucent())) this.translucentSections.remove(chunk);
             else this.translucentSections.add(chunk);
         }
@@ -1581,11 +1623,14 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         boolean flag3 = false;
         MultiBufferSource.BufferSource multibuffersource$buffersource = this.renderBuffers.bufferSource();
+        GpuModelBatch models = this.modelBatch(flag1);
+        if (models != null) models.beginFrame();
+        Entity localVehicle = this.minecraft.player.getVehicle();
 
         for (Entity entity : this.level.entitiesForRendering()) {
-            if (this.entityRenderDispatcher.shouldRender(entity, frustum, d0, d1, d2) || entity.hasIndirectPassenger(this.minecraft.player)) {
+            if (this.entityRenderDispatcher.shouldRender(entity, frustum, d0, d1, d2) || isLocalVehicle(entity, localVehicle)) {
                 BlockPos blockpos = entity.blockPosition();
-                if ((this.level.isOutsideBuildHeight(blockpos.getY()) || this.isChunkCompiled(blockpos))
+                if ((this.level.isOutsideBuildHeight(blockpos.getY()) || this.isEntityChunkCompiled(blockpos))
                         && (entity != pCamera.getEntity() || pCamera.isDetached() || pCamera.getEntity() instanceof LivingEntity && ((LivingEntity) pCamera.getEntity()).isSleeping())
                         && (!(entity instanceof LocalPlayer) || pCamera.getEntity() == entity)) {
                     ++this.renderedEntities;
@@ -1605,7 +1650,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         int i1 = i & 255;
                         outlinebuffersource.setColor(k, l, i1, 255);
                     } else {
-                        multibuffersource = multibuffersource$buffersource;
+                        multibuffersource = models == null ? multibuffersource$buffersource : models.wrap(multibuffersource$buffersource, entity);
                     }
 
                     this.renderEntity(entity, d0, d1, d2, pPartialTick, pPoseStack, multibuffersource);
@@ -1613,6 +1658,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
         }
 
+        if (models != null) {
+            profilerfiller.push("entity_models_gpu");
+            models.flush(pProjectionMatrix, this.gpuTerrain);
+            profilerfiller.pop();
+        }
         multibuffersource$buffersource.endLastBatch();
         this.checkPoseStack(pPoseStack);
         multibuffersource$buffersource.endBatch(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
@@ -1622,14 +1672,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         profilerfiller.popPush("blockentities");
 
         if (this.gpuTerrainFrame) {
+            this.gpuTerrain.collectBlockEntityVisibility();
             for (ChunkRenderDispatcher.RenderChunk chunk : this.blockEntitySections) {
-                if (this.isInTerrainWalk(chunk) && chunk.isVisible(frustum)) {
-                    this.renderSectionBlockEntities(chunk, pPoseStack, multibuffersource$buffersource, pPartialTick, d0, d1, d2);
+                if (this.isInTerrainWalk(chunk) && (!this.builtInModelShaders || !this.gpuTerrain.isBlockEntitySectionHidden(chunk.index)) && chunk.isVisible(frustum)) {
+                    this.renderSectionBlockEntities(chunk, pPoseStack, multibuffersource$buffersource, models, pPartialTick, d0, d1, d2);
                 }
             }
         } else {
             for (int i = 0, count = this.renderChunksInFrustum.size(); i < count; ++i) {
-                this.renderSectionBlockEntities(this.renderChunksInFrustum.get(i).chunk, pPoseStack, multibuffersource$buffersource, pPartialTick, d0, d1, d2);
+                this.renderSectionBlockEntities(this.renderChunksInFrustum.get(i).chunk, pPoseStack, multibuffersource$buffersource, null, pPartialTick, d0, d1, d2);
             }
         }
 
@@ -1643,6 +1694,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
         }
 
+        if (models != null) {
+            profilerfiller.push("block_entity_models_gpu");
+            models.flush(pProjectionMatrix, this.gpuTerrain);
+            profilerfiller.pop();
+        }
         this.checkPoseStack(pPoseStack);
         multibuffersource$buffersource.endBatch(RenderType.solid());
         multibuffersource$buffersource.endBatch(RenderType.endPortal());
@@ -1797,16 +1853,23 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
+    private static boolean isLocalVehicle(Entity entity, @Nullable Entity vehicle) {
+        for (; vehicle != null; vehicle = vehicle.getVehicle()) {
+            if (entity == vehicle) return true;
+        }
+        return false;
+    }
+
     private void renderSectionBlockEntities(ChunkRenderDispatcher.RenderChunk chunk, PoseStack poseStack, MultiBufferSource bufferSource,
-            float partialTick, double camX, double camY, double camZ) {
+            @Nullable GpuModelBatch models, float partialTick, double camX, double camY, double camZ) {
         List<BlockEntity> blockEntities = chunk.getCompiledChunk().getRenderableBlockEntities();
         for (int i = 0, count = blockEntities.size(); i < count; ++i) {
             BlockEntity blockEntity = blockEntities.get(i);
             BlockPos pos = blockEntity.getBlockPos();
-            MultiBufferSource buffers = bufferSource;
+            MultiBufferSource buffers = models == null ? bufferSource : models.wrap(bufferSource, blockEntity);
             poseStack.pushPose();
             this.translateBlockEntityToCamera(poseStack, pos, camX, camY, camZ);
-            SortedSet<BlockDestructionProgress> progress = this.destructionProgress.get(pos);
+            SortedSet<BlockDestructionProgress> progress = this.destructionProgress.isEmpty() ? null : this.destructionProgress.get(pos);
             if (progress != null && !progress.isEmpty()) {
                 int stage = progress.last().getProgress();
                 if (stage >= 0) {
@@ -3695,6 +3758,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public boolean isChunkCompiled(BlockPos pPos) {
         ChunkRenderDispatcher.RenderChunk chunkrenderdispatcher$renderchunk = this.viewArea.getRenderChunkAt(pPos);
         return chunkrenderdispatcher$renderchunk != null && chunkrenderdispatcher$renderchunk.compiled != ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
+    }
+
+    private boolean isEntityChunkCompiled(BlockPos pos) {
+        ChunkRenderDispatcher.RenderChunk chunk = this.viewArea.getPublishedRenderChunkAt(pos);
+        return chunk != null && chunk.getCompiledChunk() != ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
     }
 
     @Nullable

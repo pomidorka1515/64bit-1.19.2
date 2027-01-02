@@ -12,6 +12,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.nio.ByteBuffer;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -33,11 +35,21 @@ public final class ModelPart {
     public boolean skipDraw;
     private final List<ModelPart.Cube> cubes;
     private final Map<String, ModelPart> children;
+    private final ModelPart[] renderChildren;
     private PartPose initialPose = PartPose.ZERO;
 
     public ModelPart(List<ModelPart.Cube> pCubes, Map<String, ModelPart> pChildren) {
         this.cubes = pCubes;
         this.children = pChildren;
+        this.renderChildren = pChildren.values().toArray(ModelPart[]::new);
+    }
+
+    /** A mesh root for models which render an ordered list instead of a baked hierarchy root. */
+    public static ModelPart group(Iterable<ModelPart> parts) {
+        Map<String, ModelPart> children = new LinkedHashMap<>();
+        int index = 0;
+        for (ModelPart part : parts) children.put(Integer.toString(index++), part);
+        return new ModelPart(List.of(), children);
     }
 
     public PartPose storePose() {
@@ -118,7 +130,7 @@ public final class ModelPart {
                     this.compile(pPoseStack.last(), pVertexConsumer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
                 }
 
-                for (ModelPart modelpart : this.children.values()) {
+                for (ModelPart modelpart : this.renderChildren) {
                     modelpart.render(pPoseStack, pVertexConsumer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
                 }
 
@@ -180,6 +192,31 @@ public final class ModelPart {
 
     public boolean isEmpty() {
         return this.cubes.isEmpty();
+    }
+
+    public int childCount() {
+        return this.renderChildren.length;
+    }
+
+    public ModelPart childAt(int index) {
+        return this.renderChildren[index];
+    }
+
+    public int meshVertexCount() {
+        return this.cubes.size() * 24;
+    }
+
+    /** Mesh-arena format: local position, UV, local normal, and integer palette index. */
+    public void writeMesh(ByteBuffer vertices, int partId) {
+        for (ModelPart.Cube cube : this.cubes) {
+            for (ModelPart.Polygon polygon : cube.polygons) {
+                for (ModelPart.Vertex vertex : polygon.vertices) {
+                    vertices.putFloat(vertex.pos.x() / 16.0F).putFloat(vertex.pos.y() / 16.0F).putFloat(vertex.pos.z() / 16.0F);
+                    vertices.putFloat(vertex.u).putFloat(vertex.v);
+                    vertices.putFloat(polygon.normal.x()).putFloat(polygon.normal.y()).putFloat(polygon.normal.z()).putInt(partId);
+                }
+            }
+        }
     }
 
     public void offsetPos(Vector3f p_233565_) {

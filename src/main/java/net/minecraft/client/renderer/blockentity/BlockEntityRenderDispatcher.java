@@ -70,14 +70,23 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             if (pBlockEntity.hasLevel() && pBlockEntity.getType().isValid(pBlockEntity.getBlockState())) {
                 SectorVec3 cameraPosition = this.camera.getExactPosition();
                 if (blockentityrenderer.shouldRender(pBlockEntity, cameraPosition)) {
-                    tryRender(
-                            pBlockEntity,
-                            () -> {
-                                setupAndRender(blockentityrenderer, pBlockEntity, pPartialTick, pPoseStack, pBufferSource);
-                            });
+                    try {
+                        setupAndRender(blockentityrenderer, pBlockEntity, pPartialTick, pPoseStack, pBufferSource);
+                    } catch (Throwable failure) {
+                        throw report(pBlockEntity, failure);
+                    }
                 }
             }
         }
+    }
+
+    /** These world renderers (including lid/flag animation and sign text) stay within two blocks of their cells. */
+    public boolean hasBoundedWorldModel(BlockEntity entity) {
+        BlockEntityRenderer<?> renderer = this.getRenderer(entity);
+        if (renderer == null) return false;
+        Class<?> type = renderer.getClass();
+        return type == ChestRenderer.class || type == BedRenderer.class || type == SignRenderer.class
+                || type == ShulkerBoxRenderer.class || type == BannerRenderer.class;
     }
 
     private static <T extends BlockEntity> void setupAndRender(BlockEntityRenderer<T> pRenderer, T pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource) {
@@ -110,11 +119,15 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         try {
             pRenderer.run();
         } catch (Throwable throwable) {
-            CrashReport crashreport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
-            CrashReportCategory crashreportcategory = crashreport.addCategory("Block Entity Details");
-            pBlockEntity.fillCrashReportCategory(crashreportcategory);
-            throw new ReportedException(crashreport);
+            throw report(pBlockEntity, throwable);
         }
+    }
+
+    private static ReportedException report(BlockEntity entity, Throwable failure) {
+        CrashReport report = CrashReport.forThrowable(failure, "Rendering Block Entity");
+        CrashReportCategory category = report.addCategory("Block Entity Details");
+        entity.fillCrashReportCategory(category);
+        return new ReportedException(report);
     }
 
     public void setLevel(@Nullable Level pLevel) {

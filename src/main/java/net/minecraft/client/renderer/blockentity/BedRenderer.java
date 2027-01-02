@@ -1,10 +1,7 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
-
-import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -16,12 +13,13 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.DoubleBlockCombiner;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,19 +60,12 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         Level level = pBlockEntity.getLevel();
         if (level != null) {
             BlockState blockstate = pBlockEntity.getBlockState();
-            DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborcombineresult =
-                    DoubleBlockCombiner.combineWithNeigbour(
-                            BlockEntityType.BED,
-                            BedBlock::getBlockType,
-                            BedBlock::getConnectedDirection,
-                            ChestBlock.FACING,
-                            blockstate,
-                            level,
-                            pBlockEntity.getBlockPos(),
-                            (p_112202_, p_112203_) -> {
-                                return false;
-                            });
-            int i = neighborcombineresult.<Int2IntFunction>apply(new BrightnessCombiner<>()).get(pPackedLight);
+            int i = pPackedLight;
+            BedBlockEntity single = BlockEntityType.BED.getBlockEntity(level, pBlockEntity.getBlockPos());
+            if (single != null) {
+                BlockEntity partner = DoubleBlockRenderState.partner(pBlockEntity, level, blockstate, BedBlock.getConnectedDirection(blockstate), BedBlock.FACING, BedBlock.PART, null);
+                if (partner != null) i = DoubleBlockRenderState.sharedLight(level, single, partner);
+            }
             this.renderPiece(pPoseStack, pBufferSource, blockstate.getValue(BedBlock.PART) == BedPart.HEAD ? this.headRoot : this.footRoot, blockstate.getValue(BedBlock.FACING), material, i, pPackedOverlay, false);
         } else {
             this.renderPiece(pPoseStack, pBufferSource, this.headRoot, Direction.SOUTH, material, pPackedLight, pPackedOverlay, false);
@@ -89,8 +80,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         pPoseStack.translate(0.5D, 0.5D, 0.5D);
         pPoseStack.mulPoseDegrees(Vector3f.ZP, 180.0F + pDirection.toYRot());
         pPoseStack.translate(-0.5D, -0.5D, -0.5D);
-        VertexConsumer vertexconsumer = pMaterial.buffer(pBufferSource, RenderType::entitySolid);
-        pModelPart.render(pPoseStack, vertexconsumer, pPackedLight, pPackedOverlay);
+        GpuModelBatch.renderAtlasModel(pBufferSource, pModelPart, pMaterial, RenderType::entitySolid, false, pPoseStack, pPackedLight, pPackedOverlay);
         pPoseStack.popPose();
     }
 }

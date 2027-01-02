@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.entity;
 import net.minecraft.client.model.ZombieModel;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -18,6 +19,14 @@ public abstract class AbstractZombieRenderer<T extends Zombie, M extends ZombieM
 
     public ResourceLocation getTextureLocation(Zombie pEntity) {
         return ZOMBIE_LOCATION;
+    }
+
+    @Override
+    protected boolean canBatchBody(T entity) {
+        // This renderer's only layer is armor; render equipped mobs in the original order.
+        return this.layers.size() == 1 && entity.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+                && entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && entity.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
+                && entity.getItemBySlot(EquipmentSlot.FEET).isEmpty();
     }
 
     protected boolean isShaking(T pEntity) {

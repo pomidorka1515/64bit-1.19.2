@@ -1,0 +1,48 @@
+#version 430 core
+
+layout(local_size_x = 64) in;
+struct Instance {
+    vec3 lower;
+    uint staticSlot;
+    vec4 upper;
+    uvec4 data; // palette base, command index, packed light, packed overlay
+};
+struct Command {
+    uint count, instanceCount, firstIndex;
+    int baseVertex;
+    uint baseInstance;
+};
+layout(std430, binding = 0) readonly buffer Instances { Instance instances[]; };
+layout(std430, binding = 2) writeonly buffer Visible { uint visible[]; };
+layout(std430, binding = 3) buffer Commands { Command commands[]; };
+
+uniform uint InstanceCount;
+uniform mat4 Projection;
+uniform ivec2 ScreenSize;
+uniform int TopMip;
+#include "hiz_test.glsl"
+
+bool outsideFrustum(vec3 lower, vec3 upper) {
+    uint outside = 63u;
+    for (int corner = 0; corner < 8; ++corner) {
+        vec4 clip = Projection * vec4(boxCorner(lower, upper, corner), 1.0);
+        vec3 padding = vec3(0.001 + abs(clip.w) * 0.00001);
+        bvec3 low = lessThan(clip.xyz, -clip.www - padding);
+        bvec3 high = greaterThan(clip.xyz, clip.www + padding);
+        uvec3 mask = uvec3(low) | (uvec3(high) << 1u);
+        outside &= mask.x | (mask.y << 2u) | (mask.z << 4u);
+    }
+    return outside != 0u;
+}
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= InstanceCount) return;
+    Instance instance = instances[i];
+    vec3 lower = instance.lower.xyz, upper = instance.upper.xyz;
+    if (outsideFrustum(lower, upper)) return;
+    if (TopMip >= 0 && occluded(Projection, lower, upper)) return;
+    uint bin = instance.data.y;
+    uint index = atomicAdd(commands[bin].instanceCount, 1u);
+    visible[commands[bin].baseInstance + index] = i;
+}

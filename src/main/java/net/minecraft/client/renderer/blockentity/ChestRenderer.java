@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
@@ -17,6 +16,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.chunk.GpuModelBatch;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -34,6 +34,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.Calendar;
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements BlockEntityRenderer<T> {
@@ -49,6 +50,9 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     private final ModelPart doubleRightLid;
     private final ModelPart doubleRightBottom;
     private final ModelPart doubleRightLock;
+    private final ModelPart singleRoot;
+    private final ModelPart leftRoot;
+    private final ModelPart rightRoot;
     private boolean xmasTextures;
 
     public ChestRenderer(BlockEntityRendererProvider.Context pContext) {
@@ -69,6 +73,9 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
         this.doubleRightBottom = modelpart2.getChild("bottom");
         this.doubleRightLid = modelpart2.getChild("lid");
         this.doubleRightLock = modelpart2.getChild("lock");
+        this.singleRoot = ModelPart.group(List.of(this.lid, this.lock, this.bottom));
+        this.leftRoot = ModelPart.group(List.of(this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom));
+        this.rightRoot = ModelPart.group(List.of(this.doubleRightLid, this.doubleRightLock, this.doubleRightBottom));
     }
 
     public static LayerDefinition createSingleBodyLayer() {
@@ -111,38 +118,59 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
             pPoseStack.translate(0.5D, 0.5D, 0.5D);
             pPoseStack.mulPoseDegrees(Vector3f.YP, -f);
             pPoseStack.translate(-0.5D, -0.5D, -0.5D);
-            DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> neighborcombineresult;
-            if (flag) {
-                neighborcombineresult = abstractchestblock.combine(blockstate, level, pBlockEntity.getBlockPos(), true);
-            } else {
-                neighborcombineresult = DoubleBlockCombiner.Combiner::acceptNone;
-            }
-
-            float f1 = neighborcombineresult.<Float2FloatFunction>apply(ChestBlock.opennessCombiner(pBlockEntity)).get(pPartialTick);
-            f1 = 1.0F - f1;
-            f1 = 1.0F - f1 * f1 * f1;
-            int i = neighborcombineresult.<Int2IntFunction>apply(new BrightnessCombiner<>()).applyAsInt(pPackedLight);
-            Material material = Sheets.chooseMaterial(pBlockEntity, chesttype, this.xmasTextures);
-            VertexConsumer vertexconsumer = material.buffer(pBufferSource, RenderType::entityCutout);
-            if (flag1) {
-                if (chesttype == ChestType.LEFT) {
-                    this.render(pPoseStack, vertexconsumer, this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom, f1, i, pPackedOverlay);
-                } else {
-                    this.render(pPoseStack, vertexconsumer, this.doubleRightLid, this.doubleRightLock, this.doubleRightBottom, f1, i, pPackedOverlay);
+            float f1;
+            int i = pPackedLight;
+            if (!flag) {
+                f1 = pBlockEntity.getOpenNess(pPartialTick);
+            } else if (block.getClass() == ChestBlock.class || block == Blocks.TRAPPED_CHEST || block == Blocks.ENDER_CHEST) {
+                var single = pBlockEntity.getType().getBlockEntity(level, pBlockEntity.getBlockPos());
+                f1 = single instanceof LidBlockEntity lidBlock ? lidBlock.getOpenNess(pPartialTick) : pBlockEntity.getOpenNess(pPartialTick);
+                if (flag1 && single != null) {
+                    BlockEntity partner = DoubleBlockRenderState.partner(pBlockEntity, level, blockstate, ChestBlock.getConnectedDirection(blockstate), ChestBlock.FACING, ChestBlock.TYPE, ChestType.SINGLE);
+                    if (partner instanceof LidBlockEntity lidBlock) {
+                        f1 = Math.max(f1, lidBlock.getOpenNess(pPartialTick));
+                        i = DoubleBlockRenderState.sharedLight(level, single, partner);
+                    }
                 }
             } else {
-                this.render(pPoseStack, vertexconsumer, this.lid, this.lock, this.bottom, f1, i, pPackedOverlay);
+                DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> neighbors = abstractchestblock.combine(blockstate, level, pBlockEntity.getBlockPos(), true);
+                f1 = neighbors.<Float2FloatFunction>apply(ChestBlock.opennessCombiner(pBlockEntity)).get(pPartialTick);
+                i = neighbors.<Int2IntFunction>apply(new BrightnessCombiner<>()).applyAsInt(pPackedLight);
+            }
+
+            f1 = 1.0F - f1;
+            f1 = 1.0F - f1 * f1 * f1;
+            Material material = Sheets.chooseMaterial(pBlockEntity, chesttype, this.xmasTextures);
+            float angle = -(f1 * ((float) Math.PI / 2F));
+            ModelPart root;
+            ModelPart lid, lock, bottom;
+            if (flag1) {
+                if (chesttype == ChestType.LEFT) {
+                    root = this.leftRoot;
+                    lid = this.doubleLeftLid;
+                    lock = this.doubleLeftLock;
+                    bottom = this.doubleLeftBottom;
+                } else {
+                    root = this.rightRoot;
+                    lid = this.doubleRightLid;
+                    lock = this.doubleRightLock;
+                    bottom = this.doubleRightBottom;
+                }
+            } else {
+                root = this.singleRoot;
+                lid = this.lid;
+                lock = this.lock;
+                bottom = this.bottom;
+            }
+            lid.xRot = lock.xRot = angle;
+            if (!GpuModelBatch.tryRenderAtlas(pBufferSource, root, material, RenderType::entityCutout, true, pPoseStack, i, pPackedOverlay)) {
+                var consumer = material.buffer(pBufferSource, RenderType::entityCutout);
+                lid.render(pPoseStack, consumer, i, pPackedOverlay);
+                lock.render(pPoseStack, consumer, i, pPackedOverlay);
+                bottom.render(pPoseStack, consumer, i, pPackedOverlay);
             }
 
             pPoseStack.popPose();
         }
-    }
-
-    private void render(PoseStack pPoseStack, VertexConsumer pConsumer, ModelPart pLidPart, ModelPart pLockPart, ModelPart pBottomPart, float pLidAngle, int pPackedLight, int pPackedOverlay) {
-        pLidPart.xRot = -(pLidAngle * ((float) Math.PI / 2F));
-        pLockPart.xRot = pLidPart.xRot;
-        pLidPart.render(pPoseStack, pConsumer, pPackedLight, pPackedOverlay);
-        pLockPart.render(pPoseStack, pConsumer, pPackedLight, pPackedOverlay);
-        pBottomPart.render(pPoseStack, pConsumer, pPackedLight, pPackedOverlay);
     }
 }

@@ -20,4 +20,9 @@ public class PigRenderer extends MobRenderer<Pig, PigModel<Pig>> {
     public ResourceLocation getTextureLocation(Pig pEntity) {
         return PIG_LOCATION;
     }
+
+    @Override
+    protected boolean canBatchBody(Pig entity) {
+        return !entity.isSaddled();
+    }
 }

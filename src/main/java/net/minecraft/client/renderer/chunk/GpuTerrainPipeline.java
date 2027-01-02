@@ -4,12 +4,10 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.math.Matrix4f;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.function.IntFunction;
@@ -47,7 +45,7 @@ public final class GpuTerrainPipeline implements AutoCloseable {
     enum DrawCount { CORE, ARB, FIXED }
 
     private final DrawCount drawCount;
-    private final int[] buffers = new int[7]; // SSBO binding indices shared with terrain shaders
+    private final int[] buffers = new int[8]; // SSBO binding indices shared with terrain shaders
     private final int[] programs = new int[4];
     private final int[] cullUniforms, hizUniforms;
     private final int scanGroups, scanActiveBins, emitStart, emitActiveBins;
@@ -62,6 +60,7 @@ public final class GpuTerrainPipeline implements AutoCloseable {
     private final int[] starts = new int[BINS];
     private final long maxStorageBlockSize;
     private final Matrix4f viewProjection = new Matrix4f();
+    private final BlockEntityVisibility blockEntityVisibility;
     private final int[] readback = new int[3];
     private final long[] fences = new long[this.readback.length];
     private int readHead, queuedReadbacks, visibleSections;
@@ -70,6 +69,9 @@ public final class GpuTerrainPipeline implements AutoCloseable {
     private int screenWidth, screenHeight;
     private int groups;
     private boolean commandLayoutDirty;
+    private int blockEntitySections;
+    private boolean hiZReady;
+    private long visibilityRevision;
 
     public GpuTerrainPipeline(ChunkBufferArena arena, int slots) {
         this(arena, slots, defaultDrawCount());
@@ -93,13 +95,14 @@ public final class GpuTerrainPipeline implements AutoCloseable {
         this.sectionData = MemoryUtil.memCalloc(bytes).order(ByteOrder.nativeOrder());
         this.sectionWords = this.sectionData.asIntBuffer();
         this.sectionFloats = this.sectionData.asFloatBuffer();
+        this.blockEntityVisibility = new BlockEntityVisibility(slots);
         try {
             this.programs[0] = program("cull");
             this.programs[1] = program("hiz");
             this.programs[2] = program("blend_scan");
             this.programs[3] = program("blend_emit");
             this.cullUniforms = locations(this.programs[0], "WalkSize", "BinStart", "CameraBlock", "CameraFraction",
-                    "FrustumBlock", "FrustumFraction", "Planes", "ViewProjection", "ScreenSize", "TopMip", "Pass");
+                    "FrustumBlock", "FrustumFraction", "Planes", "ViewProjection", "ScreenSize", "TopMip", "Pass", "TestBlockEntities");
             this.hizUniforms = locations(this.programs[1], "SourceMip", "ScreenSize");
             this.scanGroups = GL20C.glGetUniformLocation(this.programs[2], "Groups");
             this.scanActiveBins = GL20C.glGetUniformLocation(this.programs[2], "ActiveBins");
@@ -112,6 +115,7 @@ public final class GpuTerrainPipeline implements AutoCloseable {
             this.allocate(4, (BINS + 1L) * Integer.BYTES);
             this.allocate(5, (long) divideUp(slots, GROUP_SIZE) * 8 * Integer.BYTES);
             this.allocate(6, (long) divideUp(slots, GROUP_SIZE) * 4 * Integer.BYTES);
+            this.allocate(7, this.blockEntityVisibility.bytes());
             GL15C.glGenBuffers(this.readback);
             for (int id : this.readback) {
                 GL15C.glBindBuffer(GL31C.GL_COPY_WRITE_BUFFER, id);
@@ -128,17 +132,25 @@ public final class GpuTerrainPipeline implements AutoCloseable {
         }
     }
 
-    public void updateSection(ChunkRenderDispatcher.RenderChunk chunk) {
-        this.updateSection(chunk.index, chunk.getOrigin(), chunk.terrainSlotRevision(), chunk.hasCurrentTerrainGeometry(),
+    public void updateSection(ChunkRenderDispatcher.RenderChunk chunk, boolean boundedBlockEntities) {
+        this.updateSection(chunk.index, chunk.getOrigin(), chunk.terrainSlotRevision(), chunk.hasCurrentTerrainGeometry(), boundedBlockEntities,
                 chunk.terrainBounds(), chunk::getArenaSlice);
     }
 
     void updateSection(int slot, BlockPos origin, int revision, boolean clean, TerrainMeshBounds bounds, IntFunction<ChunkBufferArena.Slice> layers) {
+        this.updateSection(slot, origin, revision, clean, false, bounds, layers);
+    }
+
+    void updateSection(int slot, BlockPos origin, int revision, boolean clean, boolean boundedBlockEntities, TerrainMeshBounds bounds,
+            IntFunction<ChunkBufferArena.Slice> layers) {
         int word = slot * SECTION_WORDS;
         IntBuffer ints = this.sectionWords.position(word);
         ints.put((int) origin.xLow()).put(origin.getY()).put((int) origin.zLow()).put(revision);
         FloatBuffer floats = this.sectionFloats;
-        floats.put(word + 4, bounds.minX()).put(word + 5, bounds.minY()).put(word + 6, bounds.minZ()).put(word + 7, 0);
+        int oldFlags = (int) floats.get(word + 7);
+        int flags = boundedBlockEntities ? 2 : 0;
+        this.blockEntitySections += (flags >> 1) - (oldFlags >> 1);
+        floats.put(word + 4, bounds.minX()).put(word + 5, bounds.minY()).put(word + 6, bounds.minZ());
         floats.put(word + 8, bounds.maxX()).put(word + 9, bounds.maxY()).put(word + 10, bounds.maxZ()).put(word + 11, clean ? 1 : 0);
         ints.position(word + 12);
         for (int layer = 0; layer < LAYERS; ++layer) {
@@ -150,22 +162,26 @@ public final class GpuTerrainPipeline implements AutoCloseable {
                 ints.put(0).put(0).put(0).put(0);
             } else {
                 slice.putGpuSlice(ints);
-                floats.put(word + 7, 1);
+                flags |= 1;
                 int bin = layer * 2 + slice.topology();
                 if (++this.limits[bin] > this.capacities[bin]) this.commandLayoutDirty = true;
             }
         }
+        floats.put(word + 7, flags);
         this.dirtySections.set(slot);
+        ++this.visibilityRevision;
     }
 
     public void resetWalk() {
         this.walk.clear();
         this.uploadedWalkWords = 0;
+        ++this.visibilityRevision;
     }
 
     public void appendWalk(int slot, int revision) {
         this.walk.add(slot);
         this.walk.add(revision);
+        ++this.visibilityRevision;
     }
 
     public int visibleSections() {
@@ -174,11 +190,13 @@ public final class GpuTerrainPipeline implements AutoCloseable {
 
     /** Upload only changed metadata and new connectivity entries, not camera-dependent data. */
     public boolean beginFrame() {
+        this.hiZReady = false;
         this.collectStatistics();
         this.groups = divideUp(this.walk.size() / 2, GROUP_SIZE);
         int slices = 0;
         for (int count : this.limits) slices += count;
         if (this.groups == 0 || slices == 0) {
+            this.blockEntityVisibility.invalidate();
             this.groups = 0;
             this.visibleSections = 0;
             return false;
@@ -269,6 +287,14 @@ public final class GpuTerrainPipeline implements AutoCloseable {
             GL20C.glUniform2i(u[8], this.screenWidth, this.screenHeight);
             GL20C.glUniform1i(u[9], this.topMip);
             GL20C.glUniform1i(u[10], seedPass ? 0 : depth != null ? 2 : 1);
+            if (!seedPass && depth == null) this.blockEntityVisibility.invalidate();
+            boolean testBlocks = depth != null && this.blockEntitySections != 0
+                    && this.blockEntityVisibility.prepare(this.visibilityRevision, camera, frustum, this.viewProjection, this.screenWidth, this.screenHeight);
+            GL20C.glUniform1i(u[11], testBlocks ? 1 : 0);
+            if (testBlocks) {
+                GL15C.glBindBuffer(SSBO, this.buffers[7]);
+                GL43C.glClearBufferData(SSBO, GL30C.GL_R32UI, GL30C.GL_RED_INTEGER, GL11C.GL_UNSIGNED_INT, (IntBuffer) null);
+            }
             GL43C.glDispatchCompute(this.groups, 1, 1);
             int blendedBins = 0;
             for (int bin = 6; bin < BINS; ++bin) if (this.limits[bin] != 0) blendedBins |= 1 << (bin - 6);
@@ -285,6 +311,8 @@ public final class GpuTerrainPipeline implements AutoCloseable {
                 GL43C.glDispatchCompute(this.groups, 1, 1);
             }
             GL42C.glMemoryBarrier(DRAW_BARRIERS | GL42C.GL_BUFFER_UPDATE_BARRIER_BIT);
+            if (testBlocks) this.blockEntityVisibility.submit(this.buffers[7]);
+            this.hiZReady = depth != null;
             if (!seedPass) this.submitStatistics();
         } finally {
             GL20C.glUseProgram(0);
@@ -297,6 +325,20 @@ public final class GpuTerrainPipeline implements AutoCloseable {
             }
         }
     }
+
+    public boolean isBlockEntitySectionHidden(int slot) {
+        return this.hiZReady && this.blockEntityVisibility.hidden(slot);
+    }
+
+    public void collectBlockEntityVisibility() {
+        if (this.hiZReady) this.blockEntityVisibility.collect();
+    }
+
+    /** The texture is usable only after the final terrain cull of the current frame. */
+    public int hiZTexture() { return this.hiZReady ? this.pyramid : 0; }
+    public int hiZWidth() { return this.screenWidth; }
+    public int hiZHeight() { return this.screenHeight; }
+    public int hiZTopMip() { return this.topMip; }
 
     public void drawLayer(int layer, int mode) {
         if (this.groups != 0) this.arena.drawGpuLayer(mode, this.buffers[3], this.buffers[2], this.buffers[4],
@@ -390,40 +432,12 @@ public final class GpuTerrainPipeline implements AutoCloseable {
     }
 
     private static int program(String name) {
-        String path = "/assets/minecraft/shaders/terrain/" + name + ".comp";
-        String source;
-        // Internal infrastructure, intentionally not overridden by resource packs.
-        try (var stream = GpuTerrainPipeline.class.getResourceAsStream(path)) {
-            if (stream == null) throw new IOException("Missing " + path);
-            source = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new IllegalStateException("Unable to load terrain shader " + name, e);
-        }
-        int shader = GL20C.glCreateShader(GL43C.GL_COMPUTE_SHADER);
-        int program = GL20C.glCreateProgram();
-        boolean linked = false;
-        try {
-            GL20C.glShaderSource(shader, source);
-            GL20C.glCompileShader(shader);
-            if (GL20C.glGetShaderi(shader, GL20C.GL_COMPILE_STATUS) == 0) {
-                throw new IllegalStateException(path + ": " + GL20C.glGetShaderInfoLog(shader));
-            }
-            GL20C.glAttachShader(program, shader);
-            GL20C.glLinkProgram(program);
-            if (GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) == 0) {
-                throw new IllegalStateException(path + ": " + GL20C.glGetProgramInfoLog(program));
-            }
-            GL20C.glDetachShader(program, shader);
-            linked = true;
-            return program;
-        } finally {
-            GL20C.glDeleteShader(shader);
-            if (!linked) GL20C.glDeleteProgram(program);
-        }
+        return GpuRenderProgram.link(name + ".comp", GL43C.GL_COMPUTE_SHADER);
     }
 
     @Override
     public void close() {
+        this.blockEntityVisibility.close();
         for (long fence : this.fences) if (fence != 0) GL32C.glDeleteSync(fence);
         GL15C.glDeleteBuffers(this.readback);
         GL15C.glDeleteBuffers(this.buffers);

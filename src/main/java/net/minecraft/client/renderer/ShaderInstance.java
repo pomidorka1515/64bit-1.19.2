@@ -431,6 +431,11 @@ public class ShaderInstance implements Shader, AutoCloseable {
         }
     }
 
+    /** Reuses the render type's blend contract for a compatible internal program. */
+    public void applyBlendMode() {
+        this.blend.apply();
+    }
+
     public void markDirty() {
         this.dirty = true;
     }

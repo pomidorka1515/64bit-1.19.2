@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -21,9 +22,13 @@ public interface BlockEntityRenderer<T extends BlockEntity> {
         return 64;
     }
 
-    /** Tests the block entity's block-center distance in the camera's exact split-coordinate frame. Block entities are addressed by {@link BlockPos}, so constructing their center from that position preserves X/Z precision. */
+    /** Tests the block center in the camera's exact split-coordinate frame, without allocating a position. */
     default boolean shouldRender(T pBlockEntity, SectorVec3 pCameraPos) {
         BlockPos blockpos = pBlockEntity.getBlockPos();
-        return SectorVec3.fromBlockAndFraction(blockpos.getX(), 0.5D, (double) blockpos.getY() + 0.5D, blockpos.getZ(), 0.5D).relativeTo(pCameraPos).lengthSqr() < (double) this.getViewDistance() * (double) this.getViewDistance();
+        double x = (double) WorldBounds.signedDifferenceAsLong(blockpos.getX(), pCameraPos.blockX()) - pCameraPos.subX() + 0.5D;
+        double y = (double) blockpos.getY() + 0.5D - pCameraPos.y();
+        double z = (double) WorldBounds.signedDifferenceAsLong(blockpos.getZ(), pCameraPos.blockZ()) - pCameraPos.subZ() + 0.5D;
+        int distance = this.getViewDistance();
+        return x * x + y * y + z * z < (double) distance * distance;
     }
 }

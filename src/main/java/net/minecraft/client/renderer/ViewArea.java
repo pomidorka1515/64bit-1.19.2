@@ -238,6 +238,19 @@ public class ViewArea {
     }
 
     @Nullable
+    ChunkRenderDispatcher.RenderChunk getPublishedRenderChunkAt(BlockPos pos) {
+        GridIndex grid = this.gridIndex;
+        if (grid == null) return this.getRenderChunkAt(pos);
+        int y = Mth.intFloorDiv(pos.getY() - this.level.getMinBuildHeight(), 16);
+        if (y < 0 || y >= this.chunkGridSizeY) return null;
+        int x = grid.x.blockOffset(pos, true);
+        if (x < 0) return null;
+        int z = grid.z.blockOffset(pos, false);
+        // Only the render thread calls this; repositionCamera has finished publishing all origins.
+        return z < 0 ? null : this.chunks[(grid.z.slot(z) * this.chunkGridSizeY + y) * this.chunkGridSizeX + grid.x.slot(x)];
+    }
+
+    @Nullable
     protected ChunkRenderDispatcher.RenderChunk getRenderChunkAt(BlockPos pPos) {
         GridIndex grid = this.gridIndex;
         if (grid != null) {

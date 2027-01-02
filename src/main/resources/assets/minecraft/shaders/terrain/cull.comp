@@ -22,6 +22,7 @@ layout(std430, binding = 2) writeonly buffer Offsets { vec4 offsets[]; };
 layout(std430, binding = 3) writeonly buffer Commands { Command commands[]; };
 layout(std430, binding = 4) buffer Counts { uint counts[]; };
 layout(std430, binding = 5) writeonly buffer BlendMasks { uvec4 masks[]; };
+layout(std430, binding = 7) buffer BlockEntityOcclusion { uint hiddenBlockEntities[]; };
 
 uniform uint WalkSize;
 uniform uint BinStart[10];
@@ -32,7 +33,8 @@ uniform mat4 ViewProjection;
 uniform ivec2 ScreenSize;
 uniform int TopMip;
 uniform int Pass; // 0: seed solid depth, 1: final frustum-only, 2: final with Hi-Z
-layout(binding = 0) uniform sampler2D HiZ;
+uniform bool TestBlockEntities;
+#include "hiz_test.glsl"
 
 shared uvec4 blendMask[2];
 shared uint visibleSections;
@@ -47,38 +49,6 @@ bool inFrustum(vec3 lower, vec3 upper) {
     return true;
 }
 
-bool occluded(vec3 lower, vec3 upper) {
-    vec2 lo = vec2(1), hi = vec2(-1);
-    float nearest = 1.0;
-    for (int corner = 0; corner < 8; ++corner) {
-        vec3 p = mix(lower, upper, notEqual(ivec3(corner) & ivec3(1, 2, 4), ivec3(0)));
-        vec4 clip = ViewProjection * vec4(p, 1.0);
-        // A box crossed by the eye/near plane has no bounded screen projection.
-        if (clip.w <= 0.0001 || clip.z <= -clip.w || any(isnan(clip)) || any(isinf(clip))) return false;
-        vec3 ndc = clip.xyz / clip.w;
-        lo = min(lo, ndc.xy);
-        hi = max(hi, ndc.xy);
-        nearest = min(nearest, ndc.z * 0.5 + 0.5);
-    }
-    if (any(greaterThan(lo, vec2(1))) || any(lessThan(hi, vec2(-1)))) return false;
-    // Expand in pixel space before quantizing to cover rasterization and rounding.
-    vec2 extent = vec2(ScreenSize);
-    ivec2 first = clamp(ivec2(floor((max(lo, -1.0) * 0.5 + 0.5) * extent)) - 1, ivec2(0), ScreenSize - 1);
-    ivec2 last = clamp(ivec2(ceil((min(hi, 1.0) * 0.5 + 0.5) * extent)) + 1, ivec2(0), ScreenSize - 1);
-    int span = max(last.x - first.x, last.y - first.y);
-    // Mip 0 covers 4x4 pixels. Choose a level where at most 2x2 texels cover the box.
-    int mip = clamp(findMSB(span) - 1, 0, TopMip);
-    first >>= mip + 2;
-    last >>= mip + 2;
-    float farthest = 0.0;
-    for (int y = first.y; y <= last.y; ++y) {
-        for (int x = first.x; x <= last.x; ++x) {
-            farthest = max(farthest, texelFetch(HiZ, ivec2(x, y), mip).r);
-        }
-    }
-    return nearest > farthest + 0.000002;
-}
-
 void emit(uint layer, uvec4 slice, uint slot) {
     uint bin = layer * 2u + slice.w;
     uint dest = BinStart[bin] + atomicAdd(counts[bin], 1u);
@@ -89,9 +59,17 @@ void processSection(uint lane, uint i) {
     uvec2 entry = walk[i];
     uvec4 origin = sections[entry.x].origin;
     if (origin.w != entry.y) return; // slot recycled since the connectivity walk
+    uint flags = uint(sections[entry.x].lower.w);
+    // Do not use the terrain AABB: it need not contain any block-entity geometry.
+    if (TestBlockEntities && (flags & 2u) != 0u) {
+        vec3 offset = vec3(ivec3(origin.xyz - CameraBlock)) - CameraFraction;
+        if (occluded(ViewProjection, offset - 2.0, offset + 18.0)) {
+            atomicOr(hiddenBlockEntities[entry.x >> 5u], 1u << (entry.x & 31u));
+        }
+    }
     uvec4 solid = sections[entry.x].layers[SOLID];
     if (Pass == 0 && (solid.x == 0u || sections[entry.x].upper.w == 0.0)) return;
-    if (Pass != 0 && sections[entry.x].lower.w == 0.0) return;
+    if (Pass != 0 && (flags & 1u) == 0u) return;
 
     vec3 localLo = sections[entry.x].lower.xyz;
     vec3 localHi = sections[entry.x].upper.xyz;
@@ -113,7 +91,7 @@ void processSection(uint lane, uint i) {
         return;
     }
 
-    bool hidden = Pass == 2 && occluded(lo, hi);
+    bool hidden = Pass == 2 && occluded(ViewProjection, lo, hi);
     if (hidden && !seed) return;
     atomicAdd(visibleSections, 1u);
     if (hidden) return;

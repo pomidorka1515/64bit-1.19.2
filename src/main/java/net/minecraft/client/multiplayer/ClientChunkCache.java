@@ -166,7 +166,12 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     public void updateViewCenter(Int1088 pX, Int1088 pZ) {
-        this.storage.updateIndexOrigin(pX, pZ);
+        Storage current = this.storage;
+        IndexOrigin previous = current.indexOrigin;
+        if (previous.x().equals(pX) && previous.z().equals(pZ)) return;
+        this.invalidateWeatherAtViewEdge(previous.x(), previous.z(), current.chunkRadius);
+        current.updateIndexOrigin(pX, pZ);
+        this.invalidateWeatherAtViewEdge(pX, pZ, current.chunkRadius);
     }
 
     public void updateViewRadius(int pViewDistance) {
@@ -190,7 +195,12 @@ public class ClientChunkCache extends ChunkSource {
             }
 
             this.storage = clientchunkcache$storage;
+            this.invalidateWeatherAtViewEdge(center.x(), center.z(), Math.min(i, j));
         }
+    }
+
+    private void invalidateWeatherAtViewEdge(Int1088 x, Int1088 z, int radius) {
+        if (this.level != null) this.level.invalidateWeatherAtViewEdge(x, z, radius);
     }
 
     private static int calculateStorageRange(int pViewDistance) {
@@ -206,7 +216,9 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     public void onLightUpdate(LightLayer pType, SectionPos pPos) {
-        Minecraft.getInstance().levelRenderer.setSectionDirty(pPos.x(), pPos.y(), pPos.z());
+        var renderer = Minecraft.getInstance().levelRenderer;
+        renderer.invalidateWeatherLight(this.level, pPos);
+        renderer.setSectionDirty(pPos.x(), pPos.y(), pPos.z());
     }
 
     boolean isCurrentChunk(Int1088 x, Int1088 z, @Nullable LevelChunk expected) {

@@ -308,16 +308,22 @@ public class ClientLevel extends Level {
 
     public void unload(LevelChunk pChunk) {
         this.levelRenderer.onTerrainChunkUnloaded(this, pChunk.getPos());
+        this.levelRenderer.invalidateWeatherChunk(this, pChunk.getPos());
         pChunk.clearAllBlockEntities();
         this.chunkSource.getLightEngine().enableLightSources(pChunk.getPos(), false);
         this.entityStorage.stopTicking(pChunk.getPos());
     }
 
     public void onChunkLoaded(ChunkPos pChunkPos) {
+        this.levelRenderer.invalidateWeatherChunk(this, pChunkPos);
         this.tintCaches.forEach((p_194154_, p_194155_) -> {
             p_194155_.invalidateForChunk(pChunkPos.x(), pChunkPos.z());
         });
         this.entityStorage.startTicking(pChunkPos);
+    }
+
+    void invalidateWeatherAtViewEdge(Int1088 x, Int1088 z, int radius) {
+        if (this.levelRenderer != null) this.levelRenderer.invalidateWeatherViewEdge(this, x, z, radius);
     }
 
     public void clearTintCaches() {
@@ -602,6 +608,7 @@ public class ClientLevel extends Level {
     }
 
     public void setBlocksDirty(BlockPos pBlockPos, BlockState pOldState, BlockState pNewState) {
+        this.levelRenderer.invalidateWeatherColumn(this, pBlockPos);
         this.levelRenderer.setBlockDirty(pBlockPos, pOldState, pNewState);
     }
 

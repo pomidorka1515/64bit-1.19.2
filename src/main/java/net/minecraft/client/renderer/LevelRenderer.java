@@ -162,7 +162,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private static final double CEILED_SECTION_DIAGONAL = Math.ceil(Math.sqrt(3.0D) * 16.0D);
     private static final int MIN_FOG_DISTANCE = 32;
     private static final int RAIN_RADIUS = 10;
-    private static final int RAIN_DIAMETER = 21;
+    private static final int RAIN_DIAMETER = 2 * RAIN_RADIUS + 1;
+    private static final int FAST_RAIN_RADIUS = 5;
     private static final int TRANSPARENT_SORT_COUNT = 15;
     private static final boolean DISABLE_TERRAIN_HIZ = Boolean.getBoolean("minecraft.disableTerrainHiZ");
     private static final boolean DISABLE_GPU_MODELS = Boolean.getBoolean("minecraft.disableGpuModels");
@@ -269,6 +270,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final float[] rainSizeZ = new float[1024];
     private final RandomSource weatherRandom = RandomSource.create(0L);
     private final BlockPos.MutableBlockPos weatherSample = new BlockPos.MutableBlockPos();
+    private final WeatherColumnCache weatherCache = new WeatherColumnCache();
+    @Nullable private GpuWeatherRenderer gpuWeather;
     private final BlockPos.MutableBlockPos dirtyTerrainTileLookup = new BlockPos.MutableBlockPos();
     private final Int1088[] weatherColumnsX = new Int1088[RAIN_DIAMETER];
     private final Int1088[] weatherColumnsZ = new Int1088[RAIN_DIAMETER];
@@ -296,13 +299,49 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private void renderSnowAndRain(LightTexture pLightTexture, float pPartialTick, double pCamX, double pCamY, double pCamZ) {
-        float f = this.minecraft.level.getRainLevel(pPartialTick);
-        if (!(f <= 0.0F)) {
+        ClientLevel level = this.minecraft.level;
+        float rainLevel = level.getRainLevel(pPartialTick);
+        if (rainLevel <= 0.0F) return;
+
+        int radius = Minecraft.useFancyGraphics() ? RAIN_RADIUS : FAST_RAIN_RADIUS;
+        SectorVec3 exactCamera = this.minecraft.gameRenderer.getMainCamera().exactPosition();
+        CameraRelativePosition camera = this.exactRenderCamera != null ? this.exactRenderCamera
+                : CameraRelativePosition.of(exactCamera != null ? exactCamera : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ));
+        ShaderInstance shader = this.minecraft.gameRenderer.getShader("weather");
+        // Preserve the legacy clamped geometry at the literal edges of the wide world.
+        if (shader == null || !hasWeatherRoom(camera.baseX(), radius) || !hasWeatherRoom(camera.baseZ(), radius)
+                || camera.baseY() < Integer.MIN_VALUE + radius || camera.baseY() > Integer.MAX_VALUE - radius) {
+            this.renderSnowAndRainLegacy(pLightTexture, pPartialTick, level, rainLevel, camera, radius);
+            return;
+        }
+
+        if (this.gpuWeather == null) this.gpuWeather = new GpuWeatherRenderer(this.weatherCache);
+        int rainTexture = this.minecraft.getTextureManager().getTexture(RAIN_LOCATION).getId();
+        int snowTexture = this.minecraft.getTextureManager().getTexture(SNOW_LOCATION).getId();
+        pLightTexture.turnOnLightLayer();
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(Minecraft.useShaderTransparency());
+        try {
+            this.gpuWeather.draw(level, camera, radius, this.ticks, pPartialTick, rainLevel,
+                    shader, rainTexture, snowTexture, RenderSystem.getShaderTexture(2));
+        } finally {
+            RenderSystem.enableCull();
+            RenderSystem.disableBlend();
+            pLightTexture.turnOffLightLayer();
+        }
+    }
+
+    private static boolean hasWeatherRoom(Int1088 base, int radius) {
+        return WorldBounds.clampMinBlockOffset(base, -radius) == -radius && WorldBounds.clampMaxBlockOffset(base, radius) == radius;
+    }
+
+    private void renderSnowAndRainLegacy(LightTexture pLightTexture, float pPartialTick, ClientLevel level, float f,
+                                         CameraRelativePosition weatherCamera, int l) {
+        if (f > 0.0F) {
             pLightTexture.turnOnLightLayer();
-            ClientLevel level = this.minecraft.level;
-            SectorVec3 exactCamera = this.minecraft.gameRenderer.getMainCamera().exactPosition();
-            CameraRelativePosition weatherCamera = this.exactRenderCamera != null ? this.exactRenderCamera
-                    : CameraRelativePosition.of(exactCamera != null ? exactCamera : SectorVec3.fromApproximate(pCamX, pCamY, pCamZ));
             Int1088 i = weatherCamera.baseX();
             int j = weatherCamera.baseY();
             Int1088 k = weatherCamera.baseZ();
@@ -312,7 +351,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.enableDepthTest();
-            int l = Minecraft.useFancyGraphics() ? RAIN_RADIUS : 5;
 
             RenderSystem.depthMask(Minecraft.useShaderTransparency());
             int i1 = -1;
@@ -488,6 +526,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public void close() {
         this.finishTerrainWalk();
+        this.closeGpuWeather();
         this.closeGpuTerrain();
         if (this.viewArea != null) {
             this.viewArea.releaseAllBuffers();
@@ -563,6 +602,31 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
+    public void invalidateWeatherColumn(ClientLevel level, BlockPos pos) {
+        if (this.level == level && this.gpuWeather != null) this.weatherCache.invalidateColumn(pos.getX(), pos.getZ());
+    }
+
+    public void invalidateWeatherChunk(ClientLevel level, ChunkPos pos) {
+        // The biome zoom can select samples from a neighboring chunk.
+        if (this.level == level && this.gpuWeather != null) this.weatherCache.invalidateChunk(pos, 2);
+    }
+
+    public void invalidateWeatherLight(ClientLevel level, SectionPos pos) {
+        if (this.level == level && this.gpuWeather != null) this.weatherCache.invalidateChunk(pos.chunk(), 0);
+    }
+
+    public void invalidateWeatherViewEdge(ClientLevel level, Int1088 centerX, Int1088 centerZ, int radius) {
+        if (this.level == level && this.gpuWeather != null) this.weatherCache.invalidateAtViewEdge(centerX, centerZ, radius);
+    }
+
+    private void closeGpuWeather() {
+        this.weatherCache.invalidate();
+        if (this.gpuWeather != null) {
+            this.gpuWeather.close();
+            this.gpuWeather = null;
+        }
+    }
+
     private void closeGpuTerrain() {
         if (this.gpuModels != null) {
             this.gpuModels.close();
@@ -581,6 +645,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     public void onResourceManagerReload(ResourceManager pResourceManager) {
+        this.closeGpuWeather();
         this.builtInTerrainShaders = usesBuiltInTerrainShaders(pResourceManager);
         this.builtInModelShaders = this.builtInTerrainShaders && usesBuiltInModelShaders(pResourceManager);
         if (this.gpuModels != null) {
@@ -835,6 +900,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public void setLevel(@Nullable ClientLevel pLevel) {
         this.finishTerrainWalk();
+        this.closeGpuWeather();
         this.lastCameraBlockX = null;
         this.lastCameraChunkY = Integer.MIN_VALUE;
         this.lastCameraBlockZ = null;

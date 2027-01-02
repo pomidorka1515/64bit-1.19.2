@@ -70,6 +70,7 @@ import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import org.lwjgl.opengl.GL20C;
 import org.slf4j.Logger;
 
 @OnlyIn(Dist.CLIENT)
@@ -695,6 +696,30 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             this.shaders.put(shaderinstance.getName(), shaderinstance);
             p_234225_.getSecond().accept(shaderinstance);
         });
+
+        this.loadWeatherShader(pResourceManager);
+    }
+
+    private void loadWeatherShader(ResourceManager resources) {
+        if (Boolean.getBoolean("minecraft.disableGpuWeather")) return;
+        // A pack that changes particle rendering should still control precipitation via the legacy path.
+        for (String path : List.of("core/particle.json", "core/particle.vsh", "core/particle.fsh", "include/fog.glsl",
+                "core/weather.json", "core/weather.vsh", "core/weather.fsh")) {
+            if (!resources.getResource(new ResourceLocation("shaders/" + path))
+                    .map(resource -> resource.sourcePackId().equals("Default")).orElse(false)) return;
+        }
+
+        try {
+            ShaderInstance shader = new ShaderInstance(resources, "weather", DefaultVertexFormat.POSITION);
+            if (GL20C.glGetProgrami(shader.getId(), GL20C.GL_LINK_STATUS) == 0 || !GpuWeatherRenderer.hasUniforms(shader)) {
+                shader.close();
+                LOGGER.warn("GPU weather shader failed to link or is missing uniforms; using legacy weather rendering");
+            } else {
+                this.shaders.put(shader.getName(), shader);
+            }
+        } catch (IOException failure) {
+            LOGGER.warn("Unable to load GPU weather shader; using legacy weather rendering", failure);
+        }
     }
 
     private void shutdownShaders() {

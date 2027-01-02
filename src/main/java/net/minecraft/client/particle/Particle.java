@@ -2,7 +2,6 @@ package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -10,15 +9,15 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.SectorBlockCollisions;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.SectorAABB;
-import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -26,8 +25,15 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class Particle {
-    private static final AABB INITIAL_AABB = new AABB(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D);
     private static final double MAXIMUM_COLLISION_VELOCITY_SQUARED = Mth.square(100.0D);
+    private static final ThreadLocal<PositionScratch> POSITION_SCRATCH = ThreadLocal.withInitial(PositionScratch::new);
+
+    // Used only for leaf calculations or copied by the collision iterator before it calls into the world.
+    private static final class PositionScratch {
+        final SectorVec3.Offset old = new SectorVec3.Offset();
+        final SectorVec3.Offset current = new SectorVec3.Offset();
+        final Vector3f render = new Vector3f();
+    }
 
     /**
      * Particle providers still have Mojang's double-coordinate signature. The engine installs the exact spawn coordinate here while invoking one, so a provider can keep its vanilla constructor shape without ever receiving a lossy
@@ -44,9 +50,7 @@ public abstract class Particle {
     private SectorVec3 cachedOldPosition;
     private double cachedX, cachedY, cachedZ;
     private double cachedOldX, cachedOldY, cachedOldZ;
-    private BlockPos.MutableBlockPos queryPosition;
     private BlockPos cachedBlockPosition;
-    private Vector3f renderPosition;
     protected double xo;
     protected double yo;
     protected double zo;
@@ -56,7 +60,8 @@ public abstract class Particle {
     protected double xd;
     protected double yd;
     protected double zd;
-    private AABB bb = INITIAL_AABB;
+    private double minX, minY, minZ, maxX, maxY, maxZ;
+    private AABB boundingBoxSnapshot;
     protected boolean onGround;
     protected boolean hasPhysics = true;
     private boolean stoppedByCollision;
@@ -99,19 +104,25 @@ public abstract class Particle {
 
     /** Invokes a vanilla-shaped particle constructor at an exact world position. */
     public static <T extends Particle> T createAt(SectorVec3 position, Supplier<T> factory) {
-        if (position == null) throw new NullPointerException("position");
         if (factory == null) throw new NullPointerException("factory");
-        SectorVec3 previous = SPAWN_POSITION.get();
-        SPAWN_POSITION.set(position);
+        SectorVec3 previous = pushSpawnPosition(position);
         try {
             return factory.get();
         } finally {
-            if (previous == null) {
-                SPAWN_POSITION.remove();
-            } else {
-                SPAWN_POSITION.set(previous);
-            }
+            restoreSpawnPosition(previous);
         }
+    }
+
+    static SectorVec3 pushSpawnPosition(SectorVec3 position) {
+        if (position == null) throw new NullPointerException("position");
+        SectorVec3 previous = SPAWN_POSITION.get();
+        SPAWN_POSITION.set(position);
+        return previous;
+    }
+
+    static void restoreSpawnPosition(@Nullable SectorVec3 previous) {
+        // Keep the thread-local entry (not the position) for the next spawn.
+        SPAWN_POSITION.set(previous);
     }
 
     public Particle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
@@ -217,45 +228,70 @@ public abstract class Particle {
         return this.cachedOldPosition;
     }
 
-    /** Exact render interpolation, followed by one camera-relative subtraction. */
+    /** Immutable, exact render position for callers that need a world-space value. */
     public final SectorVec3 interpolatedExactPosition(float partialTick) {
         return this.oldExactPosition().lerpTo(this.exactPosition(), (double) partialTick);
     }
 
     /** Returns a small render-space offset. Vec3 is only used after rebasing to the camera. */
     protected final Vec3 cameraRelativePosition(Camera camera, float partialTick) {
-        // Render in the small frame directly. Normalizing three temporary world
-        // positions per particle per frame dwarfed the actual vertex work.
         if (partialTick < 0 || partialTick > 1 || !Float.isFinite(partialTick)) return this.interpolatedExactPosition(partialTick).relativeTo(camera.exactPosition());
-        SectorVec3 old = this.oldExactPosition();
-        SectorVec3 current = this.exactPosition();
+        PositionScratch scratch = this.renderEndpoints();
         SectorVec3 origin = camera.exactPosition();
-        return new Vec3(old.lerpRelativeX(current, partialTick, origin), old.lerpRelativeY(current, partialTick, origin), old.lerpRelativeZ(current, partialTick, origin));
+        return new Vec3(scratch.old.lerpRelativeX(scratch.current, partialTick, origin), lerpRelativeY(scratch, partialTick, origin), scratch.old.lerpRelativeZ(scratch.current, partialTick, origin));
     }
 
     /** Borrowed render-only float coordinates, consumed before rendering another particle. */
     protected final Vector3f cameraRelativeRenderPosition(Camera camera, float partialTick) {
-        if (this.renderPosition == null) this.renderPosition = new Vector3f();
-        if (partialTick < 0 || partialTick > 1 || !Float.isFinite(partialTick)) {
-            Vec3 relative = this.cameraRelativePosition(camera, partialTick);
-            this.renderPosition.set((float) relative.x, (float) relative.y, (float) relative.z);
+        SectorVec3 origin = camera.exactPosition();
+        if (!Float.isFinite(partialTick)) throw new IllegalArgumentException("amount must be finite");
+        PositionScratch scratch = this.renderEndpoints();
+        if (partialTick < 0 || partialTick > 1) {
+            // Extrapolation can run past a world edge even if both endpoints are valid.
+            SectorVec3.Offset old = scratch.old, current = scratch.current;
+            old.move(old.deltaXTo(current) * partialTick, (current.y() - old.y()) * partialTick, old.deltaZTo(current) * partialTick);
+            scratch.render.set((float) old.relativeX(origin), (float) (old.y() - origin.y()), (float) old.relativeZ(origin));
         } else {
-            SectorVec3 old = this.oldExactPosition();
-            SectorVec3 current = this.exactPosition();
-            SectorVec3 origin = camera.exactPosition();
-            this.renderPosition.set((float) old.lerpRelativeX(current, partialTick, origin), (float) old.lerpRelativeY(current, partialTick, origin), (float) old.lerpRelativeZ(current, partialTick, origin));
+            scratch.render.set((float) scratch.old.lerpRelativeX(scratch.current, partialTick, origin), (float) lerpRelativeY(scratch, partialTick, origin), (float) scratch.old.lerpRelativeZ(scratch.current, partialTick, origin));
         }
-        return this.renderPosition;
+        return scratch.render;
+    }
+
+    private PositionScratch renderEndpoints() {
+        PositionScratch scratch = POSITION_SCRATCH.get();
+        scratch.old.set(this.coordinateOrigin, this.xo, this.yo - this.coordinateOrigin.y(), this.zo);
+        this.setCurrentPosition(scratch.current);
+        return scratch;
+    }
+
+    private static double lerpRelativeY(PositionScratch scratch, float partialTick, SectorVec3 origin) {
+        double y = scratch.old.y();
+        return y - origin.y() + (scratch.current.y() - y) * (double) partialTick;
+    }
+
+    private void setCurrentPosition(SectorVec3.Offset position) {
+        position.set(this.coordinateOrigin, this.x, this.y - this.coordinateOrigin.y(), this.z);
     }
 
     /** Exact block address for particle world queries such as fluid and light. */
     protected final BlockPos blockPosition() {
-        if (this.queryPosition == null) this.queryPosition = new BlockPos.MutableBlockPos();
-        this.coordinateOrigin.blockPositionAfterOffset(this.x, this.y - this.coordinateOrigin.y(), this.z, this.queryPosition);
-        // Sounds and other consumers may retain the address. Only replace the
-        // immutable snapshot when a block boundary is actually crossed.
-        if (this.cachedBlockPosition == null || !this.queryPosition.equals(this.cachedBlockPosition)) this.cachedBlockPosition = this.queryPosition.immutable();
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            BlockPos position = this.blockPositionForQuery(scratch.pos());
+            // Sounds and other consumers may retain the address.
+            if (this.cachedBlockPosition == null || !position.equals(this.cachedBlockPosition)) this.cachedBlockPosition = position.immutable();
+        }
         return this.cachedBlockPosition;
+    }
+
+    /** Writes an exact address into caller-owned scratch for synchronous lookups. */
+    protected final BlockPos blockPositionForQuery(BlockPos.MutableBlockPos target) {
+        return this.coordinateOrigin.blockPositionAfterOffset(this.x, this.y - this.coordinateOrigin.y(), this.z, target);
+    }
+
+    protected final FluidState getFluidState() {
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            return this.level.getFluidState(this.blockPositionForQuery(scratch.pos()));
+        }
     }
 
     /** Finds a nearby player using exact split-coordinate distance. */
@@ -264,10 +300,12 @@ public abstract class Particle {
         double radiusSqr = radius * radius;
         Player nearest = null;
         double nearestDistance = radiusSqr;
-        SectorVec3 position = this.exactPosition();
-        for (Player player : this.level.players()) {
+        var players = this.level.players();
+        for (int i = 0, size = players.size(); i < size; ++i) {
+            Player player = players.get(i);
             if (!player.isSpectator()) {
-                double distance = player.exactPositionDistanceToSqr(position);
+                SectorVec3 position = player.sectorPosition();
+                double distance = this.distanceToSqr(position, position.y());
                 if (distance < nearestDistance) {
                     nearestDistance = distance;
                     nearest = player;
@@ -275,6 +313,24 @@ public abstract class Particle {
             }
         }
         return nearest;
+    }
+
+    protected final double distanceToSqr(SectorVec3 other, double y) {
+        SectorVec3.Offset position = POSITION_SCRATCH.get().current;
+        this.setCurrentPosition(position);
+        return Mth.square(position.relativeX(other)) + Mth.square(position.y() - y) + Mth.square(position.relativeZ(other));
+    }
+
+    /** Moves toward an exact target and returns the motion's yaw in radians. */
+    protected final float moveTowards(SectorVec3.Offset target, double fraction) {
+        SectorVec3.Offset position = POSITION_SCRATCH.get().current;
+        this.setCurrentPosition(position);
+        double dx = position.deltaXTo(target) * fraction;
+        double dz = position.deltaZTo(target) * fraction;
+        this.x += dx;
+        this.y += (target.y() - position.y()) * fraction;
+        this.z += dz;
+        return (float) Mth.atan2(-dx, -dz);
     }
 
     /** Spawns a child at this particle's exact world location. */
@@ -289,12 +345,16 @@ public abstract class Particle {
 
     /** Local horizontal fraction within the exact current block, for voxel-shape queries. */
     protected final double localBlockX() {
-        return this.exactPosition().subX();
+        SectorVec3.Offset position = POSITION_SCRATCH.get().current;
+        this.setCurrentPosition(position);
+        return position.subX();
     }
 
     /** Local horizontal fraction within the exact current block, for voxel-shape queries. */
     protected final double localBlockZ() {
-        return this.exactPosition().subZ();
+        SectorVec3.Offset position = POSITION_SCRATCH.get().current;
+        this.setCurrentPosition(position);
+        return position.subZ();
     }
 
     public void remove() {
@@ -305,10 +365,9 @@ public abstract class Particle {
         if (pWidth != this.bbWidth || pHeight != this.bbHeight) {
             this.bbWidth = pWidth;
             this.bbHeight = pHeight;
-            AABB aabb = this.getBoundingBox();
-            double d0 = (aabb.minX + aabb.maxX - (double) pWidth) / 2.0D;
-            double d1 = (aabb.minZ + aabb.maxZ - (double) pWidth) / 2.0D;
-            this.setBoundingBox(new AABB(d0, aabb.minY, d1, d0 + (double) this.bbWidth, aabb.minY + (double) this.bbHeight, d1 + (double) this.bbWidth));
+            double d0 = (this.minX + this.maxX - (double) pWidth) / 2.0D;
+            double d1 = (this.minZ + this.maxZ - (double) pWidth) / 2.0D;
+            this.setBounds(d0, this.minY, d1, d0 + (double) pWidth, this.minY + (double) pHeight, d1 + (double) pWidth);
         }
     }
 
@@ -318,7 +377,7 @@ public abstract class Particle {
         this.z = pZ;
         float f = this.bbWidth / 2.0F;
         float f1 = this.bbHeight;
-        this.setBoundingBox(new AABB(pX - (double) f, pY, pZ - (double) f, pX + (double) f, pY + (double) f1, pZ + (double) f));
+        this.setBounds(pX - (double) f, pY, pZ - (double) f, pX + (double) f, pY + (double) f1, pZ + (double) f);
     }
 
     public void move(double pX, double pY, double pZ) {
@@ -327,18 +386,18 @@ public abstract class Particle {
             double d1 = pY;
             double d2 = pZ;
             if (this.hasPhysics && (pX != 0.0D || pY != 0.0D || pZ != 0.0D) && pX * pX + pY * pY + pZ * pZ < MAXIMUM_COLLISION_VELOCITY_SQUARED) {
-                SectorVec3 position = this.exactPosition();
-                SectorAABB exactBox = SectorAABB.around(position, (double) this.bbWidth, (double) this.bbHeight);
-                SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(position);
-                Vec3 vec3 = Entity.collideSectorBoundingBox((Entity) null, new Vec3(pX, pY, pZ), exactBox, exactBox.toLocalAABB(origin), this.level, List.of(), origin);
-                pX = vec3.x;
-                pY = vec3.y;
-                pZ = vec3.z;
+                SectorVec3.Offset position = POSITION_SCRATCH.get().current;
+                this.setCurrentPosition(position);
+                try (SectorBlockCollisions collisions = SectorBlockCollisions.acquireSweep(this.level, position, this.bbWidth, this.bbHeight, pX, pY, pZ)) {
+                    collisions.resolveSweep();
+                    pX = collisions.motionX();
+                    pY = collisions.motionY();
+                    pZ = collisions.motionZ();
+                }
             }
 
             if (pX != 0.0D || pY != 0.0D || pZ != 0.0D) {
-                this.setBoundingBox(this.getBoundingBox().move(pX, pY, pZ));
-                this.setLocationFromBoundingbox();
+                this.moveBoundingBox(pX, pY, pZ);
             }
 
             if (Math.abs(d1) >= (double) 1.0E-5F && Math.abs(pY) < (double) 1.0E-5F) {
@@ -356,16 +415,27 @@ public abstract class Particle {
         }
     }
 
+    protected final void moveBoundingBox(double x, double y, double z) {
+        if (this.boundingBoxSnapshot != null && this.boundingBoxSnapshot.getSectorBounds() != null) {
+            // Preserve exact metadata on externally supplied compatibility boxes.
+            this.setBoundingBox(this.boundingBoxSnapshot.move(x, y, z));
+        } else {
+            this.setBounds(this.minX + x, this.minY + y, this.minZ + z, this.maxX + x, this.maxY + y, this.maxZ + z);
+        }
+        this.setLocationFromBoundingbox();
+    }
+
     protected void setLocationFromBoundingbox() {
-        AABB aabb = this.getBoundingBox();
-        this.x = (aabb.minX + aabb.maxX) / 2.0D;
-        this.y = aabb.minY;
-        this.z = (aabb.minZ + aabb.maxZ) / 2.0D;
+        this.x = (this.minX + this.maxX) / 2.0D;
+        this.y = this.minY;
+        this.z = (this.minZ + this.maxZ) / 2.0D;
     }
 
     protected int getLightColor(float pPartialTick) {
-        BlockPos blockpos = this.blockPosition();
-        return this.level.hasChunkAt(blockpos) ? LevelRenderer.getLightColor(this.level, blockpos) : 0;
+        try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+            BlockPos blockpos = this.blockPositionForQuery(scratch.pos());
+            return this.level.hasChunkAt(blockpos) ? LevelRenderer.getLightColor(this.level, blockpos) : 0;
+        }
     }
 
     public boolean isAlive() {
@@ -373,11 +443,23 @@ public abstract class Particle {
     }
 
     public AABB getBoundingBox() {
-        return this.bb;
+        if (this.boundingBoxSnapshot == null) this.boundingBoxSnapshot = new AABB(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+        return this.boundingBoxSnapshot;
     }
 
     public void setBoundingBox(AABB pBb) {
-        this.bb = pBb;
+        this.setBounds(pBb.minX, pBb.minY, pBb.minZ, pBb.maxX, pBb.maxY, pBb.maxZ);
+        this.boundingBoxSnapshot = pBb;
+    }
+
+    private void setBounds(double x0, double y0, double z0, double x1, double y1, double z1) {
+        this.boundingBoxSnapshot = null;
+        this.minX = Math.min(x0, x1);
+        this.minY = Math.min(y0, y1);
+        this.minZ = Math.min(z0, z1);
+        this.maxX = Math.max(x0, x1);
+        this.maxY = Math.max(y0, y1);
+        this.maxZ = Math.max(z0, z1);
     }
 
     public Optional<ParticleGroup> getParticleGroup() {

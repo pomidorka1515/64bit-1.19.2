@@ -59,6 +59,7 @@ public class SuspendedParticle extends TextureSheetParticle {
 
     @OnlyIn(Dist.CLIENT)
     public static class SporeBlossomAirProvider implements ParticleProvider<SimpleParticleType> {
+        private static final Optional<ParticleGroup> GROUP = Optional.of(ParticleGroup.SPORE_BLOSSOM);
         private final SpriteSet sprite;
 
         public SporeBlossomAirProvider(SpriteSet pSprites) {
@@ -69,7 +70,7 @@ public class SuspendedParticle extends TextureSheetParticle {
             SuspendedParticle suspendedparticle =
                     new SuspendedParticle(pLevel, this.sprite, pX, pY, pZ, 0.0D, (double) -0.8F, 0.0D) {
                         public Optional<ParticleGroup> getParticleGroup() {
-                            return Optional.of(ParticleGroup.SPORE_BLOSSOM);
+                            return GROUP;
                         }
                     };
             suspendedparticle.lifetime = Mth.randomBetweenInclusive(pLevel.random, 500, 1000);

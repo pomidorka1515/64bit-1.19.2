@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 
@@ -38,15 +37,16 @@ public class MobAppearanceParticle extends Particle {
     public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
         float f = ((float) this.age + pPartialTicks) / (float) this.lifetime;
         float f1 = 0.05F + 0.5F * Mth.sin(f * (float) Math.PI);
-        PoseStack posestack = new PoseStack();
-        posestack.mulPose(pRenderInfo.rotation());
-        posestack.mulPoseDegrees(Vector3f.XP, 150.0F * f - 60.0F);
-        posestack.scale(-1.0F, -1.0F, 1.0F);
-        posestack.translate(0.0D, (double) -1.101F, 1.5D);
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(this.renderType);
-        this.model.renderToBuffer(posestack, vertexconsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, f1);
-        multibuffersource$buffersource.endBatch();
+        try (ParticleRenderPose pose = ParticleRenderPose.acquire()) {
+            pose.mulPose(pRenderInfo.rotation());
+            pose.mulPoseDegrees(Vector3f.XP, 150.0F * f - 60.0F);
+            pose.scale(-1.0F, -1.0F, 1.0F);
+            pose.translate(0.0D, (double) -1.101F, 1.5D);
+            MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+            VertexConsumer vertices = buffers.getBuffer(this.renderType);
+            this.model.renderToBuffer(pose, vertices, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, f1);
+            buffers.endBatch();
+        }
     }
 
     @OnlyIn(Dist.CLIENT)

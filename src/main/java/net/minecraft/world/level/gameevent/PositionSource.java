@@ -14,4 +14,9 @@ public interface PositionSource {
     Optional<SectorVec3> exactPosition(Level level);
 
     PositionSourceType<?> getType();
+
+    /** Optional fast path for consumers that do not need to retain a position. */
+    interface Sampled extends PositionSource {
+        boolean samplePosition(Level level, SectorVec3.Offset target);
+    }
 }

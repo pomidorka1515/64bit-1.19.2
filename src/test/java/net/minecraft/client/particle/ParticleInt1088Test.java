@@ -8,13 +8,109 @@ import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Camera;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Int1088;
+import net.minecraft.world.level.gameevent.BlockPositionSource;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class ParticleInt1088Test {
     private static volatile double allocationSink;
+
+    @Test
+    void shriekAndVibrationRenderBothFacesWithoutTemporaryVertices() {
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        bean.setThreadAllocatedMemoryEnabled(true);
+        Int1088 base = Int1088.ONE.shiftLeftSaturated(1024);
+        SectorVec3 spawn = SectorVec3.fromBlockAndFraction(base, 0.75, 64.5, base, 0.25);
+        Camera camera = new Camera() {{ setPosition(spawn); }};
+        ShriekParticle shriek = Particle.createAt(spawn, () -> new ShriekParticle(null, 0, 64.5, 0, 0) {
+            protected float getU0() { return 0; }
+            protected float getU1() { return 1; }
+            protected float getV0() { return 0; }
+            protected float getV1() { return 1; }
+        });
+        BlockPositionSource destination = new BlockPositionSource(new BlockPos(base.addSaturated(3), 66, base.addSaturated(-2)));
+        VibrationSignalParticle vibration = Particle.createAt(spawn, () -> new VibrationSignalParticle(null, 0, 64.5, 0, destination, 32) {
+            protected float getU0() { return 0; }
+            protected float getU1() { return 1; }
+            protected float getV0() { return 0; }
+            protected float getV1() { return 1; }
+        });
+        CapturedVertices sample = new CapturedVertices();
+        vibration.render(sample, camera, 0.5F);
+        shriek.render(sample, camera, 0.5F);
+        assertEquals(16, sample.completed);
+        CapturedVertices counter = new CapturedVertices() {
+            @Override public VertexConsumer vertex(double x, double y, double z) { return this; }
+        };
+        for (int pass = 0; pass < 3; ++pass) {
+            counter.completed = 0;
+            long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
+            for (int i = 0; i < 50_000; ++i) {
+                vibration.age = i & 31;
+                vibration.tick();
+                vibration.render(counter, camera, 0.5F);
+                shriek.render(counter, camera, 0.5F);
+            }
+            long bytes = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+            assertEquals(800_000, counter.completed);
+            if (pass == 2) {
+                System.out.printf("vibration tick + render + shriek render: %.2f B/step%n", bytes / 50_000.0D);
+                assertTrue(bytes < 50_000 * 2L, "special particle allocations: " + bytes);
+            }
+        }
+    }
+
+    @Test
+    void movementRenderingAndBlockCrossingsDoNotAllocateAfterWarmup() {
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        bean.setThreadAllocatedMemoryEnabled(true);
+        Int1088 base = Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE);
+        SectorVec3 spawn = SectorVec3.fromBlockAndFraction(base, 0.875, 64.5, base, 0.125);
+        Probe particle = Particle.createAt(spawn, Probe::new);
+        Camera camera = new Camera() {{ setPosition(spawn); }};
+        for (int pass = 0; pass < 3; ++pass) {
+            long before = bean.getThreadAllocatedBytes(Thread.currentThread().getId());
+            for (int i = 0; i < 100_000; ++i) {
+                // New endpoints every step, alternating between both sides of a wide carry.
+                double dx = (i & 1) == 0 ? 0.5D : -0.5D;
+                particle.xo = particle.x;
+                particle.yo = particle.y;
+                particle.zo = particle.z;
+                particle.move(dx, 0.0D, -dx);
+                particle.setPos(particle.x, 64 + (i & 8191) / 8192.0D, particle.z);
+                var relative = particle.cameraRelativeRenderPosition(camera, 0.25F);
+                try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                    allocationSink = relative.x() + relative.y() + relative.z() + particle.blockPositionForQuery(scratch.pos()).xLow();
+                }
+            }
+            long bytes = bean.getThreadAllocatedBytes(Thread.currentThread().getId()) - before;
+            if (pass == 2) {
+                System.out.printf("moving particle + render + block crossing: %.2f B/step%n", bytes / 100_000.0D);
+                assertTrue(bytes < 100_000 * 2L, "moving particle allocations: " + bytes);
+            }
+        }
+    }
+
+    @Test
+    void publicBoundingBoxesAreStableSnapshotsWhileMovementKeepsTheirExtents() {
+        Probe particle = new Probe();
+        AABB original = new AABB(-1, 63, -4, 3, 65, 2);
+        particle.setBoundingBox(original);
+        assertSame(original, particle.getBoundingBox());
+        particle.move(0.25, -0.5, 1.0);
+        AABB moved = particle.getBoundingBox();
+        assertEquals(original.move(0.25, -0.5, 1.0), moved);
+        assertSame(moved, particle.getBoundingBox());
+        assertEquals(1.25, particle.x);
+        assertEquals(62.5, particle.y);
+        assertEquals(0.0, particle.z);
+        assertEquals(-1.0, original.minX);
+    }
 
     @Test
     void renderPositionQueriesAllocateNothingAfterTickSnapshotsAreWarm() {
@@ -60,12 +156,16 @@ class ParticleInt1088Test {
                             setPosition(spawn);
                         }
                     };
-            for (float tick : new float[] {0, 0.25F, 0.5F, 1}) {
+            for (float tick : new float[] {-1, 0, 0.25F, 0.5F, 1, 1.5F}) {
                 Vec3 expected = particle.interpolatedExactPosition(tick).relativeTo(spawn);
                 Vec3 actual = particle.cameraRelativePosition(camera, tick);
                 assertEquals(expected.x, actual.x, 1e-12);
                 assertEquals(expected.y, actual.y, 1e-12);
                 assertEquals(expected.z, actual.z, 1e-12);
+                var render = particle.cameraRelativeRenderPosition(camera, tick);
+                assertEquals((float) expected.x, render.x(), 1e-6F);
+                assertEquals((float) expected.y, render.y(), 1e-6F);
+                assertEquals((float) expected.z, render.z(), 1e-6F);
             }
             assertEquals(position.blockPosition(), particle.blockPosition());
             particle.x += 1;

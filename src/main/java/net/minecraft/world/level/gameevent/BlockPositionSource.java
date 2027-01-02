@@ -10,7 +10,7 @@ import net.minecraft.world.phys.SectorVec3;
 
 import java.util.Optional;
 
-public class BlockPositionSource implements PositionSource {
+public class BlockPositionSource implements PositionSource.Sampled {
     public static final Codec<BlockPositionSource> CODEC =
             RecordCodecBuilder.create(p_157710_ -> {
                 return p_157710_
@@ -31,6 +31,12 @@ public class BlockPositionSource implements PositionSource {
     @Override
     public Optional<SectorVec3> exactPosition(Level level) {
         return Optional.of(SectorVec3.fromBlockAndFraction(this.pos.getX(), 0.5D, (double) this.pos.getY() + 0.5D, this.pos.getZ(), 0.5D));
+    }
+
+    @Override
+    public boolean samplePosition(Level level, SectorVec3.Offset target) {
+        target.set(this.pos.getX(), 0.5D, (double) this.pos.getY() + 0.5D, this.pos.getZ(), 0.5D);
+        return true;
     }
 
     public PositionSourceType<?> getType() {

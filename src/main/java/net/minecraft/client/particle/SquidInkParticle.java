@@ -1,6 +1,7 @@
 package net.minecraft.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.FastColor;
 import net.minecraftforge.api.distmarker.Dist;
@@ -30,8 +31,10 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
                 this.setAlpha(1.0F - ((float) this.age - (float) (this.lifetime / 2)) / (float) this.lifetime);
             }
 
-            if (this.level.getBlockState(this.blockPosition()).isAir()) {
-                this.yd -= (double) 0.0074F;
+            try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                if (this.level.getBlockState(this.blockPositionForQuery(scratch.pos())).isAir()) {
+                    this.yd -= (double) 0.0074F;
+                }
             }
         }
     }

@@ -2,6 +2,7 @@ package net.minecraft.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -53,10 +54,12 @@ public class DripParticle extends TextureSheetParticle {
                 this.xd *= (double) 0.98F;
                 this.yd *= (double) 0.98F;
                 this.zd *= (double) 0.98F;
-                BlockPos blockpos = this.blockPosition();
-                FluidState fluidstate = this.level.getFluidState(blockpos);
-                if (fluidstate.getType() == this.type && this.y < (double) ((float) blockpos.getY() + fluidstate.getHeight(this.level, blockpos))) {
-                    this.remove();
+                try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                    BlockPos blockpos = this.blockPositionForQuery(scratch.pos());
+                    FluidState fluidstate = this.level.getFluidState(blockpos);
+                    if (fluidstate.getType() == this.type && this.y < (double) ((float) blockpos.getY() + fluidstate.getHeight(this.level, blockpos))) {
+                        this.remove();
+                    }
                 }
             }
         }

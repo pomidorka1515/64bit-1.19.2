@@ -2,7 +2,6 @@ package net.minecraft.client.particle;
 
 import com.google.common.collect.EvictingQueue;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -291,13 +290,16 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     public void createTrackingEmitter(Entity pEntity, ParticleOptions pParticleData) {
-        SectorVec3 exactPosition = pEntity.sectorPosition();
-        this.trackingEmitters.add(Particle.createAt(exactPosition, () -> new TrackingEmitter(this.level, pEntity, pParticleData)));
+        this.createTrackingEmitter(pEntity, pParticleData, 3);
     }
 
     public void createTrackingEmitter(Entity pEntity, ParticleOptions pData, int pLifetime) {
-        SectorVec3 exactPosition = pEntity.sectorPosition();
-        this.trackingEmitters.add(Particle.createAt(exactPosition, () -> new TrackingEmitter(this.level, pEntity, pData, pLifetime)));
+        SectorVec3 previous = Particle.pushSpawnPosition(pEntity.sectorPosition());
+        try {
+            this.trackingEmitters.add(new TrackingEmitter(this.level, pEntity, pData, pLifetime));
+        } finally {
+            Particle.restoreSpawnPosition(previous);
+        }
     }
 
     /** Creates a particle whose world origin remains split-coordinate exact. */
@@ -318,7 +320,12 @@ public class ParticleEngine implements PreparableReloadListener {
         // small local X/Z frame and retain the exact world origin in Particle.
         // This also covers providers which save constructor coordinates in their
         // own animation fields (portal/enchantment/firework particles).
-        return Particle.createAt(position, () -> provider.createParticle(options, this.level, 0.0D, position.y(), 0.0D, xd, yd, zd));
+        SectorVec3 previous = Particle.pushSpawnPosition(position);
+        try {
+            return provider.createParticle(options, this.level, 0.0D, position.y(), 0.0D, xd, yd, zd);
+        } finally {
+            Particle.restoreSpawnPosition(previous);
+        }
     }
 
     public void add(Particle pEffect) {
@@ -334,22 +341,18 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     public void tick() {
-        this.particles.forEach((p_107349_, p_107350_) -> {
-            this.level.getProfiler().push(p_107349_.toString());
-            this.tickParticleList(p_107350_);
+        for (ParticleRenderType type : this.particles.keySet()) {
+            this.level.getProfiler().push(type.toString());
+            this.tickParticleList(this.particles.get(type));
             this.level.getProfiler().pop();
-        });
+        }
         if (!this.trackingEmitters.isEmpty()) {
-            List<TrackingEmitter> list = Lists.newArrayList();
-
-            for (TrackingEmitter trackingemitter : this.trackingEmitters) {
+            Iterator<TrackingEmitter> emitters = this.trackingEmitters.iterator();
+            while (emitters.hasNext()) {
+                TrackingEmitter trackingemitter = emitters.next();
                 trackingemitter.tick();
-                if (!trackingemitter.isAlive()) {
-                    list.add(trackingemitter);
-                }
+                if (!trackingemitter.isAlive()) emitters.remove();
             }
-
-            this.trackingEmitters.removeAll(list);
         }
 
         Particle particle;
@@ -359,7 +362,7 @@ public class ParticleEngine implements PreparableReloadListener {
                         .computeIfAbsent(
                                 particle.getRenderType(),
                                 p_107347_ -> {
-                                    return EvictingQueue.create(16384);
+                                    return EvictingQueue.create(MAX_PARTICLES_PER_LAYER);
                                 })
                         .add(particle);
             }
@@ -374,10 +377,8 @@ public class ParticleEngine implements PreparableReloadListener {
                 Particle particle = iterator.next();
                 this.tickParticle(particle);
                 if (!particle.isAlive()) {
-                    particle.getParticleGroup()
-                            .ifPresent(p_172289_ -> {
-                                this.updateCount(p_172289_, -1);
-                            });
+                    Optional<ParticleGroup> group = particle.getParticleGroup();
+                    if (group.isPresent()) this.updateCount(group.get(), -1);
                     iterator.remove();
                 }
             }
@@ -408,7 +409,8 @@ public class ParticleEngine implements PreparableReloadListener {
         posestack.mulPoseMatrix(pMatrixStack.last().pose());
         RenderSystem.applyModelViewMatrix();
 
-        for (ParticleRenderType particlerendertype : RENDER_ORDER) {
+        for (int i = 0; i < RENDER_ORDER.size(); ++i) {
+            ParticleRenderType particlerendertype = RENDER_ORDER.get(i);
             Iterable<Particle> iterable = this.particles.get(particlerendertype);
             if (iterable != null) {
                 RenderSystem.setShader(GameRenderer::getParticleShader);
@@ -469,7 +471,7 @@ public class ParticleEngine implements PreparableReloadListener {
                             double d8 = d5 * d2 + p_172274_;
                             double d9 = d6 * d3 + p_172275_;
                             SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(), d7, (double) pPos.getY() + d8, pPos.getZ(), d9);
-                            this.add(Particle.createAt(position, () -> new TerrainParticle(this.level, 0.0D, position.y(), 0.0D, d4 - 0.5D, d5 - 0.5D, d6 - 0.5D, pState, pPos)));
+                            this.add(this.makeTerrainParticle(position, d4 - 0.5D, d5 - 0.5D, d6 - 0.5D, pState, pPos));
                         }
                     }
                 }
@@ -511,7 +513,16 @@ public class ParticleEngine implements PreparableReloadListener {
             }
 
             SectorVec3 position = SectorVec3.fromBlockAndFraction(pPos.getX(), localX, particleY, pPos.getZ(), localZ);
-            this.add(Particle.createAt(position, () -> (new TerrainParticle(this.level, 0.0D, position.y(), 0.0D, 0.0D, 0.0D, 0.0D, blockstate, pPos)).setPower(0.2F).scale(0.6F)));
+            this.add(this.makeTerrainParticle(position, 0.0D, 0.0D, 0.0D, blockstate, pPos).setPower(0.2F).scale(0.6F));
+        }
+    }
+
+    private TerrainParticle makeTerrainParticle(SectorVec3 position, double xd, double yd, double zd, BlockState state, BlockPos block) {
+        SectorVec3 previous = Particle.pushSpawnPosition(position);
+        try {
+            return new TerrainParticle(this.level, 0.0D, position.y(), 0.0D, xd, yd, zd, state, block);
+        } finally {
+            Particle.restoreSpawnPosition(previous);
         }
     }
 

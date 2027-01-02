@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Camera;
@@ -21,12 +20,18 @@ public class ItemPickupParticle extends Particle {
     private final RenderBuffers renderBuffers;
     private final Entity itemEntity;
     private final Entity target;
+    private final SectorVec3.Offset renderPosition = new SectorVec3.Offset();
     private int life;
     private final EntityRenderDispatcher entityRenderDispatcher;
 
     public static ItemPickupParticle create(EntityRenderDispatcher dispatcher, RenderBuffers renderBuffers, ClientLevel level, Entity item, Entity target) {
         SectorVec3 position = exactPosition(item);
-        return Particle.createAt(position, () -> new ItemPickupParticle(dispatcher, renderBuffers, level, item, target, item.getDeltaMovement()));
+        SectorVec3 previous = Particle.pushSpawnPosition(position);
+        try {
+            return new ItemPickupParticle(dispatcher, renderBuffers, level, item, target, item.getDeltaMovement());
+        } finally {
+            Particle.restoreSpawnPosition(previous);
+        }
     }
 
     private static SectorVec3 exactPosition(Entity entity) {
@@ -58,22 +63,19 @@ public class ItemPickupParticle extends Particle {
         f *= f;
         SectorVec3 targetCurrent = exactPosition(this.target);
         SectorVec3 targetOld = oldExactPosition(this.target);
-        targetCurrent = targetCurrent.withY((targetCurrent.y() + this.target.getEyeY()) / 2.0D);
-        SectorVec3 targetPosition = targetOld.lerpTo(targetCurrent, (double) pPartialTicks);
-        SectorVec3 itemPosition = this.exactPosition().lerpTo(targetPosition, (double) f);
-        Vec3 relative = itemPosition.relativeTo(pRenderInfo.exactPosition());
-        MultiBufferSource.BufferSource multibuffersource$buffersource = this.renderBuffers.bufferSource();
-        this.entityRenderDispatcher.render(
-                this.itemEntity,
-                relative.x,
-                relative.y,
-                relative.z,
-                this.itemEntity.getYRot(),
-                pPartialTicks,
-                new PoseStack(),
-                multibuffersource$buffersource,
-                this.entityRenderDispatcher.getPackedLightCoords(this.itemEntity, pPartialTicks));
-        multibuffersource$buffersource.endBatch();
+        double targetY = (targetCurrent.y() + this.target.getEyeY()) / 2.0D;
+        SectorVec3.Offset position = this.renderPosition;
+        position.set(targetOld, targetCurrent.relativeX(targetOld) * pPartialTicks, (targetY - targetOld.y()) * pPartialTicks, targetCurrent.relativeZ(targetOld) * pPartialTicks);
+        SectorVec3 item = this.exactPosition();
+        position.set(item, position.relativeX(item) * f, (position.y() - item.y()) * f, position.relativeZ(item) * f);
+        SectorVec3 camera = pRenderInfo.exactPosition();
+        try (ParticleRenderPose pose = ParticleRenderPose.acquire()) {
+            MultiBufferSource.BufferSource buffers = this.renderBuffers.bufferSource();
+            this.entityRenderDispatcher.render(
+                    this.itemEntity, position.relativeX(camera), position.y() - camera.y(), position.relativeZ(camera),
+                    this.itemEntity.getYRot(), pPartialTicks, pose, buffers, this.entityRenderDispatcher.getPackedLightCoords(this.itemEntity, pPartialTicks));
+            buffers.endBatch();
+        }
     }
 
     public void tick() {

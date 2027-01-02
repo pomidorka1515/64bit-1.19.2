@@ -111,6 +111,74 @@ public final class SectorVec3 {
         return clampFraction(fraction - floor);
     }
 
+    /** Caller-owned scratch for a split point. Copy to an immutable position before retaining it. */
+    public static final class Offset {
+        private Int1088 blockX, blockZ;
+        private double subX, y, subZ;
+
+        public void set(SectorVec3 origin, double dx, double dy, double dz) {
+            this.setMoved(origin.blockX, origin.subX, origin.y, origin.blockZ, origin.subZ, dx, dy, dz);
+        }
+
+        public void move(double dx, double dy, double dz) {
+            this.setMoved(this.blockX, this.subX, this.y, this.blockZ, this.subZ, dx, dy, dz);
+        }
+
+        private void setMoved(Int1088 blockX, double subX, double y, Int1088 blockZ, double subZ, double dx, double dy, double dz) {
+            requireFinite(dy, "dy");
+            requireFinite(y + dy, "normalized y movement");
+            this.set(blockX, subX + (Double.isNaN(dx) ? 0.0D : dx), y + dy, blockZ, subZ + (Double.isNaN(dz) ? 0.0D : dz));
+        }
+
+        /** The horizontal fractions may carry across block boundaries. */
+        public void set(Int1088 blockX, double x, double y, Int1088 blockZ, double z) {
+            if (Double.isInfinite(x)) {
+                blockX = x > 0.0D ? Int1088.MAX : Int1088.MIN;
+                x = x > 0.0D ? Math.nextDown(1.0D) : 0.0D;
+            }
+            if (Double.isInfinite(z)) {
+                blockZ = z > 0.0D ? Int1088.MAX : Int1088.MIN;
+                z = z > 0.0D ? Math.nextDown(1.0D) : 0.0D;
+            }
+            double floorX = Math.floor(x), floorZ = Math.floor(z);
+            this.blockX = normalizedBlock(blockX, floorX);
+            this.subX = normalizedFraction(blockX, this.blockX, x, floorX);
+            this.y = y;
+            this.blockZ = normalizedBlock(blockZ, floorZ);
+            this.subZ = normalizedFraction(blockZ, this.blockZ, z, floorZ);
+        }
+
+        public Int1088 blockX() { return this.blockX; }
+        public Int1088 blockZ() { return this.blockZ; }
+        public double subX() { return this.subX; }
+        public double y() { return this.y; }
+        public double subZ() { return this.subZ; }
+
+        public double relativeX(SectorVec3 origin) {
+            return signedDifference(this.blockX, origin.blockX) + (this.subX - origin.subX);
+        }
+
+        public double relativeZ(SectorVec3 origin) {
+            return signedDifference(this.blockZ, origin.blockZ) + (this.subZ - origin.subZ);
+        }
+
+        public double deltaXTo(Offset target) {
+            return signedDifference(target.blockX, this.blockX) + (target.subX - this.subX);
+        }
+
+        public double deltaZTo(Offset target) {
+            return signedDifference(target.blockZ, this.blockZ) + (target.subZ - this.subZ);
+        }
+
+        public double lerpRelativeX(Offset target, double amount, SectorVec3 origin) {
+            return this.relativeX(origin) + this.deltaXTo(target) * amount;
+        }
+
+        public double lerpRelativeZ(Offset target, double amount, SectorVec3 origin) {
+            return this.relativeZ(origin) + this.deltaZTo(target) * amount;
+        }
+    }
+
     private record Axis(Int1088 block, double fraction) {}
 
     private static Axis normalize(Int1088 block, double fraction) {

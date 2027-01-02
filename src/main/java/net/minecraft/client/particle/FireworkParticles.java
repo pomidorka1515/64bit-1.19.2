@@ -97,7 +97,13 @@ public class FireworkParticles {
             super.tick();
             if (this.trail && this.age < this.lifetime / 2 && (this.age + this.lifetime) % 2 == 0) {
                 SectorVec3 position = this.exactPosition();
-                FireworkParticles.SparkParticle fireworkparticles$sparkparticle = Particle.createAt(position, () -> new FireworkParticles.SparkParticle(this.level, 0.0D, position.y(), 0.0D, 0.0D, 0.0D, 0.0D, this.engine, this.sprites));
+                SectorVec3 previous = Particle.pushSpawnPosition(position);
+                FireworkParticles.SparkParticle fireworkparticles$sparkparticle;
+                try {
+                    fireworkparticles$sparkparticle = new FireworkParticles.SparkParticle(this.level, 0.0D, position.y(), 0.0D, 0.0D, 0.0D, 0.0D, this.engine, this.sprites);
+                } finally {
+                    Particle.restoreSpawnPosition(previous);
+                }
                 fireworkparticles$sparkparticle.setAlpha(0.99F);
                 fireworkparticles$sparkparticle.setColor(this.rCol, this.gCol, this.bCol);
                 fireworkparticles$sparkparticle.age = fireworkparticles$sparkparticle.lifetime / 2;
@@ -131,6 +137,11 @@ public class FireworkParticles {
 
     @OnlyIn(Dist.CLIENT)
     public static class Starter extends NoRenderParticle {
+        private static final int[] DEFAULT_COLORS = {DyeColor.BLACK.getFireworkColor()};
+        private static final double[][] STAR_POINTS = {{0.0D, 1.0D}, {0.3455D, 0.309D}, {0.9511D, 0.309D}, {0.3795918367346939D, -0.12653061224489795D},
+                {0.6122448979591837D, -0.8040816326530612D}, {0.0D, -0.35918367346938773D}};
+        private static final double[][] CREEPER_POINTS = {{0.0D, 0.2D}, {0.2D, 0.2D}, {0.2D, 0.6D}, {0.6D, 0.6D}, {0.6D, 0.2D}, {0.2D, 0.2D},
+                {0.2D, 0.0D}, {0.4D, 0.0D}, {0.4D, -0.6D}, {0.2D, -0.6D}, {0.2D, -0.4D}, {0.0D, -0.4D}};
         private int life;
         private final ParticleEngine engine;
         private ListTag explosions;
@@ -197,7 +208,7 @@ public class FireworkParticles {
                 int[] aint = compoundtag1.getIntArray("Colors");
                 int[] aint1 = compoundtag1.getIntArray("FadeColors");
                 if (aint.length == 0) {
-                    aint = new int[] {DyeColor.BLACK.getFireworkColor()};
+                    aint = DEFAULT_COLORS;
                 }
 
                 switch (fireworkrocketitem$shape) {
@@ -209,24 +220,10 @@ public class FireworkParticles {
                         this.createParticleBall(0.5D, 4, aint, aint1, flag4, flag2);
                         break;
                     case STAR:
-                        this.createParticleShape(
-                                0.5D,
-                                new double[][] {{0.0D, 1.0D}, {0.3455D, 0.309D}, {0.9511D, 0.309D}, {0.3795918367346939D, -0.12653061224489795D}, {0.6122448979591837D, -0.8040816326530612D}, {0.0D, -0.35918367346938773D}},
-                                aint,
-                                aint1,
-                                flag4,
-                                flag2,
-                                false);
+                        this.createParticleShape(0.5D, STAR_POINTS, aint, aint1, flag4, flag2, false);
                         break;
                     case CREEPER:
-                        this.createParticleShape(
-                                0.5D,
-                                new double[][] {{0.0D, 0.2D}, {0.2D, 0.2D}, {0.2D, 0.6D}, {0.6D, 0.6D}, {0.6D, 0.2D}, {0.2D, 0.2D}, {0.2D, 0.0D}, {0.4D, 0.0D}, {0.4D, -0.6D}, {0.2D, -0.6D}, {0.2D, -0.4D}, {0.0D, -0.4D}},
-                                aint,
-                                aint1,
-                                flag4,
-                                flag2,
-                                true);
+                        this.createParticleShape(0.5D, CREEPER_POINTS, aint, aint1, flag4, flag2, true);
                         break;
                     case BURST:
                         this.createParticleBurst(aint, aint1, flag4, flag2);
@@ -255,7 +252,7 @@ public class FireworkParticles {
         private boolean isFarAwayFromCamera() {
             Minecraft minecraft = Minecraft.getInstance();
             SectorVec3 camera = minecraft.gameRenderer.getMainCamera().exactPosition();
-            return this.exactPosition().relativeTo(camera).lengthSqr() >= 256.0D;
+            return this.distanceToSqr(camera, camera.y()) >= 256.0D;
         }
 
         private void createParticle(double pX, double pY, double pZ, double pMotionX, double pMotionY, double pMotionZ, int[] pSparkColors, int[] pSparkColorFades, boolean pHasTrail, boolean pHasTwinkle) {

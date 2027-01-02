@@ -22,7 +22,7 @@ public class BubbleColumnUpParticle extends TextureSheetParticle {
 
     public void tick() {
         super.tick();
-        if (!this.removed && !this.level.getFluidState(this.blockPosition()).is(FluidTags.WATER)) {
+        if (!this.removed && !this.getFluidState().is(FluidTags.WATER)) {
             this.remove();
         }
     }

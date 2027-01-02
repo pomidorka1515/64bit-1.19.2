@@ -3,20 +3,19 @@ package net.minecraft.client.particle;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
-import java.util.Optional;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.SectorVec3;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class VibrationSignalParticle extends TextureSheetParticle {
     private final PositionSource target;
+    private final SectorVec3.Offset targetPosition = new SectorVec3.Offset();
     private float yRot;
     private float yRotO;
     private final Quaternion renderRotation = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
@@ -31,41 +30,19 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
         float f = Mth.sin(((float) this.age + pPartialTicks - ((float) Math.PI * 2F)) * 0.05F) * 2.0F;
         float f1 = Mth.lerp(pPartialTicks, this.yRotO, this.yRot);
-        this.renderSignal(pBuffer, pRenderInfo, pPartialTicks, f1, -1.0472F, f);
-        this.renderSignal(pBuffer, pRenderInfo, pPartialTicks, -(float) Math.PI + f1, 1.0472F, f);
+        Vector3f relative = this.cameraRelativeRenderPosition(pRenderInfo, pPartialTicks);
+        float x = relative.x(), y = relative.y(), z = relative.z();
+        this.renderSignal(pBuffer, pPartialTicks, x, y, z, f1, -1.0472F, f);
+        this.renderSignal(pBuffer, pPartialTicks, x, y, z, -(float) Math.PI + f1, 1.0472F, f);
     }
 
-    private void renderSignal(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks, float yaw, float pitch, float rotation) {
-        Vector3f relative = this.cameraRelativeRenderPosition(pRenderInfo, pPartialTicks);
-        float f = relative.x();
-        float f1 = relative.y();
-        float f2 = relative.z();
+    private void renderSignal(VertexConsumer pBuffer, float pPartialTicks, float x, float y, float z, float yaw, float pitch, float rotation) {
         Quaternion quaternion = this.renderRotation;
         quaternion.set(0.0F, 0.0F, 0.0F, 1.0F);
         quaternion.mul(Vector3f.YP, yaw);
         quaternion.mul(Vector3f.XP, pitch);
         quaternion.mul(Vector3f.YP, rotation);
-        Vector3f vector3f1 = new Vector3f(-1.0F, -1.0F, 0.0F);
-        vector3f1.transform(quaternion);
-        Vector3f[] avector3f = new Vector3f[] {new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)};
-        float f3 = this.getQuadSize(pPartialTicks);
-
-        for (int i = 0; i < 4; ++i) {
-            Vector3f vector3f2 = avector3f[i];
-            vector3f2.transform(quaternion);
-            vector3f2.mul(f3);
-            vector3f2.add(f, f1, f2);
-        }
-
-        float f6 = this.getU0();
-        float f7 = this.getU1();
-        float f4 = this.getV0();
-        float f5 = this.getV1();
-        int j = this.getLightColor(pPartialTicks);
-        pBuffer.vertex((double) avector3f[0].x(), (double) avector3f[0].y(), (double) avector3f[0].z()).uv(f7, f5).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex((double) avector3f[1].x(), (double) avector3f[1].y(), (double) avector3f[1].z()).uv(f7, f4).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex((double) avector3f[2].x(), (double) avector3f[2].y(), (double) avector3f[2].z()).uv(f6, f4).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex((double) avector3f[3].x(), (double) avector3f[3].y(), (double) avector3f[3].z()).uv(f6, f5).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
+        this.renderQuad(pBuffer, pPartialTicks, x, y, z, quaternion);
     }
 
     public int getLightColor(float pPartialTick) {
@@ -80,30 +57,23 @@ public class VibrationSignalParticle extends TextureSheetParticle {
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
-        if (this.age++ >= this.lifetime) {
+        if (this.age++ >= this.lifetime || !this.sampleTarget()) {
             this.remove();
         } else {
-            Optional<SectorVec3> optional = this.target.exactPosition(this.level);
-            if (optional.isEmpty()) {
-                this.remove();
-            } else {
-                // age was already incremented above; include this movement tick.
-                // The final live tick must divide by one, not zero.
-                int i = this.lifetime - this.age + 1;
-                double d0 = 1.0D / (double) i;
-                SectorVec3 targetPosition = optional.get();
-                SectorVec3 currentPosition = this.exactPosition();
-                Vec3 targetRelative = targetPosition.relativeTo(currentPosition);
-                double dx = targetRelative.x * d0;
-                double dy = targetRelative.y * d0;
-                double dz = targetRelative.z * d0;
-                this.x += dx;
-                this.y += dy;
-                this.z += dz;
-                this.yRotO = this.yRot;
-                this.yRot = (float) Mth.atan2(-dx, -dz);
-            }
+            // Age was already incremented. The final live tick divides by one.
+            this.yRotO = this.yRot;
+            this.yRot = this.moveTowards(this.targetPosition, 1.0D / (this.lifetime - this.age + 1));
         }
+    }
+
+    private boolean sampleTarget() {
+        if (this.target instanceof PositionSource.Sampled sampled) {
+            return sampled.samplePosition(this.level, this.targetPosition);
+        }
+        SectorVec3 position = this.target.exactPosition(this.level).orElse(null);
+        if (position == null) return false;
+        this.targetPosition.set(position, 0.0D, 0.0D, 0.0D);
+        return true;
     }
 
     @OnlyIn(Dist.CLIENT)

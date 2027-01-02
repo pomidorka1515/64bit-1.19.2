@@ -243,26 +243,42 @@ public final class SectorAABB {
 
     /** Block range with the same one-block safety margin used by BlockCollisions. */
     public Int1088 minBlockXForCollision() {
-        return this.minBlockX.addSaturated(this.minSubX == 0.0D ? -2L : -1L);
+        return minBlockForCollision(this.minBlockX, this.minSubX);
     }
 
     public Int1088 maxBlockXForCollision() {
-        return this.maxBlockX.addSaturated(this.maxSubX >= 1.0D - EPSILON ? 2L : 1L);
+        return maxBlockForCollision(this.maxBlockX, this.maxSubX);
     }
 
     public int minBlockYForCollision() {
-        return WorldBounds.addSaturated(floorMinusEpsilon(this.minY), -1);
+        return minBlockYForCollision(this.minY);
     }
     public int maxBlockYForCollision() {
-        return WorldBounds.addSaturated(floorPlusEpsilon(this.maxY), 1);
+        return maxBlockYForCollision(this.maxY);
     }
 
     public Int1088 minBlockZForCollision() {
-        return this.minBlockZ.addSaturated(this.minSubZ == 0.0D ? -2L : -1L);
+        return minBlockForCollision(this.minBlockZ, this.minSubZ);
     }
 
     public Int1088 maxBlockZForCollision() {
-        return this.maxBlockZ.addSaturated(this.maxSubZ >= 1.0D - EPSILON ? 2L : 1L);
+        return maxBlockForCollision(this.maxBlockZ, this.maxSubZ);
+    }
+
+    public static Int1088 minBlockForCollision(Int1088 block, double fraction) {
+        return block.addSaturated(fraction == 0.0D ? -2L : -1L);
+    }
+
+    public static Int1088 maxBlockForCollision(Int1088 block, double fraction) {
+        return block.addSaturated(fraction >= 1.0D - EPSILON ? 2L : 1L);
+    }
+
+    public static int minBlockYForCollision(double y) {
+        return WorldBounds.addSaturated(floorMinusEpsilon(y), -1);
+    }
+
+    public static int maxBlockYForCollision(double y) {
+        return WorldBounds.addSaturated(floorPlusEpsilon(y), 1);
     }
 
     /** Exact equivalent of floor(minX), used by fluid and inside-block scans. */

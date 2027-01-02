@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
-public class EntityPositionSource implements PositionSource {
+public class EntityPositionSource implements PositionSource.Sampled {
     public static final Codec<EntityPositionSource> CODEC =
             RecordCodecBuilder.create(p_223664_ -> {
                 return p_223664_
@@ -34,10 +34,12 @@ public class EntityPositionSource implements PositionSource {
                                 });
             });
     private Either<Entity, Either<UUID, Integer>> entityOrUuidOrId;
+    private Entity resolvedEntity;
     final float yOffset;
 
     public EntityPositionSource(Entity pEntity, float pYOffset) {
         this(Either.left(pEntity), pYOffset);
+        this.resolvedEntity = pEntity;
     }
 
     EntityPositionSource(Either<Entity, Either<UUID, Integer>> pEntityOrUuidOrId, float pYOffset) {
@@ -47,10 +49,21 @@ public class EntityPositionSource implements PositionSource {
 
     @Override
     public Optional<SectorVec3> exactPosition(Level level) {
-        if (this.entityOrUuidOrId.left().isEmpty()) {
-            this.resolveEntity(level);
-        }
-        return this.entityOrUuidOrId.left().map(entity -> entity.exactPosition().add(0.0D, (double) this.yOffset, 0.0D));
+        Entity entity = this.getEntity(level);
+        return entity == null ? Optional.empty() : Optional.of(entity.exactPosition().add(0.0D, (double) this.yOffset, 0.0D));
+    }
+
+    @Override
+    public boolean samplePosition(Level level, SectorVec3.Offset target) {
+        Entity entity = this.getEntity(level);
+        if (entity == null) return false;
+        target.set(entity.exactPosition(), 0.0D, (double) this.yOffset, 0.0D);
+        return true;
+    }
+
+    private Entity getEntity(Level level) {
+        if (this.resolvedEntity == null) this.resolveEntity(level);
+        return this.resolvedEntity;
     }
 
     private void resolveEntity(Level pLevel) {
@@ -73,6 +86,7 @@ public class EntityPositionSource implements PositionSource {
                                             pLevel::getEntity));
                         })
                 .ifPresent(p_223654_ -> {
+                    this.resolvedEntity = p_223654_;
                     this.entityOrUuidOrId = Either.left(p_223654_);
                 });
     }

@@ -31,12 +31,74 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorPhysicsOrigin;
 import net.minecraft.world.phys.SectorVec3;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class SectorBlockCollisionsTest {
+    @Test
+    void scalarSweepsMatchImmutableBoxSweepsAtWideCoordinatesAndWorldEdges() {
+        Int1088 seam = Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE);
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, seam, seam.negate(), Int1088.MIN, Int1088.MAX}) {
+            BlockPos solid = new BlockPos(base, 64, base);
+            SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(solid);
+            for (BlockState state : new BlockState[] {Blocks.STONE.defaultBlockState(), Blocks.OAK_SLAB.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState()}) {
+                level.state = state;
+                for (Vec3 offset : new Vec3[] {new Vec3(0, 1.25, 0), new Vec3(-1, 0.25, 0), new Vec3(0, 0.25, 1), new Vec3(0.5, 0, -0.5)}) {
+                    SectorVec3 center = SectorVec3.fromBlockAndFraction(base, 0.5, 64, base, 0.5).add(offset.x, offset.y, offset.z);
+                    SectorVec3.Offset scratch = new SectorVec3.Offset();
+                    scratch.set(center, 0, 0, 0);
+                    SectorPhysicsOrigin origin = SectorPhysicsOrigin.from(center);
+                    SectorAABB box = SectorAABB.around(center, 0.2F, 0.2F);
+                    AABB local = box.toLocalAABB(origin);
+                    for (Vec3 motion : new Vec3[] {new Vec3(0.2, -0.9, -0.1), new Vec3(1, -0.1, 0.25), new Vec3(-0.125, 0.2, -1.25), new Vec3(65, 0, 0)}) {
+                        Vec3 expected;
+                        try (var reference = SectorBlockCollisions.acquire(level, null, box.expandTowards(motion.x, motion.y, motion.z), local.expandTowards(motion), origin, false)) {
+                            reference.collect(List.of());
+                            reference.resolveMovement(motion.x, motion.y, motion.z, local.minX, local.minY, local.minZ, local.maxX, local.maxY, local.maxZ);
+                            expected = new Vec3(reference.motionX(), reference.motionY(), reference.motionZ());
+                        }
+                        try (var sweep = SectorBlockCollisions.acquireSweep(level, scratch, 0.2F, 0.2F, motion.x, motion.y, motion.z)) {
+                            sweep.resolveSweep();
+                            assertEquals(expected, new Vec3(sweep.motionX(), sweep.motionY(), sweep.motionZ()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void movingParticleSweepsDoNotAllocateAfterWarmup() {
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        long thread = Thread.currentThread().getId();
+        Int1088 x = Int1088.ONE.shiftLeftSaturated(1024).subtractSaturated(Int1088.ONE);
+        SingleBlockCollisionGetter level = new SingleBlockCollisionGetter(new BlockPos(x, 64, x));
+        SectorVec3 spawn = SectorVec3.fromBlockAndFraction(x, 0.5, 65.5, x, 0.5);
+        SectorVec3.Offset position = new SectorVec3.Offset();
+        for (int pass = 0; pass < 3; ++pass) {
+            long before = bean.getThreadAllocatedBytes(thread);
+            double motion = 0;
+            for (int i = 0; i < 50_000; ++i) {
+                position.set(spawn, (i & 4095) / 32768.0D, (i & 2047) / 8192.0D, 0.0D);
+                try (var sweep = SectorBlockCollisions.acquireSweep(level, position, 0.2F, 0.2F, 0.05D, -1.0D, 0.05D)) {
+                    sweep.resolveSweep();
+                    motion += sweep.motionY();
+                }
+            }
+            long bytes = bean.getThreadAllocatedBytes(thread) - before;
+            assertTrue(motion > -50_000 && motion < 0, "The moving sweep must actually hit the floor");
+            if (pass == 2) {
+                System.out.printf("moving particle collision: %.2f B/sweep%n", bytes / 50_000.0D);
+                assertTrue(bytes < 50_000 * 2L, "collision allocations: " + bytes);
+            }
+        }
+    }
+
     @Test
     void scopedClearanceScansAllocateLessThanOrdinaryIterators() {
         var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();

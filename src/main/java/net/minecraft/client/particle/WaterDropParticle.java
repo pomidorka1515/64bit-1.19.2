@@ -2,9 +2,9 @@ package net.minecraft.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.world.phys.SectorVec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -45,12 +45,13 @@ public class WaterDropParticle extends TextureSheetParticle {
                 this.zd *= (double) 0.7F;
             }
 
-            BlockPos blockpos = this.blockPosition();
-            SectorVec3 position = this.exactPosition();
-            double d0 =
-                    Math.max(this.level.getBlockState(blockpos).getCollisionShape(this.level, blockpos).max(Direction.Axis.Y, position.subX(), position.subZ()), (double) this.level.getFluidState(blockpos).getHeight(this.level, blockpos));
-            if (d0 > 0.0D && this.y < (double) blockpos.getY() + d0) {
-                this.remove();
+            try (BlockPosScratch scratch = BlockPosScratch.acquire()) {
+                BlockPos blockpos = this.blockPositionForQuery(scratch.pos());
+                double d0 = Math.max(this.level.getBlockState(blockpos).getCollisionShape(this.level, blockpos).max(Direction.Axis.Y, this.localBlockX(), this.localBlockZ()),
+                        (double) this.level.getFluidState(blockpos).getHeight(this.level, blockpos));
+                if (d0 > 0.0D && this.y < (double) blockpos.getY() + d0) {
+                    this.remove();
+                }
             }
         }
     }

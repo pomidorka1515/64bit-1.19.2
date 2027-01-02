@@ -30,7 +30,7 @@ public class BubbleParticle extends TextureSheetParticle {
             this.xd *= (double) 0.85F;
             this.yd *= (double) 0.85F;
             this.zd *= (double) 0.85F;
-            if (!this.level.getFluidState(this.blockPosition()).is(FluidTags.WATER)) {
+            if (!this.getFluidState().is(FluidTags.WATER)) {
                 this.remove();
             }
         }

@@ -35,8 +35,7 @@ public class PortalParticle extends TextureSheetParticle {
     }
 
     public void move(double pX, double pY, double pZ) {
-        this.setBoundingBox(this.getBoundingBox().move(pX, pY, pZ));
-        this.setLocationFromBoundingbox();
+        this.moveBoundingBox(pX, pY, pZ);
     }
 
     public float getQuadSize(float pScaleFactor) {

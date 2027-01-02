@@ -1124,29 +1124,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     private static Vec3 collideSectorSweep(@Nullable Entity entity, double x, double y, double z, AABB localBox, Level level, List<VoxelShape> entityShapes, SectorPhysicsOrigin origin, SectorAABB sweptBox, AABB sweptLocalBox) {
         try (var collisions = SectorBlockCollisions.acquire(level, entity, sweptBox, sweptLocalBox, origin, false)) {
             collisions.collect(entityShapes);
-            double minX = localBox.minX, minY = localBox.minY, minZ = localBox.minZ;
-            double maxX = localBox.maxX, maxY = localBox.maxY, maxZ = localBox.maxZ;
-            if (y != 0.0D) {
-                y = collisions.collide(Direction.Axis.Y, minX, minY, minZ, maxX, maxY, maxZ, y);
-                minY += y;
-                maxY += y;
-            }
-            boolean zFirst = Math.abs(x) < Math.abs(z);
-            if (zFirst && z != 0.0D) {
-                z = safeCollisionDelta(z, collisions.collide(Direction.Axis.Z, minX, minY, minZ, maxX, maxY, maxZ, z));
-                minZ += z;
-                maxZ += z;
-            }
-            if (x != 0.0D) {
-                x = safeCollisionDelta(x, collisions.collide(Direction.Axis.X, minX, minY, minZ, maxX, maxY, maxZ, x));
-                if (!zFirst) {
-                    minX += x;
-                    maxX += x;
-                }
-            }
-            if (!zFirst && z != 0.0D) {
-                z = safeCollisionDelta(z, collisions.collide(Direction.Axis.Z, minX, minY, minZ, maxX, maxY, maxZ, z));
-            }
+            collisions.resolveMovement(x, y, z, localBox.minX, localBox.minY, localBox.minZ, localBox.maxX, localBox.maxY, localBox.maxZ);
+            x = collisions.motionX();
+            y = collisions.motionY();
+            z = collisions.motionZ();
             return x == 0.0D && y == 0.0D && z == 0.0D ? Vec3.ZERO : new Vec3(x, y, z);
         }
     }
@@ -1183,41 +1164,24 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
             boolean flag = Math.abs(d0) < Math.abs(d2);
             if (flag && d2 != 0.0D) {
-                d2 = exactSector ? safeCollisionDelta(d2, Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2)) : Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2);
+                d2 = exactSector ? SectorBlockCollisions.safeCollisionDelta(d2, Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2)) : Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2);
                 if (d2 != 0.0D) {
                     pEntityBB = pEntityBB.move(0.0D, 0.0D, d2);
                 }
             }
 
             if (d0 != 0.0D) {
-                d0 = exactSector ? safeCollisionDelta(d0, Shapes.collide(Direction.Axis.X, pEntityBB, pShapes, d0)) : Shapes.collide(Direction.Axis.X, pEntityBB, pShapes, d0);
+                d0 = exactSector ? SectorBlockCollisions.safeCollisionDelta(d0, Shapes.collide(Direction.Axis.X, pEntityBB, pShapes, d0)) : Shapes.collide(Direction.Axis.X, pEntityBB, pShapes, d0);
                 if (!flag && d0 != 0.0D) {
                     pEntityBB = pEntityBB.move(d0, 0.0D, 0.0D);
                 }
             }
 
             if (!flag && d2 != 0.0D) {
-                d2 = exactSector ? safeCollisionDelta(d2, Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2)) : Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2);
+                d2 = exactSector ? SectorBlockCollisions.safeCollisionDelta(d2, Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2)) : Shapes.collide(Direction.Axis.Z, pEntityBB, pShapes, d2);
             }
 
             return new Vec3(d0, d1, d2);
-        }
-    }
-
-    /**
-     * Vanilla's voxel resolver intentionally keeps a tiny residual at contact. In the sector path the local frame is precise enough to retain it, but clamp a shape result that has crossed the requested direction due to a boundary
-     * round-off. This prevents a full block face from being crossed.
-     */
-    private static double safeCollisionDelta(double requested, double resolved) {
-        // Shapes.collide normally returns a delta on the requested side of zero.
-        // At very large coordinates a local shape can nevertheless leave a tiny
-        // crossed-face result after the X/Z axis has been resolved. Never allow a
-        // resolver result to move farther than requested or to cross the origin
-        // direction; otherwise the second block in a wall can be skipped.
-        if (requested > 0.0D) {
-            return resolved < 0.0D ? 0.0D : Math.min(requested, resolved);
-        } else {
-            return resolved > 0.0D ? 0.0D : Math.max(requested, resolved);
         }
     }
 

@@ -3225,7 +3225,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 Vec3 legacyCameraPosition = camera.getPosition();
                 cameraPosition = SectorVec3.fromApproximate(legacyCameraPosition.x, legacyCameraPosition.y, legacyCameraPosition.z);
             }
-            if (position.relativeTo(cameraPosition).lengthSqr() > 1024.0D || particleStatus == ParticleStatus.MINIMAL) {
+            if (position.distanceToSqr(cameraPosition) > 1024.0D || particleStatus == ParticleStatus.MINIMAL) {
                 return null;
             }
             return this.minecraft.particleEngine.createParticle(options, position, xd, yd, zd);

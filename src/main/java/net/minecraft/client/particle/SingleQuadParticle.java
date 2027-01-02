@@ -45,29 +45,28 @@ public abstract class SingleQuadParticle extends Particle {
             qr = quaternion.r() * w - quaternion.i() * x - quaternion.j() * y - quaternion.k() * z;
         }
 
-        float f4 = this.getQuadSize(pPartialTicks);
-        float x0 = Quaternion.transformX(qi, qj, qk, qr, -1.0F, -1.0F, 0.0F) * f4 + f;
-        float y0 = Quaternion.transformY(qi, qj, qk, qr, -1.0F, -1.0F, 0.0F) * f4 + f1;
-        float z0 = Quaternion.transformZ(qi, qj, qk, qr, -1.0F, -1.0F, 0.0F) * f4 + f2;
-        float x1 = Quaternion.transformX(qi, qj, qk, qr, -1.0F, 1.0F, 0.0F) * f4 + f;
-        float y1 = Quaternion.transformY(qi, qj, qk, qr, -1.0F, 1.0F, 0.0F) * f4 + f1;
-        float z1 = Quaternion.transformZ(qi, qj, qk, qr, -1.0F, 1.0F, 0.0F) * f4 + f2;
-        float x2 = Quaternion.transformX(qi, qj, qk, qr, 1.0F, 1.0F, 0.0F) * f4 + f;
-        float y2 = Quaternion.transformY(qi, qj, qk, qr, 1.0F, 1.0F, 0.0F) * f4 + f1;
-        float z2 = Quaternion.transformZ(qi, qj, qk, qr, 1.0F, 1.0F, 0.0F) * f4 + f2;
-        float x3 = Quaternion.transformX(qi, qj, qk, qr, 1.0F, -1.0F, 0.0F) * f4 + f;
-        float y3 = Quaternion.transformY(qi, qj, qk, qr, 1.0F, -1.0F, 0.0F) * f4 + f1;
-        float z3 = Quaternion.transformZ(qi, qj, qk, qr, 1.0F, -1.0F, 0.0F) * f4 + f2;
+        this.renderQuad(pBuffer, pPartialTicks, f, f1, f2, qi, qj, qk, qr);
+    }
 
-        float f7 = this.getU0();
-        float f8 = this.getU1();
-        float f5 = this.getV0();
-        float f6 = this.getV1();
-        int j = this.getLightColor(pPartialTicks);
-        pBuffer.vertex((double) x0, (double) y0, (double) z0).uv(f8, f6).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex((double) x1, (double) y1, (double) z1).uv(f8, f5).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex((double) x2, (double) y2, (double) z2).uv(f7, f5).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex((double) x3, (double) y3, (double) z3).uv(f7, f6).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
+    protected final void renderQuad(VertexConsumer buffer, float partialTick, float x, float y, float z, Quaternion rotation) {
+        this.renderQuad(buffer, partialTick, x, y, z, rotation.i(), rotation.j(), rotation.k(), rotation.r());
+    }
+
+    private void renderQuad(VertexConsumer buffer, float partialTick, float x, float y, float z, float qi, float qj, float qk, float qr) {
+        float size = this.getQuadSize(partialTick);
+        float u0 = this.getU0(), u1 = this.getU1(), v0 = this.getV0(), v1 = this.getV1();
+        int light = this.getLightColor(partialTick);
+        this.renderCorner(buffer, -1.0F, -1.0F, x, y, z, size, qi, qj, qk, qr, u1, v1, light);
+        this.renderCorner(buffer, -1.0F, 1.0F, x, y, z, size, qi, qj, qk, qr, u1, v0, light);
+        this.renderCorner(buffer, 1.0F, 1.0F, x, y, z, size, qi, qj, qk, qr, u0, v0, light);
+        this.renderCorner(buffer, 1.0F, -1.0F, x, y, z, size, qi, qj, qk, qr, u0, v1, light);
+    }
+
+    private void renderCorner(VertexConsumer buffer, float cx, float cy, float x, float y, float z, float size, float qi, float qj, float qk, float qr, float u, float v, int light) {
+        float vx = Quaternion.transformX(qi, qj, qk, qr, cx, cy, 0.0F) * size + x;
+        float vy = Quaternion.transformY(qi, qj, qk, qr, cx, cy, 0.0F) * size + y;
+        float vz = Quaternion.transformZ(qi, qj, qk, qr, cx, cy, 0.0F) * size + z;
+        buffer.vertex(vx, vy, vz).uv(u, v).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(light).endVertex();
     }
 
     public float getQuadSize(float pScaleFactor) {

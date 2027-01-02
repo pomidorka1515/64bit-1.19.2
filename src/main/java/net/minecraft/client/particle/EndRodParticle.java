@@ -19,8 +19,7 @@ public class EndRodParticle extends SimpleAnimatedParticle {
     }
 
     public void move(double pX, double pY, double pZ) {
-        this.setBoundingBox(this.getBoundingBox().move(pX, pY, pZ));
-        this.setLocationFromBoundingbox();
+        this.moveBoundingBox(pX, pY, pZ);
     }
 
     @OnlyIn(Dist.CLIENT)

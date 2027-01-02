@@ -96,7 +96,7 @@ public abstract class RenderType extends RenderStateShard {
                 return create("entity_cutout", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, rendertype$compositestate);
             });
     private static final BiFunction<ResourceLocation, Boolean, RenderType> ENTITY_CUTOUT_NO_CULL =
-            Util.memoize((p_173233_, p_173234_) -> {
+            memoizeTextureFlag((p_173233_, p_173234_) -> {
                 RenderType.CompositeState rendertype$compositestate =
                         RenderType.CompositeState.builder()
                                 .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
@@ -109,7 +109,7 @@ public abstract class RenderType extends RenderStateShard {
                 return create("entity_cutout_no_cull", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, rendertype$compositestate);
             });
     private static final BiFunction<ResourceLocation, Boolean, RenderType> ENTITY_CUTOUT_NO_CULL_Z_OFFSET =
-            Util.memoize((p_173230_, p_173231_) -> {
+            memoizeTextureFlag((p_173230_, p_173231_) -> {
                 RenderType.CompositeState rendertype$compositestate =
                         RenderType.CompositeState.builder()
                                 .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_Z_OFFSET_SHADER)
@@ -149,7 +149,7 @@ public abstract class RenderType extends RenderStateShard {
                 return create("entity_translucent_cull", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, rendertype$compositestate);
             });
     private static final BiFunction<ResourceLocation, Boolean, RenderType> ENTITY_TRANSLUCENT =
-            Util.memoize((p_173227_, p_173228_) -> {
+            memoizeTextureFlag((p_173227_, p_173228_) -> {
                 RenderType.CompositeState rendertype$compositestate =
                         RenderType.CompositeState.builder()
                                 .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
@@ -162,7 +162,7 @@ public abstract class RenderType extends RenderStateShard {
                 return create("entity_translucent", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, rendertype$compositestate);
             });
     private static final BiFunction<ResourceLocation, Boolean, RenderType> ENTITY_TRANSLUCENT_EMISSIVE =
-            Util.memoize((p_234333_, p_234334_) -> {
+            memoizeTextureFlag((p_234333_, p_234334_) -> {
                 RenderType.CompositeState rendertype$compositestate =
                         RenderType.CompositeState.builder()
                                 .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
@@ -186,7 +186,7 @@ public abstract class RenderType extends RenderStateShard {
                 return create("entity_smooth_cutout", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, rendertype$compositestate);
             });
     private static final BiFunction<ResourceLocation, Boolean, RenderType> BEACON_BEAM =
-            Util.memoize((p_234330_, p_234331_) -> {
+            memoizeTextureFlag((p_234330_, p_234331_) -> {
                 RenderType.CompositeState rendertype$compositestate =
                         RenderType.CompositeState.builder()
                                 .setShaderState(RENDERTYPE_BEACON_BEAM_SHADER)
@@ -843,6 +843,13 @@ public abstract class RenderType extends RenderStateShard {
 
     private static RenderType.CompositeRenderType create(String pName, VertexFormat pFormat, VertexFormat.Mode pMode, int pBufferSize, boolean pAffectsCrumbling, boolean pSortOnUpload, RenderType.CompositeState pState) {
         return new RenderType.CompositeRenderType(pName, pFormat, pMode, pBufferSize, pAffectsCrumbling, pSortOnUpload, pState);
+    }
+
+    /** The flag selects a cache; renderers need no temporary pair key on hits. */
+    private static BiFunction<ResourceLocation, Boolean, RenderType> memoizeTextureFlag(BiFunction<ResourceLocation, Boolean, RenderType> factory) {
+        Function<ResourceLocation, RenderType> enabled = Util.memoize(texture -> factory.apply(texture, true));
+        Function<ResourceLocation, RenderType> disabled = Util.memoize(texture -> factory.apply(texture, false));
+        return (texture, flag) -> (flag ? enabled : disabled).apply(texture);
     }
 
     public void end(BufferBuilder pBuffer, int pCameraX, int pCameraY, int pCameraZ) {

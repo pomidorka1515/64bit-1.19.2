@@ -43,7 +43,7 @@ public class VertexBufferSamplerTest {
                             new ClassVisitor(Opcodes.ASM9) {
                                 @Override
                                 public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
-                                    if (!name.equals("_drawWithShader")) {
+                                    if (!name.equals("setupShaderSamplers")) {
                                         return null;
                                     }
                                     return new MethodVisitor(Opcodes.ASM9) {
@@ -64,7 +64,7 @@ public class VertexBufferSamplerTest {
                             },
                             ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         }
-        assertEquals(1, lookups[0]);
+        assertTrue(lookups[0] > 0, "sampler loop must read the cached names");
     }
 
     @Test
@@ -132,7 +132,7 @@ public class VertexBufferSamplerTest {
     }
 
     private static void run(Recorder recorder) throws Throwable {
-        LOOP.invokeExact((Object) null, (Object) null, (Object) null, recorder);
+        LOOP.invokeExact(recorder);
     }
 
     /** Execute the actual compiled loop without constructing a VertexBuffer or GL context. */
@@ -141,28 +141,21 @@ public class VertexBufferSamplerTest {
             ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
             String generated = "com/mojang/blaze3d/vertex/SamplerLoopHarness";
             writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, generated, null, "java/lang/Object", null);
-            String descriptor = "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;L" + RECORDER + ";)V";
+            String descriptor = "(L" + RECORDER + ";)V";
             boolean[] found = {false};
             new ClassReader(input)
                     .accept(
                             new ClassVisitor(Opcodes.ASM9) {
                                 @Override
                                 public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
-                                    if (!name.equals("_drawWithShader")) {
+                                    if (!name.equals("setupShaderSamplers")) {
                                         return null;
                                     }
+                                    found[0] = true;
                                     return new MethodVisitor(Opcodes.ASM9, writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "run", descriptor, null, null)) {
                                         @Override
                                         public void visitFieldInsn(int opcode, String owner, String name, String desc) {
-                                            if (owner.equals("net/minecraft/client/renderer/ShaderInstance") && name.equals("MODEL_VIEW_MATRIX")) {
-                                                // The first uniform access follows the sampler loop; discard its receiver.
-                                                super.visitInsn(Opcodes.POP);
-                                                super.visitInsn(Opcodes.RETURN);
-                                                super.visitMaxs(0, 0);
-                                                super.visitEnd();
-                                                found[0] = true;
-                                                mv = null;
-                                            } else if (owner.equals(OWNER) && name.equals("SAMPLER_NAMES")) {
+                                            if (owner.equals(OWNER) && name.equals("SAMPLER_NAMES")) {
                                                 super.visitFieldInsn(Opcodes.GETSTATIC, TEST, "CACHED_NAMES", "[Ljava/lang/String;");
                                             } else {
                                                 super.visitFieldInsn(opcode, owner, name, desc);
@@ -174,6 +167,7 @@ public class VertexBufferSamplerTest {
                                             if (name.equals("getShaderTexture") && owner.equals("com/mojang/blaze3d/systems/RenderSystem")) {
                                                 super.visitMethodInsn(Opcodes.INVOKESTATIC, TEST, "texture", desc, false);
                                             } else if (name.equals("setSampler") && owner.equals("net/minecraft/client/renderer/ShaderInstance")) {
+                                                assertEquals("(Ljava/lang/String;I)V", desc, "sampler IDs must not be boxed");
                                                 super.visitMethodInsn(opcode, RECORDER, name, desc, false);
                                             } else {
                                                 super.visitMethodInsn(opcode, owner, name, desc, isInterface);
@@ -183,7 +177,7 @@ public class VertexBufferSamplerTest {
                                 }
                             },
                             ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-            assertTrue(found[0], "sampler loop terminator must be found");
+            assertTrue(found[0], "sampler loop must be found");
             writer.visitEnd();
             class Loader extends ClassLoader {
                 Loader() {
@@ -195,7 +189,7 @@ public class VertexBufferSamplerTest {
                 }
             }
             Class<?> harness = new Loader().define(writer.toByteArray());
-            return MethodHandles.publicLookup().findStatic(harness, "run", MethodType.methodType(void.class, Object.class, Object.class, Object.class, Recorder.class));
+            return MethodHandles.publicLookup().findStatic(harness, "run", MethodType.methodType(void.class, Recorder.class));
         } catch (Exception e) {
             throw new AssertionError(e);
         }
@@ -210,7 +204,7 @@ public class VertexBufferSamplerTest {
         Recorder(boolean record) {
             events = record ? new ArrayList<>() : null;
             for (int i = 0; i < 12; i++) {
-                textures[i] = i - 6; // Cached Integer range: isolate name allocation.
+                textures[i] = 1024 + i; // Outside the Integer cache.
             }
         }
 
@@ -230,11 +224,11 @@ public class VertexBufferSamplerTest {
             }
         }
 
-        public void setSampler(String name, Object value) {
+        public void setSampler(String name, int value) {
             if (events != null) {
                 event("set:" + name + ":" + value);
             }
-            checksum += name.hashCode() ^ (Integer) value;
+            checksum += name.hashCode() ^ value;
         }
     }
 

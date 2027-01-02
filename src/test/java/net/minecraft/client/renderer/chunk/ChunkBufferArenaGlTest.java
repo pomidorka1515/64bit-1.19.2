@@ -7,6 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import com.sun.jna.Library;
@@ -30,6 +31,7 @@ import net.minecraft.world.phys.SectorVec3;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL13C;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
@@ -50,6 +52,57 @@ class ChunkBufferArenaGlTest {
             if (GL.getCapabilities().GL_ARB_indirect_parameters) this.exerciseGpuTerrain(GpuTerrainPipeline.DrawCount.ARB);
             if (GL.getCapabilities().OpenGL46) this.exerciseGpuTerrain(GpuTerrainPipeline.DrawCount.CORE);
         });
+    }
+
+    @Test
+    void numberedSamplersUseShaderTextureSlotsWithoutChangingSamplerOrder() throws Exception {
+        inLlvmPipe(() -> {
+            String name = "sampler_binding_test";
+            String json = """
+                    {"vertex":"sampler_binding_test","fragment":"sampler_binding_test","attributes":["Position"],
+                     "samplers":[{"name":"Unused"},{"name":"Sampler2"},{"name":"Custom"},{"name":"Sampler0"}]}
+                    """;
+            String vertex = "#version 150\nin vec3 Position; void main(){gl_Position=vec4(Position,1);}";
+            String fragment = """
+                    #version 150
+                    uniform sampler2D Sampler2, Custom, Sampler0;
+                    out vec4 fragColor;
+                    void main(){fragColor=texture(Sampler2,vec2(0))+texture(Custom,vec2(0))+texture(Sampler0,vec2(0));}
+                    """;
+            ResourceProvider provider = location -> Optional.of(new Resource("test", () -> new ByteArrayInputStream(
+                    (location.getPath().endsWith(".json") ? json : location.getPath().endsWith(".vsh") ? vertex : fragment).getBytes(StandardCharsets.UTF_8))));
+            int saved0 = RenderSystem.getShaderTexture(0);
+            int saved2 = RenderSystem.getShaderTexture(2);
+            int texture0 = GL11C.glGenTextures();
+            int texture2 = GL11C.glGenTextures();
+            TextureTarget custom = new TextureTarget(8, 8, false, false);
+            try (ShaderInstance shader = new ShaderInstance(provider, name, DefaultVertexFormat.POSITION)) {
+                RenderSystem.setShaderTexture(0, texture0);
+                RenderSystem.setShaderTexture(2, texture2);
+                shader.setSampler("Custom", custom);
+                VertexBuffer.setupShaderSamplers(shader);
+                shader.apply();
+                assertSamplerUnit(0, texture2);
+                assertSamplerUnit(1, custom.getColorTextureId());
+                assertSamplerUnit(2, texture0);
+                shader.clear();
+                assertSamplerUnit(0, 0);
+                assertSamplerUnit(1, 0);
+                assertSamplerUnit(2, 0);
+            } finally {
+                custom.destroyBuffers();
+                RenderSystem.activeTexture(GL13C.GL_TEXTURE0);
+                RenderSystem.setShaderTexture(0, saved0);
+                RenderSystem.setShaderTexture(2, saved2);
+                GL11C.glDeleteTextures(texture0);
+                GL11C.glDeleteTextures(texture2);
+            }
+        });
+    }
+
+    private static void assertSamplerUnit(int unit, int expectedTexture) {
+        RenderSystem.activeTexture(GL13C.GL_TEXTURE0 + unit);
+        assertEquals(expectedTexture, GL11C.glGetInteger(GL11C.GL_TEXTURE_BINDING_2D));
     }
 
     private static void inLlvmPipe(GlTest test) throws Exception {

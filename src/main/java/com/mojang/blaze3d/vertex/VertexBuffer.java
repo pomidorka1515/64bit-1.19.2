@@ -119,11 +119,15 @@ public class VertexBuffer implements AutoCloseable {
         }
     }
 
-    private void _drawWithShader(Matrix4f pModelViewMatrix, Matrix4f pProjectionMatrix, ShaderInstance pShaderInstance) {
-        for (int i = 0; i < 12; ++i) {
-            int j = RenderSystem.getShaderTexture(i);
-            pShaderInstance.setSampler(SAMPLER_NAMES[i], j);
+    /** Updates the numbered samplers without making names or boxing IDs per draw. */
+    public static void setupShaderSamplers(ShaderInstance shader) {
+        for (int i = 0; i < SAMPLER_NAMES.length; ++i) {
+            shader.setSampler(SAMPLER_NAMES[i], RenderSystem.getShaderTexture(i));
         }
+    }
+
+    private void _drawWithShader(Matrix4f pModelViewMatrix, Matrix4f pProjectionMatrix, ShaderInstance pShaderInstance) {
+        setupShaderSamplers(pShaderInstance);
 
         if (pShaderInstance.MODEL_VIEW_MATRIX != null) {
             pShaderInstance.MODEL_VIEW_MATRIX.set(pModelViewMatrix);

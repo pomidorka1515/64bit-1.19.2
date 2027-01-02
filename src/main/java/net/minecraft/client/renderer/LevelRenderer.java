@@ -1911,10 +1911,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         boolean flag = pRenderType != RenderType.translucent();
         ShaderInstance shaderinstance = RenderSystem.getShader();
 
-        for (int i = 0; i < 12; ++i) {
-            int k = RenderSystem.getShaderTexture(i);
-            shaderinstance.setSampler("Sampler" + i, k);
-        }
+        VertexBuffer.setupShaderSamplers(shaderinstance);
 
         if (shaderinstance.MODEL_VIEW_MATRIX != null) {
             shaderinstance.MODEL_VIEW_MATRIX.set(pPoseStack.last().pose());

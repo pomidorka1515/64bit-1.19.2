@@ -20,8 +20,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
 
 import net.minecraft.FileUtil;
 import net.minecraft.client.renderer.chunk.ChunkBufferArena;
@@ -56,9 +54,9 @@ public class ShaderInstance implements Shader, AutoCloseable {
     private static final boolean ALWAYS_REAPPLY = true;
     private static ShaderInstance lastAppliedShader;
     private static int lastProgramId = -1;
-    private final Map<String, Object> samplerMap = Maps.newHashMap();
+    private final Map<String, SamplerBinding> samplerMap = Maps.newHashMap();
     private final List<String> samplerNames = Lists.newArrayList();
-    private final List<Integer> samplerLocations = Lists.newArrayList();
+    private final List<SamplerBinding> samplers = Lists.newArrayList();
     private final List<Uniform> uniforms = Lists.newArrayList();
     private final List<Integer> uniformLocations = Lists.newArrayList();
     private final Map<String, Uniform> uniformMap = Maps.newHashMap();
@@ -87,6 +85,29 @@ public class ShaderInstance implements Shader, AutoCloseable {
     @Nullable public final Uniform GAME_TIME;
     @Nullable public final Uniform CHUNK_OFFSET;
     public final boolean CHUNK_OFFSET_INSTANCE;
+
+    private static final class SamplerBinding {
+        final int location;
+        boolean bound;
+        int textureId;
+        @Nullable Object texture;
+
+        SamplerBinding(int location) {
+            this.location = location;
+        }
+
+        void setTextureId(int textureId) {
+            this.bound = true;
+            this.textureId = textureId;
+            this.texture = null;
+        }
+
+        int resolveTextureId() {
+            if (this.texture instanceof RenderTarget target) return target.getColorTextureId();
+            if (this.texture instanceof AbstractTexture texture) return texture.getId();
+            return this.textureId;
+        }
+    }
 
     public ShaderInstance(ResourceProvider pResourceProvider, String pName, VertexFormat pVertexFormat) throws IOException {
         this.name = pName;
@@ -368,8 +389,8 @@ public class ShaderInstance implements Shader, AutoCloseable {
         lastAppliedShader = null;
         int i = GlStateManager._getActiveTexture();
 
-        for (int j = 0; j < this.samplerLocations.size(); ++j) {
-            if (this.samplerMap.get(this.samplerNames.get(j)) != null) {
+        for (int j = 0; j < this.samplers.size(); ++j) {
+            if (this.samplers.get(j).bound) {
                 GlStateManager._activeTexture('\u84c0' + j);
                 GlStateManager._bindTexture(0);
             }
@@ -390,23 +411,13 @@ public class ShaderInstance implements Shader, AutoCloseable {
 
         int i = GlStateManager._getActiveTexture();
 
-        for (int j = 0; j < this.samplerLocations.size(); ++j) {
-            String s = this.samplerNames.get(j);
-            if (this.samplerMap.get(s) != null) {
-                int k = Uniform.glGetUniformLocation(this.programId, s);
-                Uniform.uploadInteger(k, j);
+        for (int j = 0; j < this.samplers.size(); ++j) {
+            SamplerBinding sampler = this.samplers.get(j);
+            if (sampler.bound) {
+                Uniform.uploadInteger(sampler.location, j);
                 RenderSystem.activeTexture('\u84c0' + j);
                 RenderSystem.enableTexture();
-                Object object = this.samplerMap.get(s);
-                int l = -1;
-                if (object instanceof RenderTarget) {
-                    l = ((RenderTarget) object).getColorTextureId();
-                } else if (object instanceof AbstractTexture) {
-                    l = ((AbstractTexture) object).getId();
-                } else if (object instanceof Integer) {
-                    l = (Integer) object;
-                }
-
+                int l = sampler.resolveTextureId();
                 if (l != -1) {
                     RenderSystem.bindTexture(l);
                 }
@@ -415,8 +426,8 @@ public class ShaderInstance implements Shader, AutoCloseable {
 
         GlStateManager._activeTexture(i);
 
-        for (Uniform uniform : this.uniforms) {
-            uniform.upload();
+        for (int j = 0, count = this.uniforms.size(); j < count; ++j) {
+            this.uniforms.get(j).upload();
         }
     }
 
@@ -438,24 +449,17 @@ public class ShaderInstance implements Shader, AutoCloseable {
 
     private void updateLocations() {
         RenderSystem.assertOnRenderThread();
-        IntList intlist = new IntArrayList();
-
         for (int i = 0; i < this.samplerNames.size(); ++i) {
             String s = this.samplerNames.get(i);
             int j = Uniform.glGetUniformLocation(this.programId, s);
             if (j == -1) {
                 LOGGER.warn("Shader {} could not find sampler named {} in the specified shader program.", this.name, s);
-                this.samplerMap.remove(s);
-                intlist.add(i);
             } else {
-                this.samplerLocations.add(j);
+                SamplerBinding sampler = this.samplerMap.computeIfAbsent(s, name -> new SamplerBinding(j));
+                this.samplers.add(sampler);
             }
         }
-
-        for (int l = intlist.size() - 1; l >= 0; --l) {
-            int i1 = intlist.getInt(l);
-            this.samplerNames.remove(i1);
-        }
+        this.samplerNames.clear();
 
         for (Uniform uniform : this.uniforms) {
             String s1 = uniform.getName();
@@ -472,17 +476,26 @@ public class ShaderInstance implements Shader, AutoCloseable {
 
     private void parseSamplerNode(JsonElement pJson) {
         JsonObject jsonobject = GsonHelper.convertToJsonObject(pJson, "sampler");
-        String s = GsonHelper.getAsString(jsonobject, "name");
-        if (!GsonHelper.isStringValue(jsonobject, "file")) {
-            this.samplerMap.put(s, (Object) null);
-            this.samplerNames.add(s);
-        } else {
-            this.samplerNames.add(s);
-        }
+        this.samplerNames.add(GsonHelper.getAsString(jsonobject, "name"));
+    }
+
+    public void setSampler(String name, int textureId) {
+        SamplerBinding sampler = this.samplerMap.get(name);
+        if (sampler != null) sampler.setTextureId(textureId);
+        this.markDirty();
     }
 
     public void setSampler(String pName, Object pTextureId) {
-        this.samplerMap.put(pName, pTextureId);
+        if (pTextureId instanceof Integer textureId) {
+            this.setSampler(pName, textureId.intValue());
+            return;
+        }
+        SamplerBinding sampler = this.samplerMap.get(pName);
+        if (sampler != null) {
+            sampler.bound = pTextureId != null;
+            sampler.textureId = -1;
+            sampler.texture = pTextureId;
+        }
         this.markDirty();
     }
 

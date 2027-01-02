@@ -9,6 +9,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.Int1088Math;
 import net.minecraft.core.Registry;
@@ -107,6 +108,13 @@ public class ClientChunkCache extends ChunkSource {
         }
 
         return pLoad ? this.emptyChunk : null;
+    }
+
+    /** Looks up a block's chunk without creating coordinate snapshots, even for a mutable block position. */
+    @Nullable
+    public LevelChunk getChunkAt(BlockPos pos, boolean load) {
+        LevelChunk chunk = this.storage.getChunkAt(pos);
+        return chunk != null ? chunk : load ? this.emptyChunk : null;
     }
 
     public BlockGetter getLevel() {
@@ -303,6 +311,44 @@ public class ClientChunkCache extends ChunkSource {
             long dz = Int1088Math.signedDifferenceAsLong(z, 0, zl, origin.zWords(), 0, origin.z().limbCount());
             if (dz < -this.chunkRadius || dz > this.chunkRadius) return -1;
             return this.localIndex(dx, dz, origin);
+        }
+
+        @Nullable
+        LevelChunk getChunkAt(BlockPos pos) {
+            IndexOrigin origin = this.indexOrigin;
+            long x = (pos.xLow() >>> 4) | (pos.xLimb(1) << 60);
+            long z = (pos.zLow() >>> 4) | (pos.zLimb(1) << 60);
+            long dx = x - origin.x().lowLimb();
+            long dz = z - origin.z().lowLimb();
+            if (dx < -this.chunkRadius || dx > this.chunkRadius || dz < -this.chunkRadius || dz > this.chunkRadius) return null;
+
+            // The low words only nominate a slot. It may contain a stale chunk,
+            // and neither the request nor the center may alias on upper limbs.
+            LevelChunk chunk = this.getChunk(this.localIndex(dx, dz, origin));
+            if (chunk == null) return null;
+            ChunkPos column = chunk.getPos();
+            return column.contains(pos) && matchesOffset(column, origin.x(), dx, true) && matchesOffset(column, origin.z(), dz, false) ? chunk : null;
+        }
+
+        private static boolean matchesOffset(ChunkPos column, Int1088 center, long delta, boolean x) {
+            long low = center.lowLimb();
+            long expected = low + delta;
+            if (center.fitsLong() && (x ? column.xFitsLong() : column.zFitsLong())) {
+                return ((low ^ expected) & (delta ^ expected)) >= 0;
+            }
+            // The low word matched in contains(). Check sign extension and
+            // propagate a carry/borrow across any remaining significant limbs.
+            long carry = (delta >> 63) + (Long.compareUnsigned(expected, low) < 0 ? 1L : 0L);
+            int length = Math.max(center.limbCount(), x ? column.xLimbCount() : column.zLimbCount());
+            long actual = x ? column.xLow() : column.zLow();
+            for (int i = 1; i < length; ++i) {
+                long word = center.limb(i);
+                expected = word + carry;
+                actual = x ? column.xLimb(i) : column.zLimb(i);
+                if (actual != expected) return false;
+                carry = (carry >> 63) + (Long.compareUnsigned(expected, word) < 0 ? 1L : 0L);
+            }
+            return (actual >> 63) == (center.limb(length - 1) >> 63) + carry;
         }
 
         int getIndex(Int1088 pX, Int1088 pZ) {

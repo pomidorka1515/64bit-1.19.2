@@ -362,7 +362,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             return chunk == null ? Blocks.VOID_AIR.defaultBlockState() : chunk.getBlockState(pPos);
         }
 
-        LevelChunk levelchunk = this.getChunk(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()));
+        LevelChunk levelchunk = this.getChunkAt(pPos);
         return levelchunk.getBlockState(pPos);
     }
 

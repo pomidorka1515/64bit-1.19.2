@@ -329,6 +329,16 @@ public class ClientLevel extends Level {
         return true;
     }
 
+    @Override
+    public LevelChunk getChunkAt(BlockPos pos) {
+        return this.chunkSource.getChunkAt(pos, true);
+    }
+
+    @Override
+    public boolean hasChunkAt(BlockPos pos) {
+        return this.chunkSource.getChunkAt(pos, false) != null;
+    }
+
     public int getEntityCount() {
         return this.entityStorage.count();
     }
@@ -398,10 +408,10 @@ public class ClientLevel extends Level {
     }
 
     public void doAnimateTick(Int1088 pPosX, int pPosY, Int1088 pPosZ, int pRange, RandomSource pRandom, @Nullable Block pBlock, BlockPos.MutableBlockPos pBlockPos) {
-        Int1088 i = WorldBounds.addBlockOffset(pPosX, this.random.nextInt(pRange) - this.random.nextInt(pRange));
+        int dx = this.random.nextInt(pRange) - this.random.nextInt(pRange);
         int j = pPosY + this.random.nextInt(pRange) - this.random.nextInt(pRange);
-        Int1088 k = WorldBounds.addBlockOffset(pPosZ, this.random.nextInt(pRange) - this.random.nextInt(pRange));
-        pBlockPos.set(i, j, k);
+        int dz = this.random.nextInt(pRange) - this.random.nextInt(pRange);
+        pBlockPos.set(pPosX, j, pPosZ).move(dx, 0, dz);
         BlockState blockstate = this.getBlockState(pBlockPos);
         blockstate.getBlock().animateTick(blockstate, this, pBlockPos, pRandom);
         FluidState fluidstate = this.getFluidState(pBlockPos);
@@ -416,7 +426,8 @@ public class ClientLevel extends Level {
         }
 
         if (pBlock == blockstate.getBlock()) {
-            this.addParticle(new BlockParticleOption(ParticleTypes.BLOCK_MARKER, blockstate), SectorVec3.fromBlockAndFraction(i, 0.5D, (double) j + 0.5D, k, 0.5D), 0.0D, 0.0D, 0.0D);
+            this.addParticle(new BlockParticleOption(ParticleTypes.BLOCK_MARKER, blockstate),
+                    SectorVec3.fromBlockAndFraction(WorldBounds.addBlockOffset(pPosX, dx), 0.5D, (double) j + 0.5D, WorldBounds.addBlockOffset(pPosZ, dz), 0.5D), 0.0D, 0.0D, 0.0D);
         }
 
         if (!blockstate.isCollisionShapeFullBlock(this, pBlockPos)) {

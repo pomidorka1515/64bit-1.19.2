@@ -44,11 +44,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.thread.ProcessorMailbox;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
@@ -447,8 +445,7 @@ public class ChunkRenderDispatcher {
         }
 
         private boolean doesChunkExistAt(BlockPos pPos) {
-            ChunkPos chunk = pPos.chunkPosition();
-            return ChunkRenderDispatcher.this.level.getChunk(chunk.x(), chunk.z(), ChunkStatus.FULL, false) != null;
+            return ChunkRenderDispatcher.this.level.hasChunkAt(pPos);
         }
 
         public boolean hasAllNeighbors() {

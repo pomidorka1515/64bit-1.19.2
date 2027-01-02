@@ -1,9 +1,13 @@
 package net.minecraft.client.multiplayer;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.sun.management.ThreadMXBean;
+import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
@@ -16,6 +20,8 @@ import org.junit.jupiter.api.Test;
 import sun.misc.Unsafe;
 
 class ClientChunkCacheLookupTest {
+    private static volatile long lookupSink;
+
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
@@ -86,6 +92,83 @@ class ClientChunkCacheLookupTest {
             cache.updateViewCenter(center, center);
             assertLookup(cache, center, center, chunk);
         }
+    }
+
+    @Test
+    void blockLookupHandlesCarriesAndRejectsAliasedCentersAndSlots() throws Exception {
+        ClientChunkCache cache = cache();
+        cache.storage = cache.new Storage(5);
+        for (Int1088 center : centers()) {
+            if (!WorldBounds.isValidChunk(center, center)) continue;
+            cache.updateViewCenter(center, center);
+            for (int offset = -6; offset <= 6; ++offset) {
+                Int1088 x = WorldBounds.addChunkOffset(center, offset);
+                Int1088 z = WorldBounds.addChunkOffset(center, -offset);
+                BlockPos block = new BlockPos(WorldBounds.chunkToBlock(x).addSaturated(15), 64, WorldBounds.chunkToBlock(z));
+                LevelChunk loaded = chunk(x, z);
+                int index = cache.storage.getIndex(x, z);
+                cache.storage.chunks.set(index, loaded);
+                LevelChunk expected = cache.getChunk(x, z, ChunkStatus.FULL, false);
+                assertSame(expected, cache.getChunkAt(block, false));
+                assertSame(expected != null ? expected : cache.getChunk(x, z, ChunkStatus.FULL, true), cache.getChunkAt(block.mutable(), true));
+                cache.storage.chunks.set(index, null);
+            }
+        }
+
+        Int1088 far = Int1088.fromLong(11).shiftLeftSaturated(64);
+        BlockPos ordinary = new BlockPos(0, 0, 0);
+        BlockPos distant = new BlockPos(WorldBounds.chunkToBlock(far), 0, Int1088.ZERO);
+        LevelChunk ordinaryChunk = chunk(Int1088.ZERO, Int1088.ZERO);
+        cache.updateViewCenter(Int1088.ZERO, Int1088.ZERO);
+        cache.storage.chunks.set(0, ordinaryChunk);
+        assertNull(cache.getChunkAt(distant, false));
+        cache.updateViewCenter(far, Int1088.ZERO);
+        assertNull(cache.getChunkAt(ordinary, false));
+        LevelChunk distantChunk = chunk(far, Int1088.ZERO);
+        cache.storage.chunks.set(0, distantChunk);
+        assertSame(distantChunk, cache.getChunkAt(distant, false));
+        assertNull(cache.getChunkAt(ordinary, false));
+    }
+
+    @Test
+    void movingBlockCursorChunkLookupsDoNotAllocate() throws Exception {
+        ThreadMXBean bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        ClientChunkCache cache = cache();
+        cache.storage = cache.new Storage(5);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos() {
+            @Override
+            public Int1088 getX() {
+                throw new AssertionError("boxed X");
+            }
+
+            @Override
+            public Int1088 getZ() {
+                throw new AssertionError("boxed Z");
+            }
+        };
+        for (Int1088 center : new Int1088[] {Int1088.fromLong(250_000), Int1088.ONE.shiftLeftSaturated(1024), WorldBounds.MAX_CHUNK}) {
+            cache.updateViewCenter(center, center);
+            cache.storage.chunks.set(cache.storage.getIndex(center, center), chunk(center, center));
+            Int1088 block = WorldBounds.chunkToBlock(center);
+            for (int i = 0; i < 4; ++i) exerciseBlockLookup(cache, cursor, block);
+            long thread = Thread.currentThread().getId();
+            long before = bean.getThreadAllocatedBytes(thread);
+            exerciseBlockLookup(cache, cursor, block);
+            long bytes = bean.getThreadAllocatedBytes(thread) - before;
+            assertTrue(bytes <= 1024, "bytes per 65536 block lookups: " + bytes);
+            assertEquals(32768L, lookupSink);
+        }
+    }
+
+    private static void exerciseBlockLookup(ClientChunkCache cache, BlockPos.MutableBlockPos cursor, Int1088 block) {
+        long hits = 0;
+        for (int i = 0; i < 65536; ++i) {
+            cursor.set(block, 64, block).move((i & 31) - 16, 0, i >> 5 & 15);
+            if (cache.getChunkAt(cursor, false) != null) ++hits;
+        }
+        lookupSink = hits;
     }
 
     private static void assertLookup(ClientChunkCache cache, Int1088 x, Int1088 z, LevelChunk expected) {

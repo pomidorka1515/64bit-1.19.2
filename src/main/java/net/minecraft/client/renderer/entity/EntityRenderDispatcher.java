@@ -33,7 +33,6 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPosScratch;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Int1088;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -269,27 +268,27 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         SectorVec3 position = pEntity.interpolatedExactPosition(pPartialTicks);
         double d0 = position.y();
         // Radius is renderer-local; enumerate local offsets to avoid endpoint wrap.
-        int i = Mth.floor(position.subX() - (double) f);
-        int j = Mth.floor(position.subX() + (double) f);
+        long minX = WorldBounds.clampMinBlockOffset(position.blockX(), Mth.floor(position.subX() - (double) f));
+        long maxX = WorldBounds.clampMaxBlockOffset(position.blockX(), Mth.floor(position.subX() + (double) f));
         int k = Mth.floor(d0 - (double) f);
         int l = Mth.floor(d0);
-        int i1 = Mth.floor(position.subZ() - (double) f);
-        int j1 = Mth.floor(position.subZ() + (double) f);
+        long minZ = WorldBounds.clampMinBlockOffset(position.blockZ(), Mth.floor(position.subZ() - (double) f));
+        long maxZ = WorldBounds.clampMaxBlockOffset(position.blockZ(), Mth.floor(position.subZ() + (double) f));
         PoseStack.Pose posestack$pose = pMatrixStack.last();
         VertexConsumer vertexconsumer = pBuffer.getBuffer(SHADOW_RENDER_TYPE);
 
-        try (BlockPosScratch sample = BlockPosScratch.acquire();
+        try (BlockPosScratch origin = BlockPosScratch.acquire();
+                BlockPosScratch sample = BlockPosScratch.acquire();
                 BlockPosScratch below = BlockPosScratch.acquire()) {
-            for (int z = i1; z <= j1; ++z) {
-                Int1088 blockZ = position.blockZ().addSaturated(Int1088.fromLong(z));
-                double localZ = shadowOffset(blockZ, position.blockZ(), z, position.subZ());
-                if (Double.isNaN(localZ)) continue;
-                for (int x = i; x <= j; ++x) {
-                    Int1088 blockX = position.blockX().addSaturated(Int1088.fromLong(x));
-                    double localX = shadowOffset(blockX, position.blockX(), x, position.subX());
-                    if (Double.isNaN(localX)) continue;
-                    BlockPos.MutableBlockPos samplePos = sample.pos().set(blockX, k, blockZ);
-                    BlockPos.MutableBlockPos belowPos = below.pos().set(blockX, k, blockZ);
+            BlockPos base = origin.pos().set(position.blockX(), k, position.blockZ());
+            BlockPos.MutableBlockPos samplePos = sample.pos();
+            BlockPos.MutableBlockPos belowPos = below.pos();
+            for (long z = minZ; z <= maxZ; ++z) {
+                double localZ = z - position.subZ();
+                for (long x = minX; x <= maxX; ++x) {
+                    double localX = x - position.subX();
+                    samplePos.setWithOffset(base, x, 0, z);
+                    belowPos.set(samplePos);
                     for (int y = k; y <= l; ++y) {
                         int floorY = WorldBounds.addSaturated(y, -1);
                         renderBlockShadow(posestack$pose, vertexconsumer, pLevel, samplePos.setY(y), belowPos.setY(floorY), localX, localZ, d0, f, pWeight);
@@ -336,10 +335,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 }
             }
         }
-    }
-
-    static double shadowOffset(Int1088 block, Int1088 origin, int offset, double fraction) {
-        return WorldBounds.signedDifferenceAsLong(block, origin) == offset ? (double) offset - fraction : Double.NaN;
     }
 
     private static void shadowVertex(PoseStack.Pose pMatrixEntry, VertexConsumer pBuffer, float pAlpha, float pX, float pY, float pZ, float pTexU, float pTexV) {

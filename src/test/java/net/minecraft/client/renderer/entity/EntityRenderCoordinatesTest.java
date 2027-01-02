@@ -1,11 +1,12 @@
 package net.minecraft.client.renderer.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
@@ -21,7 +22,7 @@ class EntityRenderCoordinatesTest {
     }
 
     @Test
-    void shadowVerticesPreserveFractionsAcrossHighHalvesAndLowWordSeams() {
+    void shadowSamplingUsesExactLocalOffsetsWithoutRepeatingEdgeBlocks() {
         for (Int1088 origin :
                 new Int1088[] {
                         Int1088.ZERO,
@@ -31,14 +32,23 @@ class EntityRenderCoordinatesTest {
                         Int1088.ONE.shiftLeftSaturated(1024),
                         Int1088.ONE.shiftLeftSaturated(1024).negate(),
                         Int1088.of(Long.MAX_VALUE, -123),
-                        Int1088.MIN.add(Int1088.fromLong(8)),
-                        Int1088.MAX.subtract(Int1088.fromLong(8))}) {
-            for (int offset = -4; offset <= 4; ++offset) {
-                assertEquals(offset - 0.75D, EntityRenderDispatcher.shadowOffset(origin.addSaturated(offset), origin, offset, 0.75D));
+                        Int1088.MIN.addSaturated(2),
+                        Int1088.MAX.addSaturated(-2), Int1088.MIN, Int1088.MAX}) {
+            BlockPos base = new BlockPos(origin, 0, origin);
+            BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
+            long min = WorldBounds.clampMinBlockOffset(origin, -4L);
+            long max = WorldBounds.clampMaxBlockOffset(origin, 4L);
+            for (long offset = -4L; offset <= 4L; ++offset) {
+                Int1088 expected = origin.addSaturated(offset);
+                long actual = WorldBounds.signedDifferenceAsLong(expected, origin);
+                assertEquals(actual == offset, offset >= min && offset <= max);
+                if (offset >= min && offset <= max) {
+                    sample.setWithOffset(base, offset, 0, offset);
+                    assertEquals(expected, sample.getX());
+                    assertEquals(expected, sample.getZ());
+                }
             }
         }
-        assertTrue(Double.isNaN(EntityRenderDispatcher.shadowOffset(Int1088.MAX, Int1088.MAX, 1, 0.75D)));
-        assertTrue(Double.isNaN(EntityRenderDispatcher.shadowOffset(Int1088.MIN, Int1088.MIN, -1, 0.75D)));
     }
 
     @Test

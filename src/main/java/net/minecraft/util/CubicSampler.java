@@ -10,12 +10,16 @@ public class CubicSampler {
     private CubicSampler() {}
 
     public static Vec3 gaussianSampleVec3(Vec3 p_130039_, CubicSampler.Vec3Fetcher p_130040_) {
-        long i = Mth.lfloor(p_130039_.x());
-        int j = Mth.floor(p_130039_.y());
-        long k = Mth.lfloor(p_130039_.z());
-        double d0 = p_130039_.x() - (double) i;
-        double d1 = p_130039_.y() - (double) j;
-        double d2 = p_130039_.z() - (double) k;
+        return gaussianSampleVec3(p_130039_.x(), p_130039_.y(), p_130039_.z(), p_130040_);
+    }
+
+    public static Vec3 gaussianSampleVec3(double x, double y, double z, CubicSampler.Vec3Fetcher p_130040_) {
+        long i = Mth.lfloor(x);
+        int j = Mth.floor(y);
+        long k = Mth.lfloor(z);
+        double d0 = x - (double) i;
+        double d1 = y - (double) j;
+        double d2 = z - (double) k;
         double d3 = 0.0D;
         double sumX = 0.0D;
         double sumY = 0.0D;

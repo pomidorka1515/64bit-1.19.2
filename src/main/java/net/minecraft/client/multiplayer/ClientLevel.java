@@ -723,22 +723,52 @@ public class ClientLevel extends Level {
         return new Vec3((double) f2, (double) f3, (double) f4);
     }
 
+    private static final ThreadLocal<BiomeColorWindow> BIOME_COLOR_WINDOW = ThreadLocal.withInitial(BiomeColorWindow::new);
+
     /** Samples only a small local quart window, then adds the full-width quart anchor. */
     public static Vec3 sampleBiomeColors(SectorVec3 position, BiomeColorFetcher fetcher) {
-        Int1088 quartX = position.blockX().shiftRight(2);
-        Int1088 quartZ = position.blockZ().shiftRight(2);
-        Vec3 local = new Vec3(((position.blockX().lowLimb() & 3L) + position.subX() - 2.0D) * 0.25D, (position.y() - 2.0D) * 0.25D, ((position.blockZ().lowLimb() & 3L) + position.subZ() - 2.0D) * 0.25D);
-        // Each of the six coordinates is revisited 36 times by the cubic kernel.
-        // Keep reuse within this call so sampling is reentrant and retains no world state.
-        long firstX = Mth.lfloor(local.x()) - 2L;
-        long firstZ = Mth.lfloor(local.z()) - 2L;
-        Int1088[] samplesX = new Int1088[6];
-        Int1088[] samplesZ = new Int1088[6];
-        for (int i = 0; i < 6; ++i) {
-            samplesX[i] = quartX.addSaturated(firstX + i);
-            samplesZ[i] = quartZ.addSaturated(firstZ + i);
+        BiomeColorWindow window = BIOME_COLOR_WINDOW.get();
+        if (window.fetcher != null) window = new BiomeColorWindow();
+        return window.sample(position, fetcher);
+    }
+
+    /** Reuse only coordinate grids, never biome results: chunks and colors can change. */
+    private static final class BiomeColorWindow implements CubicSampler.Vec3Fetcher {
+        private final BiomeColorAxis x = new BiomeColorAxis();
+        private final BiomeColorAxis z = new BiomeColorAxis();
+        private BiomeColorFetcher fetcher;
+
+        Vec3 sample(SectorVec3 position, BiomeColorFetcher fetcher) {
+            double localX = ((position.blockX().lowLimb() & 3L) + position.subX() - 2.0D) * 0.25D;
+            double localZ = ((position.blockZ().lowLimb() & 3L) + position.subZ() - 2.0D) * 0.25D;
+            this.x.prepare(position.blockX(), Mth.lfloor(localX) - 2L);
+            this.z.prepare(position.blockZ(), Mth.lfloor(localZ) - 2L);
+            this.fetcher = fetcher;
+            try {
+                return CubicSampler.gaussianSampleVec3(localX, (position.y() - 2.0D) * 0.25D, localZ, this);
+            } finally {
+                this.fetcher = null;
+            }
         }
-        return CubicSampler.gaussianSampleVec3(local, (x, y, z) -> fetcher.fetch(samplesX[(int) (x - firstX)], y, samplesZ[(int) (z - firstZ)]));
+
+        @Override
+        public Vec3 fetch(long x, int y, long z) {
+            return this.fetcher.fetch(this.x.samples[(int) (x - this.x.first)], y, this.z.samples[(int) (z - this.z.first)]);
+        }
+    }
+
+    private static final class BiomeColorAxis {
+        private final Int1088[] samples = new Int1088[6];
+        private Int1088 block;
+        private long first;
+
+        void prepare(Int1088 block, long first) {
+            if (this.block != null && first == this.first && block.equalsIgnoringLowBits(this.block, 2)) return;
+            Int1088 quart = block.shiftRight(2);
+            for (int i = 0; i < this.samples.length; ++i) this.samples[i] = quart.addSaturated(first + i);
+            this.block = block;
+            this.first = first;
+        }
     }
 
     @FunctionalInterface

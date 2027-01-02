@@ -2,7 +2,9 @@ package net.minecraft.world.entity;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sun.management.ThreadMXBean;
 import java.io.InputStream;
+import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
@@ -11,6 +13,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
 import net.minecraft.nbt.CompoundTag;
@@ -39,6 +42,7 @@ import net.minecraft.world.phys.ExactVec3;
 import net.minecraft.world.phys.SectorAABB;
 import net.minecraft.world.phys.SectorVec3;
 import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
@@ -47,6 +51,50 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 class SectorEntityCoordinatesTest {
+    private static volatile int lightProbeSink;
+
+    @Test
+    void scratchLightProbeMatchesImmutableProbeAcrossSeamsAndTeleports() {
+        TestEntity entity = new TestEntity(null);
+        BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+            SectorVec3 old = position(base);
+            entity.setSectorPosition(old);
+            entity.setOldExactPosition(old);
+            for (double distance : new double[] {-1.5D, 0.0D, 1.5D, 4_000_000.0D}) {
+                entity.setSectorPosition(old.add(distance, -2.5D, -distance));
+                for (float tick : new float[] {-0.25F, 0.0F, 0.125F, 0.5F, 0.875F, 1.0F, 1.25F}) {
+                    assertEquals(entity.getLightProbeBlockPosition(tick), entity.getLightProbeBlockPosition(tick, sample));
+                }
+            }
+        }
+    }
+
+    @Test
+    void movingLightProbeReusesTheSampleWithoutCreatingWorldPositions() {
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        memory.setThreadAllocatedMemoryEnabled(true);
+        TestEntity entity = new TestEntity(null);
+        SectorVec3 old = position(Int1088.ONE.shiftLeftSaturated(1024));
+        entity.setSectorPosition(old.add(1.5D, -2.5D, -1.25D));
+        entity.setOldExactPosition(old);
+        BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 40; ++i) sampleLightProbe(entity, sample);
+        long before = memory.getCurrentThreadAllocatedBytes();
+        sampleLightProbe(entity, sample);
+        long bytes = memory.getCurrentThreadAllocatedBytes() - before;
+        assertTrue(bytes < 2048, "20,000 light probes allocated " + bytes + " bytes");
+    }
+
+    private static void sampleLightProbe(TestEntity entity, BlockPos.MutableBlockPos sample) {
+        int checksum = 0;
+        for (int i = 0; i < 20_000; ++i) {
+            entity.getLightProbeBlockPosition((i & 1023) / 1024.0F, sample);
+            checksum += (int) sample.xLow() + sample.getY() + (int) sample.zLow();
+        }
+        lightProbeSink = checksum;
+    }
     @Test
     void velocitySnapshotsAreLazyImmutableAndInvalidatedOnlyByChanges() {
         TestEntity entity = new TestEntity(null);

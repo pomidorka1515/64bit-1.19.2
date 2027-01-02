@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPosScratch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -32,8 +33,10 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     public final int getPackedLightCoords(T pEntity, float pPartialTicks) {
-        BlockPos blockpos = pEntity.getLightProbeBlockPosition(pPartialTicks);
-        return LightTexture.pack(this.getBlockLightLevel(pEntity, blockpos), this.getSkyLightLevel(pEntity, blockpos));
+        try (BlockPosScratch sample = BlockPosScratch.acquire()) {
+            BlockPos blockpos = pEntity.getLightProbeBlockPosition(pPartialTicks, sample.pos());
+            return LightTexture.pack(this.getBlockLightLevel(pEntity, blockpos), this.getSkyLightLevel(pEntity, blockpos));
+        }
     }
 
     protected int getSkyLightLevel(T pEntity, BlockPos pPos) {
@@ -55,7 +58,7 @@ public abstract class EntityRenderer<T extends Entity> {
                 return pCamera.isVisible(SectorAABB.around(pLivingEntity.sectorPosition().add(0.0D, -2.0D, 0.0D), 4.0D, 4.0D));
             }
 
-            return pCamera.isVisible(exactBox.inflate(0.5D, 0.5D, 0.5D));
+            return pCamera.isVisibleWithEntityMargin(exactBox);
         }
     }
 

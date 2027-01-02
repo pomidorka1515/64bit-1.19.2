@@ -452,6 +452,30 @@ public class Frustum {
                 relativeX(box.minBlockX(), box.minSubX()), box.minY() - this.camY, relativeZ(box.minBlockZ(), box.minSubZ()), relativeX(box.maxBlockX(), box.maxSubX()), box.maxY() - this.camY, relativeZ(box.maxBlockZ(), box.maxSubZ()));
     }
 
+    /** Tests the usual half-block entity margin without materializing an inflated world box. */
+    public boolean isVisibleWithEntityMargin(SectorAABB box) {
+        return this.cubeInFrustumLocal(
+                relativePadded(box.minBlockX(), box.minSubX() - 0.5D, this.baseX, this.fractionX), (box.minY() - 0.5D) - this.camY,
+                relativePadded(box.minBlockZ(), box.minSubZ() - 0.5D, this.baseZ, this.fractionZ),
+                relativePadded(box.maxBlockX(), box.maxSubX() + 0.5D, this.baseX, this.fractionX), (box.maxY() + 0.5D) - this.camY,
+                relativePadded(box.maxBlockZ(), box.maxSubZ() + 0.5D, this.baseZ, this.fractionZ));
+    }
+
+    private static double relativePadded(Int1088 block, double local, Int1088 base, double cameraFraction) {
+        long difference = WorldBounds.signedDifferenceAsLong(block, base);
+        if (local < 0.0D) {
+            if (block.equals(Int1088.MIN)) return (double) difference - cameraFraction;
+            local = Math.min(local + 1.0D, Math.nextDown(1.0D));
+            // A carry cannot affect the rounded double at either saturation limit.
+            if (difference != Long.MIN_VALUE && difference != Long.MAX_VALUE) --difference;
+        } else if (local >= 1.0D) {
+            if (block.equals(Int1088.MAX)) return ((double) difference - cameraFraction) + Math.nextDown(1.0D);
+            local -= 1.0D;
+            if (difference != Long.MIN_VALUE && difference != Long.MAX_VALUE) ++difference;
+        }
+        return ((double) difference - cameraFraction) + local;
+    }
+
     /** Tests a block-local shape at an exact block position. */
     public boolean isVisible(BlockPos blockPos, AABB localShape) {
         if (blockPos == null) throw new NullPointerException("blockPos");

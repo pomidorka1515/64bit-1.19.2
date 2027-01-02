@@ -282,43 +282,46 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 BlockPosScratch below = BlockPosScratch.acquire()) {
             for (int z = i1; z <= j1; ++z) {
                 Int1088 blockZ = position.blockZ().addSaturated(Int1088.fromLong(z));
-                if (WorldBounds.signedDifference(blockZ, position.blockZ()) != z) continue;
+                double localZ = shadowOffset(blockZ, position.blockZ(), z, position.subZ());
+                if (Double.isNaN(localZ)) continue;
                 for (int x = i; x <= j; ++x) {
                     Int1088 blockX = position.blockX().addSaturated(Int1088.fromLong(x));
-                    if (WorldBounds.signedDifference(blockX, position.blockX()) != x) continue;
+                    double localX = shadowOffset(blockX, position.blockX(), x, position.subX());
+                    if (Double.isNaN(localX)) continue;
+                    BlockPos.MutableBlockPos samplePos = sample.pos().set(blockX, k, blockZ);
+                    BlockPos.MutableBlockPos belowPos = below.pos().set(blockX, k, blockZ);
                     for (int y = k; y <= l; ++y) {
-                        renderBlockShadow(posestack$pose, vertexconsumer, pLevel, sample.pos().set(blockX, y, blockZ), below.pos(), position, f, pWeight);
+                        int floorY = WorldBounds.addSaturated(y, -1);
+                        renderBlockShadow(posestack$pose, vertexconsumer, pLevel, samplePos.setY(y), belowPos.setY(floorY), localX, localZ, d0, f, pWeight);
                     }
                 }
             }
         }
     }
 
-    private static void renderBlockShadow(PoseStack.Pose pMatrixEntry, VertexConsumer pBuffer, LevelReader pLevel, BlockPos pBlockPos, BlockPos.MutableBlockPos below, SectorVec3 position, float pSize, float pWeight) {
-        BlockPos blockpos = below.setWithOffset(pBlockPos, Direction.DOWN);
+    private static void renderBlockShadow(PoseStack.Pose pMatrixEntry, VertexConsumer pBuffer, LevelReader pLevel, BlockPos pBlockPos, BlockPos blockpos, double localX, double localZ, double entityY, float pSize, float pWeight) {
         BlockState blockstate = pLevel.getBlockState(blockpos);
-        if (blockstate.getRenderShape() != RenderShape.INVISIBLE && pLevel.getMaxLocalRawBrightness(pBlockPos) > 3) {
+        if (blockstate.getRenderShape() != RenderShape.INVISIBLE) {
+            int brightness = pLevel.getMaxLocalRawBrightness(pBlockPos);
+            if (brightness <= 3) return;
             if (blockstate.isCollisionShapeFullBlock(pLevel, blockpos)) {
                 VoxelShape voxelshape = blockstate.getShape(pLevel, blockpos);
                 if (!voxelshape.isEmpty()) {
-                    float f = LightTexture.getBrightness(pLevel.dimensionType(), pLevel.getMaxLocalRawBrightness(pBlockPos));
-                    float f1 = (float) (((double) pWeight - (position.y() - (double) pBlockPos.getY()) / 2.0D) * 0.5D * (double) f);
+                    float f = LightTexture.getBrightness(pLevel.dimensionType(), brightness);
+                    float f1 = (float) (((double) pWeight - (entityY - (double) pBlockPos.getY()) / 2.0D) * 0.5D * (double) f);
                     if (f1 >= 0.0F) {
                         if (f1 > 1.0F) {
                             f1 = 1.0F;
                         }
 
-                        AABB aabb = voxelshape.bounds();
-                        double localX = shadowOffset(pBlockPos.getX(), position.blockX(), position.subX());
-                        double localZ = shadowOffset(pBlockPos.getZ(), position.blockZ(), position.subZ());
-                        double d0 = localX + aabb.minX;
-                        double d1 = localX + aabb.maxX;
-                        double d2 = (double) pBlockPos.getY() + aabb.minY;
-                        double d3 = localZ + aabb.minZ;
-                        double d4 = localZ + aabb.maxZ;
+                        double d0 = localX + voxelshape.min(Direction.Axis.X);
+                        double d1 = localX + voxelshape.max(Direction.Axis.X);
+                        double d2 = (double) pBlockPos.getY() + voxelshape.min(Direction.Axis.Y);
+                        double d3 = localZ + voxelshape.min(Direction.Axis.Z);
+                        double d4 = localZ + voxelshape.max(Direction.Axis.Z);
                         float f2 = (float) d0;
                         float f3 = (float) d1;
-                        float f4 = (float) (d2 - position.y());
+                        float f4 = (float) (d2 - entityY);
                         float f5 = (float) d3;
                         float f6 = (float) d4;
                         float f7 = -f2 / 2.0F / pSize + 0.5F;
@@ -335,8 +338,8 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
-    static double shadowOffset(Int1088 block, Int1088 origin, double fraction) {
-        return WorldBounds.signedDifference(block, origin) - fraction;
+    static double shadowOffset(Int1088 block, Int1088 origin, int offset, double fraction) {
+        return WorldBounds.signedDifferenceAsLong(block, origin) == offset ? (double) offset - fraction : Double.NaN;
     }
 
     private static void shadowVertex(PoseStack.Pose pMatrixEntry, VertexConsumer pBuffer, float pAlpha, float pX, float pY, float pZ, float pTexU, float pTexV) {
@@ -351,11 +354,11 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     public double distanceToSqr(Entity pEntity) {
-        return pEntity.sectorPosition().relativeTo(this.camera.getExactPosition()).lengthSqr();
+        return this.distanceToSqr(pEntity.sectorPosition());
     }
 
     public double distanceToSqr(SectorVec3 position) {
-        return position.relativeTo(this.camera.getExactPosition()).lengthSqr();
+        return position.distanceToSqr(this.camera.getExactPosition());
     }
 
     public Quaternion cameraOrientation() {

@@ -1717,6 +1717,21 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.exactEyePosition(partialTick).blockPosition();
     }
 
+    /** Writes the same eye-light sample into caller-owned scratch. */
+    public final BlockPos.MutableBlockPos getLightProbeBlockPosition(float partialTick, BlockPos.MutableBlockPos target) {
+        SectorVec3 current = this.sectorPosition();
+        SectorVec3 old = this.oldExactPosition();
+        double eyeHeight = this.getEyeHeight();
+        if (old == null) {
+            return current.blockPositionAfterOffset(0.0D, eyeHeight, 0.0D, target);
+        }
+        if (!(partialTick >= 0.0F && partialTick <= 1.0F) || !old.isInsideWorld() || !current.isInsideWorld() || old.localSpanExceeds(current)) {
+            return target.set(this.getLightProbeBlockPosition(partialTick));
+        }
+        // Match lerpTo().add(eyeHeight): apply the eye height after interpolating Y.
+        return old.blockPositionAfterOffset(current.relativeX(old) * partialTick, current.relativeY(old) * partialTick, current.relativeZ(old) * partialTick, eyeHeight, target);
+    }
+
     public final Vec3 getPosition(float pPartialTicks) {
         return this.interpolatedExactPosition(pPartialTicks).toExactVec3();
     }
@@ -1751,7 +1766,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean shouldRender(SectorVec3 camera) {
-        return this.shouldRenderAtSqrDistance(this.sectorPosition().relativeTo(camera).lengthSqr());
+        return this.shouldRenderAtSqrDistance(this.sectorPosition().distanceToSqr(camera));
     }
 
     public boolean shouldRenderAtSqrDistance(double pDistance) {

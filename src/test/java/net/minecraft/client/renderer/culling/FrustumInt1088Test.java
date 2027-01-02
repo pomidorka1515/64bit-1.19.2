@@ -21,6 +21,49 @@ class FrustumInt1088Test {
     private static volatile int visibleCount;
 
     @Test
+    void entityMarginMatchesInflatedBoxesAtFrustumAndWorldEdgesWithoutAllocating() {
+        var memory = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());
+        memory.setThreadAllocatedMemoryEnabled(true);
+        Matrix4f identity = new Matrix4f();
+        identity.setIdentity();
+        for (Int1088 base : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.ONE.shiftLeftSaturated(1024), Int1088.MIN, Int1088.MAX}) {
+            SectorVec3 position = SectorVec3.fromBlockAndFraction(base, 0.5D, 64.5D, base, 0.5D);
+            Frustum frustum = new Frustum(identity, identity);
+            frustum.prepare(new Camera() {
+                @Override
+                public SectorVec3 getExactPosition() {
+                    return position;
+                }
+            });
+            SectorAABB[] boxes = new SectorAABB[1024];
+            int expected = 0;
+            for (int i = 0; i < boxes.length; ++i) {
+                double offset = (i - boxes.length / 2) / 256.0D;
+                SectorAABB box = SectorAABB.around(position.add(offset, offset / 2.0D, -offset), 0.25D, 0.5D);
+                boxes[i] = box;
+                boolean inflatedVisible = frustum.isVisible(box.inflate(0.5D, 0.5D, 0.5D));
+                assertEquals(inflatedVisible, frustum.isVisibleWithEntityMargin(box));
+                if (inflatedVisible) ++expected;
+            }
+            for (int pass = 0; pass < 40; ++pass) visibleCount = cullEntities(frustum, boxes);
+            long before = memory.getCurrentThreadAllocatedBytes();
+            visibleCount = cullEntities(frustum, boxes);
+            long bytes = memory.getCurrentThreadAllocatedBytes() - before;
+            assertEquals(expected * 20, visibleCount);
+            assertTrue(bytes < 2048, "20,480 entity culls allocated " + bytes + " bytes");
+        }
+    }
+
+    private static int cullEntities(Frustum frustum, SectorAABB[] boxes) {
+        int count = 0;
+        for (int pass = 0; pass < 20; ++pass)
+            for (SectorAABB box : boxes)
+                if (frustum.isVisibleWithEntityMargin(box)) ++count;
+        return count;
+    }
+
+    @Test
     void blockOriginCullingMatchesChunkCullingWithoutPerSectionAllocations() {
         Matrix4f identity = new Matrix4f();
         identity.setIdentity();

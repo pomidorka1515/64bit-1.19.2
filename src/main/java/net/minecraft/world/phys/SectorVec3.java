@@ -447,16 +447,26 @@ public final class SectorVec3 {
 
     /** Writes a local traversal sample without allocating an intermediate world vector or block. */
     public BlockPos.MutableBlockPos blockPositionAfterOffset(double dx, double dy, double dz, BlockPos.MutableBlockPos target) {
+        return this.blockPositionAfterOffset(dx, dy, dz, 0.0D, target);
+    }
+
+    /** Like blockPositionAfterOffset, with a second Y offset applied after the first. */
+    public BlockPos.MutableBlockPos blockPositionAfterOffset(double dx, double dy, double dz, double extraY, BlockPos.MutableBlockPos target) {
         requireFinite(dy, "dy");
+        requireFinite(extraY, "extraY");
         double x = Math.floor(this.subX + dx), z = Math.floor(this.subZ + dz);
-        double blockY = Math.floor(this.y + dy);
+        double y = (this.y + dy) + extraY;
+        double blockY = Math.floor(y);
         if (blockY < Integer.MIN_VALUE || blockY > Integer.MAX_VALUE)
-            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + (this.y + dy));
+            throw new IllegalStateException("Y coordinate is outside BlockPos's integer range: " + y);
         if (x >= -TWO_TO_THE_63 && x < TWO_TO_THE_63 && z >= -TWO_TO_THE_63 && z < TWO_TO_THE_63) {
             target.set(this.blockX, (int) blockY, this.blockZ);
+            if (x == 0.0D && z == 0.0D) return target;
             return target.setWithOffset(target, (long) x, 0, (long) z);
         }
-        return target.set(this.add(dx, dy, dz).blockPosition());
+        SectorVec3 position = this.add(dx, dy, dz);
+        if (extraY != 0.0D) position = position.add(0.0D, extraY, 0.0D);
+        return target.set(position.blockPosition());
     }
 
     /** Adds a local movement delta; no large global double is ever reconstructed. */

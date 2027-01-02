@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Int1088;
@@ -33,9 +34,11 @@ class EntityRenderCoordinatesTest {
                         Int1088.MIN.add(Int1088.fromLong(8)),
                         Int1088.MAX.subtract(Int1088.fromLong(8))}) {
             for (int offset = -4; offset <= 4; ++offset) {
-                assertEquals(offset - 0.75D, EntityRenderDispatcher.shadowOffset(origin.add(Int1088.fromLong(offset)), origin, 0.75D));
+                assertEquals(offset - 0.75D, EntityRenderDispatcher.shadowOffset(origin.addSaturated(offset), origin, offset, 0.75D));
             }
         }
+        assertTrue(Double.isNaN(EntityRenderDispatcher.shadowOffset(Int1088.MAX, Int1088.MAX, 1, 0.75D)));
+        assertTrue(Double.isNaN(EntityRenderDispatcher.shadowOffset(Int1088.MIN, Int1088.MIN, -1, 0.75D)));
     }
 
     @Test

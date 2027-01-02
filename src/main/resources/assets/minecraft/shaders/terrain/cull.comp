@@ -4,11 +4,14 @@ layout(local_size_x = 64) in;
 const uint LAYERS = 5u;
 const uint TRANSLUCENT = 3u;
 const uint SOLID = 0u;
+const uint TERRAIN = 1u, BLOCK_ENTITIES = 2u, DEPTH_SEED = 4u;
+const float REJECTED = 0.0, VISIBLE = 1.0, HIDDEN = 2.0;
+#include "terrain_tiles.glsl"
 
 struct Section {
-    uvec4 origin; // low X/Y/Z bits, view-ring slot revision
-    vec4 lower;   // mesh AABB relative to the section origin
-    vec4 upper;   // w: eligible to seed depth
+    uvec4 origin; // low X/Y/Z bits
+    vec4 lower;   // mesh AABB relative to the section origin; w: flags
+    vec4 upper;
     uvec4 layers[LAYERS]; // element count, first index, base vertex, index topology
 };
 struct Command {
@@ -17,16 +20,16 @@ struct Command {
     uint baseInstance;
 };
 layout(std430, binding = 0) readonly buffer Sections { Section sections[]; };
-layout(std430, binding = 1) readonly buffer Walk { uvec2 walk[]; };
+layout(std430, binding = 1) buffer Tiles { Tile tiles[]; };
 layout(std430, binding = 2) writeonly buffer Offsets { vec4 offsets[]; };
 layout(std430, binding = 3) writeonly buffer Commands { Command commands[]; };
 layout(std430, binding = 4) buffer Counts { uint counts[]; };
 layout(std430, binding = 5) writeonly buffer BlendMasks { uvec4 masks[]; };
 layout(std430, binding = 7) buffer BlockEntityOcclusion { uint hiddenBlockEntities[]; };
 
-uniform uint WalkSize;
+uniform bool Coarse;
 uniform uint BinStart[10];
-uniform uvec3 CameraBlock, FrustumBlock;
+uniform uvec3 FrustumBlock;
 uniform vec3 CameraFraction, FrustumFraction;
 uniform vec4 Planes[6];
 uniform mat4 ViewProjection;
@@ -49,69 +52,114 @@ bool inFrustum(vec3 lower, vec3 upper) {
     return true;
 }
 
+bool withinSeedRange(vec3 lo, vec3 hi) {
+    vec3 closest = max(max(lo, -hi), vec3(0));
+    return dot(closest, closest) <= 96.0 * 96.0;
+}
+
+void cullTile(uint group) {
+    uvec3 origin = tileBlock(group);
+    uint tile = tileIndex(origin);
+    uint flags = uint(tiles[tile].lower.w);
+    float result = REJECTED;
+    bool entities = TestBlockEntities && (flags & BLOCK_ENTITIES) != 0u;
+    bool canSeed = (flags & DEPTH_SEED) != 0u;
+    if (Pass == 0 ? canSeed : entities || (flags & TERRAIN) != 0u) {
+        // Parent bounds enclose the actual meshes, including overhangs and
+        // bounded block entities. Account for rounding in both relative frames.
+        vec3 localLo = tiles[tile].lower.xyz, localHi = tiles[tile].upper.xyz;
+        vec3 f = vec3(ivec3(origin - FrustumBlock)) - FrustumFraction;
+        vec3 pad = max(vec3(0.001), abs(f) * 0.00000025);
+        if (inFrustum((f + localLo) - pad, (f + localHi) + pad)) {
+            vec3 offset = vec3(ivec3(origin - CameraBlock)) - CameraFraction;
+            pad = max(vec3(0.001), abs(offset) * 0.00000025);
+            vec3 lo = (offset + localLo) - pad, hi = (offset + localHi) + pad;
+            if (Pass != 0 || withinSeedRange(lo, hi)) {
+                result = VISIBLE;
+                if (Pass == 2 && occluded(ViewProjection, lo, hi)) {
+                    // Keep a lane pass only if we need to stamp an entity mask
+                    // or account for solid sections drawn in the seed pass.
+                    bool seed = canSeed && withinSeedRange(lo, hi);
+                    result = seed || entities ? HIDDEN : REJECTED;
+                }
+            }
+        }
+    }
+    tiles[tile].upper.w = result;
+}
+
 void emit(uint layer, uvec4 slice, uint slot) {
     uint bin = layer * 2u + slice.w;
     uint dest = BinStart[bin] + atomicAdd(counts[bin], 1u);
     commands[dest] = Command(slice.x, 1u, slice.y, int(slice.z), slot);
 }
 
-void processSection(uint lane, uint i) {
-    uvec2 entry = walk[i];
-    uvec4 origin = sections[entry.x].origin;
-    if (origin.w != entry.y) return; // slot recycled since the connectivity walk
-    uint flags = uint(sections[entry.x].lower.w);
+void processSection(uint lane, uint slot, bool tileHidden) {
+    uvec3 origin = sections[slot].origin.xyz;
+    uint flags = uint(sections[slot].lower.w);
+    vec3 offset = vec3(ivec3(origin - CameraBlock)) - CameraFraction;
     // Do not use the terrain AABB: it need not contain any block-entity geometry.
-    if (TestBlockEntities && (flags & 2u) != 0u) {
-        vec3 offset = vec3(ivec3(origin.xyz - CameraBlock)) - CameraFraction;
-        if (occluded(ViewProjection, offset - 2.0, offset + 18.0)) {
-            atomicOr(hiddenBlockEntities[entry.x >> 5u], 1u << (entry.x & 31u));
+    if (TestBlockEntities && (flags & BLOCK_ENTITIES) != 0u) {
+        if (tileHidden || occluded(ViewProjection, offset - 2.0, offset + 18.0)) {
+            atomicOr(hiddenBlockEntities[slot >> 5u], 1u << (slot & 31u));
         }
     }
-    uvec4 solid = sections[entry.x].layers[SOLID];
-    if (Pass == 0 && (solid.x == 0u || sections[entry.x].upper.w == 0.0)) return;
-    if (Pass != 0 && (flags & 1u) == 0u) return;
+    if ((flags & TERRAIN) == 0u || ((Pass == 0 || tileHidden) && (flags & DEPTH_SEED) == 0u)) return;
 
-    vec3 localLo = sections[entry.x].lower.xyz;
-    vec3 localHi = sections[entry.x].upper.xyz;
+    vec3 localLo = sections[slot].lower.xyz;
+    vec3 localHi = sections[slot].upper.xyz;
     // Java verifies the camera and slots share an exact local window before we
     // subtract modulo 2^32. Convert only the small signed difference to float.
-    vec3 frustumOffset = vec3(ivec3(origin.xyz - FrustumBlock)) - FrustumFraction;
+    vec3 frustumOffset = vec3(ivec3(origin - FrustumBlock)) - FrustumFraction;
     if (!inFrustum(frustumOffset + localLo, frustumOffset + localHi)) return;
 
-    vec3 offset = vec3(ivec3(origin.xyz - CameraBlock)) - CameraFraction;
     vec3 lo = offset + localLo, hi = offset + localHi;
-    vec3 closest = max(max(lo, -hi), vec3(0));
-    bool seed = Pass != 1 && solid.x != 0u && sections[entry.x].upper.w != 0.0
-        && dot(closest, closest) <= 96.0 * 96.0;
+    bool seed = Pass != 1 && (flags & DEPTH_SEED) != 0u && withinSeedRange(lo, hi);
     if (Pass == 0) {
         if (seed) {
-            offsets[entry.x] = vec4(offset, 0);
-            emit(SOLID, solid, entry.x);
+            offsets[slot] = vec4(offset, 0);
+            emit(SOLID, sections[slot].layers[SOLID], slot);
         }
         return;
     }
 
-    bool hidden = Pass == 2 && occluded(ViewProjection, lo, hi);
+    bool hidden = tileHidden || (Pass == 2 && occluded(ViewProjection, lo, hi));
     if (hidden && !seed) return;
     atomicAdd(visibleSections, 1u);
     if (hidden) return;
-    offsets[entry.x] = vec4(offset, 0);
+    offsets[slot] = vec4(offset, 0);
     for (uint layer = 0u; layer < LAYERS; ++layer) {
-        uvec4 slice = sections[entry.x].layers[layer];
+        uvec4 slice = sections[slot].layers[layer];
         if (slice.x == 0u || (seed && layer == SOLID)) continue;
         if (layer >= TRANSLUCENT) {
             atomicOr(blendMask[layer - TRANSLUCENT][slice.w * 2u + lane / 32u], 1u << (lane % 32u));
         } else {
-            emit(layer, slice, entry.x);
+            emit(layer, slice, slot);
         }
     }
 }
 
 void main() {
+    if (Coarse) {
+        uint group = gl_GlobalInvocationID.x;
+        if (group < ViewTiles.x * ViewTiles.y * ViewTiles.z) cullTile(group);
+        return;
+    }
     uint lane = gl_LocalInvocationIndex;
-    uint i = gl_GlobalInvocationID.x;
+    uint group = gl_WorkGroupID.x;
+    uvec3 block = tileBlock(group);
+    uint tile = tileIndex(block);
+    float result = tiles[tile].upper.w;
+    if (result == REJECTED) {
+        if (Pass != 0 && lane == 0u) {
+            masks[group * 2u] = uvec4(0);
+            masks[group * 2u + 1u] = uvec4(0);
+        }
+        return;
+    }
+    uint member = tiles[tile].members[tileLane(block, lane)];
     if (Pass == 0) {
-        if (i < WalkSize) processSection(lane, i);
+        if (member != 0u) processSection(lane, member - 1u, false);
         return;
     }
     if (lane == 0u) {
@@ -120,7 +168,7 @@ void main() {
         visibleSections = 0u;
     }
     barrier();
-    if (i < WalkSize) processSection(lane, i);
+    if (member != 0u) processSection(lane, member - 1u, result == HIDDEN);
     barrier();
     if (lane == 0u) {
         masks[gl_WorkGroupID.x * 2u] = blendMask[0];

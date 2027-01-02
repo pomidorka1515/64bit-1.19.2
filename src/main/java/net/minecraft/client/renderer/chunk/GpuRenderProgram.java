@@ -29,8 +29,10 @@ final class GpuRenderProgram {
 
     private static void attach(int program, String name, int type) {
         String source = read(name);
-        String include = "#include \"hiz_test.glsl\"";
-        if (source.contains(include)) source = source.replace(include, read("hiz_test.glsl"));
+        for (String header : new String[] {"hiz_test.glsl", "terrain_tiles.glsl"}) {
+            String include = "#include \"" + header + "\"";
+            if (source.contains(include)) source = source.replace(include, read(header));
+        }
         int shader = GL20C.glCreateShader(type);
         try {
             GL20C.glShaderSource(shader, source);

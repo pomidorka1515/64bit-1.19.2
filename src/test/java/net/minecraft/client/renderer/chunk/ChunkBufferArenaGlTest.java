@@ -71,20 +71,66 @@ class ChunkBufferArenaGlTest {
     }
 
     @Test
+    void tileBoundsIncludeOverhangsAndMembershipSurvivesRingReuse() throws Exception {
+        inLlvmPipe(() -> {
+            BufferBuilder builder = new BufferBuilder(256);
+            try (ChunkBufferArena arena = new ChunkBufferArena(128, 24);
+                    GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 5, 1, 1, GpuTerrainPipeline.DrawCount.FIXED)) {
+                ChunkBufferArena.Slice slice = upload(arena, quad(builder, 1, 0, 0), null);
+                Matrix4f identity = new Matrix4f();
+                identity.setIdentity();
+
+                // The nominal tile ends at x=0 and is offscreen. The mesh extends
+                // past its edge and into the frustum centered on x=0.5.
+                terrain.setViewOrigin(-64, 0, 0);
+                TerrainMeshBounds overhang = new TerrainMeshBounds(0, 0, 0, 18, 16, 16);
+                terrain.updateSection(2, new BlockPos(-16, 0, 0), false, overhang, layer -> layer == 1 ? slice : null);
+                Matrix4f smallProjection = Matrix4f.createScaleMatrix(4, 1, 1);
+                Frustum frustum = new Frustum(identity, smallProjection);
+                frustum.prepare(0.5, 0, 0);
+                assertTrue(terrain.beginFrame());
+                terrain.cull(frustum.terrainCamera(), frustum, identity, smallProjection, null, false);
+                GL11C.glFinish();
+                assertTrue(terrain.beginFrame());
+                assertEquals(1, terrain.visibleSections());
+
+                // The tile ring is two tiles wide. Publish the replacement in
+                // the same lane before removing the old section in another slot.
+                terrain.setViewOrigin(64, 0, 0);
+                BlockPos replacement = new BlockPos(112, 0, 0);
+                terrain.updateSection(0, replacement, false, overhang, layer -> layer == 1 ? slice : null);
+                terrain.updateSection(2, new BlockPos(144, 0, 0), false, TerrainMeshBounds.SECTION, layer -> null);
+                frustum.prepare(128.5, 0, 0);
+                assertTrue(terrain.beginFrame());
+                terrain.cull(frustum.terrainCamera(), frustum, identity, smallProjection, null, false);
+                GL11C.glFinish();
+                assertTrue(terrain.beginFrame());
+                assertEquals(1, terrain.visibleSections());
+
+                terrain.updateSection(0, replacement, false, TerrainMeshBounds.SECTION, layer -> null);
+                assertFalse(terrain.beginFrame());
+                assertEquals(0, terrain.visibleSections());
+                assertEquals(GL11C.GL_NO_ERROR, GL11C.glGetError());
+            } finally {
+                ChunkBufferArenaTest.freeBuilder(builder);
+            }
+        });
+    }
+
+    @Test
     void blockEntityMaskHandlesEmptyTerrainSlotsAndRejectsStaleSnapshots() throws Exception {
         inLlvmPipe(() -> {
             TextureTarget target = new TextureTarget(67, 65, true, false);
             BufferBuilder builder = new BufferBuilder(256);
             try (ChunkBufferArena arena = new ChunkBufferArena(128, 24);
-                    GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 64, GpuTerrainPipeline.DrawCount.FIXED)) {
+                    GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 8, 8, 1, GpuTerrainPipeline.DrawCount.FIXED)) {
                 ChunkBufferArena.Slice seed = upload(arena, quad(builder, 1, 1, 1), null);
                 var origin = new BlockPos(0, 0, 0);
-                terrain.updateSection(0, origin, 1, true, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
-                terrain.updateSection(32, origin, 1, false, true, TerrainMeshBounds.SECTION, layer -> null);
-                terrain.updateSection(33, origin, 2, false, true, TerrainMeshBounds.SECTION, layer -> null);
-                terrain.appendWalk(0, 1);
-                terrain.appendWalk(32, 1);
-                terrain.appendWalk(33, 1); // stale walk entry
+                terrain.setViewOrigin(-16, 0, 0);
+                terrain.updateSection(0, new BlockPos(-16, 0, 0), true, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
+                terrain.updateSection(32, origin, false, true, TerrainMeshBounds.SECTION, layer -> null);
+                terrain.updateSection(33, new BlockPos(16, 0, 0), false, true, TerrainMeshBounds.SECTION, layer -> null);
+                terrain.updateSection(33, new BlockPos(16, 0, 0), false, false, TerrainMeshBounds.SECTION, layer -> null);
                 Matrix4f view = new Matrix4f();
                 view.setIdentity();
                 Matrix4f projection = Matrix4f.createScaleMatrix(1F / 32, 1F / 32, 1F / 32);
@@ -107,7 +153,7 @@ class ChunkBufferArenaGlTest {
                 frustum.prepare(0, 0, 0);
 
                 // Even a one-pixel opening makes the conservative result visible.
-                terrain.updateSection(0, origin, 1, false, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
+                terrain.updateSection(0, new BlockPos(-16, 0, 0), false, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
                 setDepth(target, true);
                 assertTrue(terrain.beginFrame());
                 terrain.cull(camera, frustum, view, projection, target, false);
@@ -183,7 +229,7 @@ class ChunkBufferArenaGlTest {
             TextureTarget depth = new TextureTarget(67, 65, true, false);
             BufferBuilder builder = new BufferBuilder(256);
             try (GpuModelBatch batch = new GpuModelBatch(); ChunkBufferArena arena = new ChunkBufferArena(128, 24);
-                    GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 1, GpuTerrainPipeline.DrawCount.FIXED)) {
+                    GpuTerrainPipeline terrain = new GpuTerrainPipeline(arena, 1, 1, 1, GpuTerrainPipeline.DrawCount.FIXED)) {
                 makeTexture(textures[0], 0xff, 0, 0);
                 makeTexture(textures[1], 0, 0xff, 0);
                 makeTexture(textures[2], 0xff, 0xff, 0xff);
@@ -205,8 +251,8 @@ class ChunkBufferArenaGlTest {
                 Matrix4f identity = pose.last().pose();
 
                 ChunkBufferArena.Slice seed = upload(arena, quad(builder, 1, 1, 1), null);
-                terrain.updateSection(0, BlockPos.ZERO, 1, true, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
-                terrain.appendWalk(0, 1);
+                terrain.setViewOrigin(0, 0, 0);
+                terrain.updateSection(0, BlockPos.ZERO, true, TerrainMeshBounds.SECTION, layer -> layer == 0 ? seed : null);
                 Frustum frustum = new Frustum(identity, identity);
                 frustum.prepare(0, 0, 0);
                 setDepth(depth, false);
@@ -446,7 +492,7 @@ class ChunkBufferArenaGlTest {
         BufferBuilder builder = new BufferBuilder(256);
         TextureTarget depth = new TextureTarget(67, 65, true, false);
         try (ChunkBufferArena arena = new ChunkBufferArena(128, 24);
-                GpuTerrainPipeline gpu = new GpuTerrainPipeline(arena, 256, drawCount);
+                GpuTerrainPipeline gpu = new GpuTerrainPipeline(arena, 17, 1, 5, drawCount);
                 ShaderInstance shader = shader(true)) {
             beginQuad(builder, 1, 0, 0);
             builder.setQuadSortOrigin(0, 0, 1);
@@ -457,32 +503,32 @@ class ChunkBufferArenaGlTest {
             ChunkBufferArena.Slice red = upload(arena, quad(builder, 1, 0, 0), null);
             ChunkBufferArena.Slice green = upload(arena, quad(builder, 0, 1, 0), null);
             BlockPos local = new BlockPos(0, 0, 0);
+            BlockPos far = new BlockPos(0, 0, 64);
             TerrainMeshBounds bounds = new TerrainMeshBounds(-0.2F, -0.2F, 0, 16, 16, 16);
-            gpu.updateSection(0, local, 1, false, bounds, layer -> layer == 3 ? sortedRed : null);
-            gpu.appendWalk(0, 1);
-            for (int i = 1; i < 128; ++i) gpu.appendWalk(i, 1);
-            gpu.updateSection(128, local, 1, false, bounds, layer -> layer == 3 ? sortedGreen : null);
-            gpu.appendWalk(128, 1);
-            gpu.updateSection(127, local, 2, false, bounds, layer -> layer == 3 ? sortedGreen : null);
+            gpu.setViewOrigin(0, 0, 0);
+            gpu.updateSection(0, local, false, bounds, layer -> layer == 3 ? sortedRed : null);
+            gpu.updateSection(68, far, false, bounds, layer -> layer == 3 ? sortedGreen : null);
+            gpu.updateSection(67, new BlockPos(256, 0, 48), false, bounds, layer -> layer == 3 ? sortedGreen : null);
             Matrix4f identity = new Matrix4f();
             identity.setIdentity();
-            Frustum frustum = new Frustum(identity, identity);
+            Matrix4f blendProjection = Matrix4f.createScaleMatrix(1, 1, 1F / 128);
+            Frustum frustum = new Frustum(identity, blendProjection);
             frustum.prepare(0, 0, 0);
             SectorVec3 camera = SectorVec3.fromApproximate(0, 0, 0);
             assertTrue(gpu.beginFrame());
-            gpu.cull(camera, frustum, identity, identity, null, false);
+            gpu.cull(camera, frustum, identity, blendProjection, null, false);
             depth.unbindWrite();
             clearFrame();
-            gpuDraw(gpu, shader, 3);
+            gpuDraw(gpu, shader, 3, blendProjection);
             assertColor(32, 32, 255, 0, 0); // Green is emitted first, then red.
             assertBindingsReset();
             GL11C.glFinish();
             assertTrue(gpu.beginFrame());
-            assertEquals(2, gpu.visibleSections()); // Recycled slot 127 is excluded.
+            assertEquals(2, gpu.visibleSections()); // The offscreen tile contributes no commands.
 
-            gpu.resetWalk();
-            gpu.updateSection(0, local, 2, true, bounds, layer -> layer == 0 ? red : null);
-            gpu.appendWalk(0, 2);
+            gpu.updateSection(67, new BlockPos(256, 0, 48), false, bounds, layer -> null);
+            gpu.updateSection(68, far, false, bounds, layer -> null);
+            gpu.updateSection(0, local, true, bounds, layer -> layer == 0 ? red : null);
             assertTrue(gpu.beginFrame());
             depth.bindWrite(true);
             RenderSystem.enableDepthTest();
@@ -498,7 +544,7 @@ class ChunkBufferArenaGlTest {
             depth.unbindWrite();
             RenderSystem.disableDepthTest();
             // A dirty solid remains drawable, but must not contribute seed depth.
-            gpu.updateSection(0, local, 2, false, bounds, layer -> layer == 0 ? red : null);
+            gpu.updateSection(0, local, false, bounds, layer -> layer == 0 ? red : null);
             assertTrue(gpu.beginFrame());
             gpu.cull(camera, frustum, identity, identity, null, true);
             clearFrame();
@@ -511,11 +557,8 @@ class ChunkBufferArenaGlTest {
             Matrix4f ortho = Matrix4f.createScaleMatrix(1.0F / 32, 1.0F / 32, 1.0F / 32);
             frustum = new Frustum(identity, ortho);
             frustum.prepare(0, 0, 0);
-            gpu.resetWalk();
-            gpu.updateSection(0, local, 2, false, bounds, layer -> layer == 1 ? red : null);
-            gpu.appendWalk(0, 2);
-            gpu.updateSection(128, new BlockPos(256, 0, 0), 2, false, bounds, layer -> layer == 1 ? green : null);
-            gpu.appendWalk(128, 2);
+            gpu.updateSection(0, local, false, bounds, layer -> layer == 1 ? red : null);
+            gpu.updateSection(16, new BlockPos(256, 0, 0), false, bounds, layer -> layer == 1 ? green : null);
             // An odd-sized framebuffer exercises partial 4x4 cells at the edges.
             setDepth(depth, false);
             assertTrue(gpu.beginFrame());
@@ -539,9 +582,9 @@ class ChunkBufferArenaGlTest {
             // Exercise low-word wrap and fractional camera subtraction at 2^230.
             Int1088 wide = Int1088.fromLong(1).shiftLeftSaturated(230);
             SectorVec3 wideCamera = SectorVec3.fromBlockAndFraction(wide.subtract(Int1088.fromLong(1)), 0.5, 0, Int1088.ZERO, 0);
-            gpu.resetWalk();
-            gpu.updateSection(0, new BlockPos(wide, 0, Int1088.ZERO), 3, false, bounds, layer -> layer == 4 ? green : null);
-            gpu.appendWalk(0, 3);
+            gpu.setViewOrigin(-16, 0, 0);
+            gpu.updateSection(16, new BlockPos(wide.subtract(Int1088.fromLong(16)), 0, Int1088.ZERO), false, bounds, layer -> null);
+            gpu.updateSection(0, new BlockPos(wide, 0, Int1088.ZERO), false, bounds, layer -> layer == 4 ? green : null);
             assertTrue(gpu.beginFrame());
             frustum.prepare(-0.5, 0, 0); // Equivalent low word, using the same local frustum.
             gpu.cull(wideCamera, frustum, identity, ortho, null, false);
@@ -579,6 +622,13 @@ class ChunkBufferArenaGlTest {
     }
 
     private static void gpuDraw(GpuTerrainPipeline gpu, ShaderInstance shader, int layer) {
+        Matrix4f identity = new Matrix4f();
+        identity.setIdentity();
+        gpuDraw(gpu, shader, layer, identity);
+    }
+
+    private static void gpuDraw(GpuTerrainPipeline gpu, ShaderInstance shader, int layer, Matrix4f projection) {
+        shader.PROJECTION_MATRIX.set(projection);
         shader.CHUNK_OFFSET.set(0.0F, 0.0F, 0.0F);
         shader.apply();
         gpu.drawLayer(layer, GL11C.GL_TRIANGLES);
@@ -649,11 +699,12 @@ class ChunkBufferArenaGlTest {
         String name = instance ? "arena_test" : "arena_test_fallback";
         String json = """
                 {"vertex":"%s","fragment":"%s","attributes":["Position","Color"],
-                 "uniforms":[{"name":"ChunkOffset","type":"float","count":3,"values":[0,0,0]}]}
+                 "uniforms":[{"name":"ChunkOffset","type":"float","count":3,"values":[0,0,0]},
+                             {"name":"ProjMat","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}]}
                 """.formatted(name, name);
-        String vertex = "#version 150\nin vec3 Position; in vec4 Color; uniform vec3 ChunkOffset; out vec4 color;\n"
+        String vertex = "#version 150\nin vec3 Position; in vec4 Color; uniform vec3 ChunkOffset; uniform mat4 ProjMat; out vec4 color;\n"
                 + (instance ? "in vec3 ChunkOffsetInstance;\n" : "")
-                + "void main() { gl_Position=vec4(Position+ChunkOffset"
+                + "void main() { gl_Position=ProjMat*vec4(Position+ChunkOffset"
                 + (instance ? "+ChunkOffsetInstance" : "") + ",1); color=Color; }";
         String fragment = "#version 150\nin vec4 color; out vec4 fragColor; void main(){fragColor=color;}";
         ResourceProvider provider = location -> Optional.of(new Resource("test", () -> new ByteArrayInputStream(

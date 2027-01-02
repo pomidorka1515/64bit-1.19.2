@@ -2,10 +2,12 @@ package net.minecraft.client.renderer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
+import net.minecraft.client.renderer.chunk.GpuTerrainPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Int1088;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldBounds;
 import net.minecraft.world.phys.SectorVec3;
@@ -188,6 +190,20 @@ public class ViewArea {
 
     Object terrainWindow() {
         return this.gridIndex;
+    }
+
+    void updateTerrainView(GpuTerrainPipeline pipeline) {
+        GridIndex grid = this.gridIndex;
+        pipeline.setViewOrigin((int) grid.x.blocks[0].lowLimb(), this.level.getMinBuildHeight(), (int) grid.z.blocks[0].lowLimb());
+    }
+
+    void invalidateTerrainColumn(ChunkPos pos) {
+        ChunkRenderDispatcher.RenderChunk bottom = this.getPublishedRenderChunkAt(
+                new BlockPos(WorldBounds.chunkToBlock(pos.x()), this.level.getMinBuildHeight(), WorldBounds.chunkToBlock(pos.z())));
+        if (bottom == null) return;
+        for (int y = 0, slot = bottom.index; y < this.chunkGridSizeY; ++y, slot += this.chunkGridSizeX) {
+            this.chunks[slot].invalidateTerrain();
+        }
     }
 
     public void setDirty(Int1088 pSectionX, int pSectionY, Int1088 pSectionZ, boolean pReRenderOnMainThread) {

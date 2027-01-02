@@ -593,6 +593,14 @@ public class ChunkRenderDispatcher {
             }
         }
 
+        public void invalidateTerrain() {
+            this.reset();
+            ++this.terrainSlotRevision;
+            if (!this.globalBlockEntities.isEmpty()) this.updateGlobalBlockEntities(List.of());
+            ChunkRenderDispatcher.this.renderer.queueTerrainSectionUpdate(this);
+            ChunkRenderDispatcher.this.renderer.queueDirtyTerrainSection(this);
+        }
+
         public BlockPos getOrigin() {
             return this.origin;
         }

@@ -307,6 +307,7 @@ public class ClientLevel extends Level {
     }
 
     public void unload(LevelChunk pChunk) {
+        this.levelRenderer.onTerrainChunkUnloaded(this, pChunk.getPos());
         pChunk.clearAllBlockEntities();
         this.chunkSource.getLightEngine().enableLightSources(pChunk.getPos(), false);
         this.entityStorage.stopTicking(pChunk.getPos());

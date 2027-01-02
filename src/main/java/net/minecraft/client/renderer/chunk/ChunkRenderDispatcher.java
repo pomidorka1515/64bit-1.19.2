@@ -42,9 +42,9 @@ import net.minecraft.client.renderer.culling.OcclusionMesh;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Int1088;
-import net.minecraft.core.SectionPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.thread.ProcessorMailbox;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -202,8 +202,13 @@ public class ChunkRenderDispatcher {
     }
 
     public void setCamera(SectorVec3 exactCamera) {
+        if (exactCamera.equals(this.exactCamera)) return;
+        this.setCamera(exactCamera, CameraRelativePosition.of(exactCamera));
+    }
+
+    public void setCamera(SectorVec3 exactCamera, CameraRelativePosition relative) {
         this.exactCamera = exactCamera;
-        this.cameraRelativePosition = CameraRelativePosition.of(exactCamera);
+        this.cameraRelativePosition = relative;
     }
 
     public SectorVec3 getCameraPosition() {
@@ -396,6 +401,7 @@ public class ChunkRenderDispatcher {
 
     @OnlyIn(Dist.CLIENT)
     public class RenderChunk {
+        private static final Direction[] DIRECTIONS = Direction.values();
         public static final int SIZE = 16;
         public final int index;
         public volatile ChunkRenderDispatcher.CompiledChunk compiled = ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
@@ -408,7 +414,7 @@ public class ChunkRenderDispatcher {
         private final VertexBuffer[] buffers = new VertexBuffer[RenderType.chunkBufferLayers().size()];
         private final ChunkBufferArena.Slice[] arenaSlices = new ChunkBufferArena.Slice[RenderType.chunkBufferLayers().size()];
         private boolean buffersReleased;
-        private AABB bb;
+        private volatile BoundsSnapshot boundingBox;
         private volatile boolean dirty = true;
         // Origins change only when the view ring is repositioned. Keep a stable
         // snapshot, rather than copying 1088-bit mutable axes on every read.
@@ -441,7 +447,8 @@ public class ChunkRenderDispatcher {
         }
 
         private boolean doesChunkExistAt(BlockPos pPos) {
-            return ChunkRenderDispatcher.this.level.getChunk(SectionPos.blockToSectionCoord(pPos.getX()), SectionPos.blockToSectionCoord(pPos.getZ()), ChunkStatus.FULL, false) != null;
+            ChunkPos chunk = pPos.chunkPosition();
+            return ChunkRenderDispatcher.this.level.getChunk(chunk.x(), chunk.z(), ChunkStatus.FULL, false) != null;
         }
 
         public boolean hasAllNeighbors() {
@@ -457,8 +464,17 @@ public class ChunkRenderDispatcher {
         }
 
         public AABB getBoundingBox() {
-            return this.bb;
+            BlockPos pos = this.origin;
+            BoundsSnapshot cached = this.boundingBox;
+            if (cached != null && cached.origin() == pos) return cached.bounds();
+            Int1088 x = pos.getX(), z = pos.getZ();
+            int y = pos.getY();
+            AABB bounds = AABB.fromSectorBounds(SectorAABB.of(x, 0.0D, y, z, 0.0D, x, 16.0D, (double) y + 16.0D, z, 16.0D));
+            this.boundingBox = new BoundsSnapshot(pos, bounds);
+            return bounds;
         }
+
+        private record BoundsSnapshot(BlockPos origin, AABB bounds) {}
 
         public boolean isVisible(Frustum p_234467_) {
             if (this.frustumBounds == null) this.frustumBounds = p_234467_.createSectionBounds(this.origin);
@@ -521,10 +537,10 @@ public class ChunkRenderDispatcher {
             this.origin = new BlockPos(pX, pY, pZ);
             ++this.terrainSlotRevision;
             this.frustumBounds = null;
-            this.bb = AABB.fromSectorBounds(SectorAABB.of(pX, 0.0D, pY, pZ, 0.0D, pX, 16.0D, (double) pY + 16.0D, pZ, 16.0D));
+            this.boundingBox = null;
 
-            for (Direction direction : Direction.values()) {
-                this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);
+            for (Direction direction : DIRECTIONS) {
+                this.relativeOrigins[direction.ordinal()].setWithOffset(this.origin, direction.getStepX() * 16L, direction.getStepY() * 16, direction.getStepZ() * 16L);
             }
             ChunkRenderDispatcher.this.renderer.queueTerrainSectionUpdate(this);
             ChunkRenderDispatcher.this.renderer.queueDirtyTerrainSection(this);

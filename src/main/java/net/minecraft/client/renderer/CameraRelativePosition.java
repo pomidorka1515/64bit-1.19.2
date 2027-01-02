@@ -26,7 +26,8 @@ public final class CameraRelativePosition {
     }
 
     public static CameraRelativePosition of(SectorVec3 exact) {
-        return new CameraRelativePosition(exact.blockX(), exact.blockPosition().getY(), exact.blockZ(), exact.subX(), exact.y() - (double) exact.blockPosition().getY(), exact.subZ());
+        int blockY = exact.blockY();
+        return new CameraRelativePosition(exact.blockX(), blockY, exact.blockZ(), exact.subX(), exact.y() - (double) blockY, exact.subZ());
     }
 
     public Int1088 baseX() {

@@ -15,6 +15,17 @@ import org.junit.jupiter.api.Test;
 
 class ViewAreaTest {
     @Test
+    void localSectionCornersMatchSaturatingWorldCoordinates() {
+        for (Int1088 block : new Int1088[] {Int1088.ZERO, Int1088.fromLong(Long.MAX_VALUE), Int1088.of(-1, -7), Int1088.MIN, Int1088.MAX.addSaturated(-15L)}) {
+            for (Int1088 camera : new Int1088[] {block, block.addSaturated(-17L), block.addSaturated(17L), Int1088.MIN, Int1088.MAX}) {
+                for (int offset : new int[] {0, 16}) {
+                    assertEquals(WorldBounds.signedDifference(block.addSaturated(offset), camera), LevelRenderer.relativeSectionCorner(block, camera, offset));
+                }
+            }
+        }
+    }
+
+    @Test
     void gpuSubtractionIsRestrictedToTheExactLocalWindow() {
         Int1088 wide = Int1088.ONE.shiftLeftSaturated(800);
         SectorVec3 camera = SectorVec3.fromBlockAndFraction(wide.subtract(Int1088.ONE), 0.25, 63.5, wide, 0.75);

@@ -232,9 +232,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     @Nullable private RenderTarget weatherTarget;
     @Nullable private RenderTarget cloudsTarget;
     @Nullable private PostChain transparencyChain;
-    private Int1088 lastCameraChunkX;
+    private Int1088 lastCameraBlockX;
     private int lastCameraChunkY = Integer.MIN_VALUE;
-    private Int1088 lastCameraChunkZ;
+    private Int1088 lastCameraBlockZ;
     private Int1088 prevCamX;
     private int prevCamY = Integer.MIN_VALUE;
     private Int1088 prevCamZ;
@@ -263,6 +263,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final float[] rainSizeZ = new float[1024];
     private final RandomSource weatherRandom = RandomSource.create(0L);
     private final BlockPos.MutableBlockPos weatherSample = new BlockPos.MutableBlockPos();
+    private final BlockPos.MutableBlockPos dirtyTerrainTileLookup = new BlockPos.MutableBlockPos();
     private final Int1088[] weatherColumnsX = new Int1088[RAIN_DIAMETER];
 
     public LevelRenderer(Minecraft pMinecraft, EntityRenderDispatcher pEntityRenderDispatcher, BlockEntityRenderDispatcher pBlockEntityRenderDispatcher, RenderBuffers pRenderBuffers) {
@@ -777,9 +778,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public void setLevel(@Nullable ClientLevel pLevel) {
         this.finishTerrainWalk();
-        this.lastCameraChunkX = null;
+        this.lastCameraBlockX = null;
         this.lastCameraChunkY = Integer.MIN_VALUE;
-        this.lastCameraChunkZ = null;
+        this.lastCameraBlockZ = null;
         this.transparentCameraOld = null;
         this.entityRenderDispatcher.setLevel(pLevel);
         this.level = pLevel;
@@ -823,7 +824,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         if (this.level != null) {
             this.finishTerrainWalk();
             this.closeGpuTerrain();
-            this.lastCameraChunkX = null;
+            this.lastCameraBlockX = null;
             this.graphicsChanged();
             this.level.clearTintCaches();
             if (this.chunkRenderDispatcher == null) {
@@ -936,50 +937,33 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         this.level.getProfiler().push("camera");
         SectorVec3 camExact = pCamera.exactPosition();
-        if (camExact != null) {
-            Int1088 camBlockX = camExact.blockX();
-            int camBlockY = camExact.blockPosition().getY();
-            Int1088 camBlockZ = camExact.blockZ();
-            Int1088 i = camBlockX.shiftRight(4);
-            int j = SectionPos.blockToSectionCoord(camBlockY);
-            Int1088 k = camBlockZ.shiftRight(4);
-            if (!i.equals(this.lastCameraChunkX) || this.lastCameraChunkY != j || !k.equals(this.lastCameraChunkZ)) {
-                this.lastCameraChunkX = i;
-                this.lastCameraChunkY = j;
-                this.lastCameraChunkZ = k;
-                this.viewArea.repositionCamera(camExact);
-            }
-            this.chunkRenderDispatcher.setCamera(camExact);
+        BlockPos blockpos = pCamera.getBlockPosition();
+        Int1088 camBlockX = camExact != null ? camExact.blockX() : Int1088.fromDoubleFloorSaturated(vec3.x);
+        int camBlockY = camExact != null ? camExact.blockY() : Mth.floor(vec3.y);
+        Int1088 camBlockZ = camExact != null ? camExact.blockZ() : Int1088.fromDoubleFloorSaturated(vec3.z);
+        int chunkY = SectionPos.blockToSectionCoord(camBlockY);
+        // Compare the original coordinates at the requested grid resolution;
+        // only a new view window needs the actual shifted coordinates.
+        if (this.lastCameraBlockX == null || !camBlockX.equalsIgnoringLowBits(this.lastCameraBlockX, 4)
+                || chunkY != this.lastCameraChunkY || !camBlockZ.equalsIgnoringLowBits(this.lastCameraBlockZ, 4)) {
+            this.lastCameraBlockX = camBlockX;
+            this.lastCameraChunkY = chunkY;
+            this.lastCameraBlockZ = camBlockZ;
+            if (camExact != null) this.viewArea.repositionCamera(camExact);
+            else this.viewArea.repositionCamera(vec3.x, vec3.z);
+        }
+        if (camExact != null && camExact.equals(this.exactRenderCameraPosition)) {
+            this.chunkRenderDispatcher.setCamera(camExact, this.exactRenderCamera);
         } else {
-            Int1088 i = Int1088.fromDoubleFloorSaturated(vec3.x).shiftRight(4);
-            int j = SectionPos.blockToSectionCoord(Mth.floor(vec3.y));
-            Int1088 k = Int1088.fromDoubleFloorSaturated(vec3.z).shiftRight(4);
-            if (!i.equals(this.lastCameraChunkX) || this.lastCameraChunkY != j || !k.equals(this.lastCameraChunkZ)) {
-                this.lastCameraChunkX = i;
-                this.lastCameraChunkY = j;
-                this.lastCameraChunkZ = k;
-                this.viewArea.repositionCamera(vec3.x, vec3.z);
-            }
-            this.chunkRenderDispatcher.setCamera(SectorVec3.fromApproximate(vec3.x, vec3.y, vec3.z));
+            this.chunkRenderDispatcher.setCamera(camExact != null ? camExact : SectorVec3.fromApproximate(vec3.x, vec3.y, vec3.z));
         }
         this.gpuTerrainFrame = this.hasGpuTerrain() && this.builtInTerrainShaders && this.viewArea.containsTerrainCamera(drawCamera)
                 && this.viewArea.containsTerrainCamera(pFrustum.terrainCamera()) && terrainShadersSupportGpu();
         this.level.getProfiler().popPush("cull");
         this.minecraft.getProfiler().popPush("culling");
-        BlockPos blockpos = pCamera.getBlockPosition();
-        Int1088 d3;
-        int d4;
-        Int1088 d5;
-        if (camExact != null) {
-            d3 = camExact.blockX().shiftRight(3);
-            d4 = Math.floorDiv(camExact.blockPosition().getY(), 8);
-            d5 = camExact.blockZ().shiftRight(3);
-        } else {
-            d3 = Int1088.fromDoubleFloorSaturated(vec3.x).shiftRight(3);
-            d4 = Math.floorDiv(Mth.floor(vec3.y), 8);
-            d5 = Int1088.fromDoubleFloorSaturated(vec3.z).shiftRight(3);
-        }
-        this.needsFullRenderChunkUpdate = this.needsFullRenderChunkUpdate || !d3.equals(this.prevCamX) || d4 != this.prevCamY || !d5.equals(this.prevCamZ);
+        int halfSectionY = Math.floorDiv(camBlockY, 8);
+        this.needsFullRenderChunkUpdate = this.needsFullRenderChunkUpdate || this.prevCamX == null || !camBlockX.equalsIgnoringLowBits(this.prevCamX, 3)
+                || halfSectionY != this.prevCamY || !camBlockZ.equalsIgnoringLowBits(this.prevCamZ, 3);
         this.nextFullUpdateMillis.updateAndGet(p_234309_ -> {
             if (p_234309_ > 0L && System.currentTimeMillis() > p_234309_) {
                 this.needsFullRenderChunkUpdate = true;
@@ -988,9 +972,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 return p_234309_;
             }
         });
-        this.prevCamX = d3;
-        this.prevCamY = d4;
-        this.prevCamZ = d5;
+        this.prevCamX = camBlockX;
+        this.prevCamY = halfSectionY;
+        this.prevCamZ = camBlockZ;
         this.minecraft.getProfiler().popPush("update");
         boolean flag = this.minecraft.smartCull;
         if (pIsSpectator && this.level.getBlockState(blockpos).isSolidRender(this.level, blockpos)) {
@@ -1104,8 +1088,14 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private void trackDirtyTerrainSection(ChunkRenderDispatcher.RenderChunk chunk) {
         BlockPos origin = chunk.getOrigin();
         int mask = DirtyTerrainTile.SIZE - 1;
-        BlockPos tile = origin.offset(-((int) origin.xLow() & mask), -(origin.getY() & mask), -((int) origin.zLow() & mask));
-        this.dirtyTerrainTiles.computeIfAbsent(tile, DirtyTerrainTile::new).sections.add(chunk);
+        BlockPos.MutableBlockPos lookup = this.dirtyTerrainTileLookup.setWithOffset(origin, -(origin.xLow() & mask), -(origin.getY() & mask), -(origin.zLow() & mask));
+        DirtyTerrainTile tile = this.dirtyTerrainTiles.get(lookup);
+        if (tile == null) {
+            BlockPos key = lookup.immutable();
+            tile = new DirtyTerrainTile(key);
+            this.dirtyTerrainTiles.put(key, tile);
+        }
+        tile.sections.add(chunk);
     }
 
     private void applyFrustum(Frustum pFrustum, RenderChunkStorage storage) {
@@ -1292,7 +1282,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         RenderInfoMap pInfoMap = storage.renderInfoMap;
         int i = 16;
         Int1088 cameraBlockX = camExact != null ? camExact.blockX() : Int1088.fromDoubleFloorSaturated(pViewVector.x);
-        int cameraBlockY = camExact != null ? camExact.blockPosition().getY() : Mth.floor(pViewVector.y);
+        int cameraBlockY = camExact != null ? camExact.blockY() : Mth.floor(pViewVector.y);
         Int1088 cameraBlockZ = camExact != null ? camExact.blockZ() : Int1088.fromDoubleFloorSaturated(pViewVector.z);
         Int1088 cameraSectionX = cameraBlockX.shiftRight(4).shiftLeftSaturated(4);
         int cameraSectionY = cameraBlockY - Math.floorMod(cameraBlockY, 16);
@@ -1337,72 +1327,16 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     }
 
                     if (pShouldCull && flag) {
-                        BlockPos blockpos2;
-                        byte b0;
-                        label126:
-                        {
-                            label125:
-                            {
-                                blockpos2 = chunkrenderdispatcher$renderchunk1.getOrigin();
-                                if (direction.getAxis() == Direction.Axis.X) {
-                                    if (blockpos1.getX().compareTo(blockpos2.getX()) > 0) {
-                                        break label125;
-                                    }
-                                } else if (blockpos1.getX().compareTo(blockpos2.getX()) < 0) {
-                                    break label125;
-                                }
-
-                                b0 = 0;
-                                break label126;
-                            }
-
-                            b0 = 16;
-                        }
-
-                        byte b1;
-                        label118:
-                        {
-                            label117:
-                            {
-                                if (direction.getAxis() == Direction.Axis.Y) {
-                                    if (blockpos1.getY() > blockpos2.getY()) {
-                                        break label117;
-                                    }
-                                } else if (blockpos1.getY() < blockpos2.getY()) {
-                                    break label117;
-                                }
-
-                                b1 = 0;
-                                break label118;
-                            }
-
-                            b1 = 16;
-                        }
-
-                        byte b2;
-                        label110:
-                        {
-                            label109:
-                            {
-                                if (direction.getAxis() == Direction.Axis.Z) {
-                                    if (blockpos1.getZ().compareTo(blockpos2.getZ()) > 0) {
-                                        break label109;
-                                    }
-                                } else if (blockpos1.getZ().compareTo(blockpos2.getZ()) < 0) {
-                                    break label109;
-                                }
-
-                                b2 = 0;
-                                break label110;
-                            }
-
-                            b2 = 16;
-                        }
-
-                        BlockPos blockpos3 = traversalBlock.setWithOffset(blockpos2, b0, b1, b2);
-                        double traversalX = WorldBounds.signedDifference(blockpos3.getX(), traversalCamera.blockX()) - traversalCamera.subX();
-                        double traversalY = blockpos3.getY() - traversalCamera.y();
-                        double traversalZ = WorldBounds.signedDifference(blockpos3.getZ(), traversalCamera.blockZ()) - traversalCamera.subZ();
+                        BlockPos neighbor = chunkrenderdispatcher$renderchunk1.getOrigin();
+                        Int1088 x = neighbor.getX(), z = neighbor.getZ();
+                        int y = neighbor.getY();
+                        Direction.Axis axis = direction.getAxis();
+                        int cornerX = cornerOffset(axis == Direction.Axis.X, blockpos1.getX().compareTo(x));
+                        int cornerY = cornerOffset(axis == Direction.Axis.Y, Integer.compare(blockpos1.getY(), y));
+                        int cornerZ = cornerOffset(axis == Direction.Axis.Z, blockpos1.getZ().compareTo(z));
+                        double traversalX = relativeSectionCorner(x, traversalCamera.blockX(), cornerX) - traversalCamera.subX();
+                        double traversalY = WorldBounds.addSaturated(y, cornerY) - traversalCamera.y();
+                        double traversalZ = relativeSectionCorner(z, traversalCamera.blockZ(), cornerZ) - traversalCamera.subZ();
                         double length = Math.sqrt(traversalX * traversalX + traversalY * traversalY + traversalZ * traversalZ);
                         double stepX = length < 1.0E-4D ? 0.0D : (-traversalX / length) * CEILED_SECTION_DIAGONAL;
                         double stepY = length < 1.0E-4D ? 0.0D : (-traversalY / length) * CEILED_SECTION_DIAGONAL;
@@ -1449,6 +1383,22 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
+    private static int cornerOffset(boolean alongDirection, int cameraComparison) {
+        return (alongDirection ? cameraComparison > 0 : cameraComparison < 0) ? 16 : 0;
+    }
+
+    static double relativeSectionCorner(Int1088 block, Int1088 camera, int offset) {
+        long relative = WorldBounds.signedDifferenceAsLong(block, camera);
+        if (offset == 0) return (double) relative;
+        // In the view ring this difference is small. Preserve the exact order
+        // of saturation and subtraction for stale or unusually distant slots.
+        if (relative < -WorldBounds.MAX_SAFE_LOCAL_SPAN || relative > WorldBounds.MAX_SAFE_LOCAL_SPAN) {
+            return WorldBounds.signedDifference(block.addSaturated(offset), camera);
+        }
+        long applied = Long.compareUnsigned(block.lowLimb(), -1L - offset) <= 0 ? offset : WorldBounds.clampMaxBlockOffset(block, offset);
+        return (double) (relative + applied);
+    }
+
     @Nullable
     private ChunkRenderDispatcher.RenderChunk getRelativeFrom(BlockPos pCameraChunkPos, ChunkRenderDispatcher.RenderChunk pRenderChunk, Direction pFacing) {
         BlockPos blockpos = pRenderChunk.getRelativeOrigin(pFacing);
@@ -1463,12 +1413,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private boolean closeToBorder(BlockPos pPos, ChunkRenderDispatcher.RenderChunk pChunk) {
-        Int1088 i = SectionPos.blockToSectionCoord(pPos.getX());
-        Int1088 j = SectionPos.blockToSectionCoord(pPos.getZ());
-        BlockPos blockpos = pChunk.getOrigin();
-        Int1088 k = SectionPos.blockToSectionCoord(blockpos.getX());
-        Int1088 l = SectionPos.blockToSectionCoord(blockpos.getZ());
-        return !ChunkMap.isChunkInRange(k, l, i, j, this.lastViewDistance - 2);
+        ChunkPos cameraChunk = pPos.chunkPosition();
+        ChunkPos renderChunk = pChunk.getOrigin().chunkPosition();
+        return !ChunkMap.isChunkInRange(renderChunk.x(), renderChunk.z(), cameraChunk.x(), cameraChunk.z(), this.lastViewDistance - 2);
     }
 
     private void captureFrustum(Matrix4f pViewMatrix, Matrix4f pProjectionMatrix, double pCamX, double pCamY, double pCamZ, Frustum pFrustum) {
@@ -1527,9 +1474,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         double d0 = vec3.x();
         double d1 = vec3.y();
         double d2 = vec3.z();
-        CameraRelativePosition exactCamera = pCamera.getExactPosition() != null ? CameraRelativePosition.of(pCamera.getExactPosition()) : null;
-        this.exactRenderCamera = exactCamera;
-        this.exactRenderCameraPosition = pCamera.getExactPosition();
+        SectorVec3 exactPosition = pCamera.getExactPosition();
+        if (!Objects.equals(exactPosition, this.exactRenderCameraPosition)) {
+            this.exactRenderCamera = exactPosition == null ? null : CameraRelativePosition.of(exactPosition);
+            this.exactRenderCameraPosition = exactPosition;
+        }
         Matrix4f matrix4f = pPoseStack.last().pose();
         profilerfiller.popPush("culling");
         boolean flag1 = this.capturedFrustum != null;
